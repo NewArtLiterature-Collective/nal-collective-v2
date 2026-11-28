@@ -143,7 +143,7 @@ export default function Home() {
           </div>
           
           <span 
-            onClick={() => navigate('/gallery')} 
+            onClick={() => navigate('/gallery', { state: { from: 'home' } })} 
             style={{...styles.navLink, color: '#4f46e5', fontWeight: 'bold', cursor: 'pointer'}}
           >
             作品展厅

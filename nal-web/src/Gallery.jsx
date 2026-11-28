@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { supabase } from './supabaseClient';
 import logo from './assets/nal_logo.png';
 
@@ -17,8 +17,14 @@ import WritingHall from './WritingHall'; // ✍️ 陈伯吹新儿童文学创�
 // 🆕 后端地址来自构建期环境变量 VITE_API_BASE_URL（见 config.js），v2 / www 各指各的后端。
 //    私有桶下，展厅图片经此签名获取。
 
-export default function Gallery() {
+export default function Gallery({ session }) {
   const navigate = useNavigate();
+  // 返回按钮：从哪里进来回哪里（首页 / 工作台）；直接打开链接时，已登录回工作台，未登录回首页
+  const location = useLocation();
+  const cameFrom = location.state?.from;
+  const backTarget = cameFrom === 'home' ? 'home' : cameFrom === 'dashboard' ? 'dashboard' : (session ? 'dashboard' : 'home');
+  const backLabel = backTarget === 'home' ? '返回首页' : '返回工作台';
+  const goBack = () => navigate(backTarget === 'home' ? '/' : '/dashboard');
   // 展厅分厅：新艺文社竞赛厅（默认）/ 陈伯吹新儿童文学绘本插画大赛厅（?hall=showcase，可直接分享链接；常年开放，不受竞赛厅开关影响；可在后台单独锁定）
   const [searchParams, setSearchParams] = useSearchParams();
   //   陈伯吹新儿童文学创作大赛厅：?hall=writing（同样常年开放、可单独锁定）
@@ -208,8 +214,8 @@ export default function Gallery() {
           <img src={logo} alt="NAL Logo" style={styles.navLogoImg} />
           <div style={styles.logo}>NAL Collective</div>
         </div>
-        <button onClick={() => navigate('/dashboard')} style={styles.backBtn}>
-          返回控制中心
+        <button onClick={goBack} style={styles.backBtn}>
+          {backLabel}
         </button>
       </nav>
 
@@ -241,7 +247,7 @@ export default function Gallery() {
             <div style={{ whiteSpace: 'pre-wrap', color: '#d8dee9', lineHeight: '1.8', fontSize: '16px' }}>
               {galleryState.message}
             </div>
-            <button onClick={() => navigate('/dashboard')} style={styles.homeBtn}>返回工作区</button>
+            <button onClick={goBack} style={styles.homeBtn}>{backLabel}</button>
           </div>
         ) : works.length === 0 ? (
           <div style={styles.statusBox}>
