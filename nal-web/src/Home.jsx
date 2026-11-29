@@ -5,8 +5,33 @@ import logo from './assets/nal_logo.png';
 import { supabase } from './supabaseClient'; 
 import ContestNews from './components/ContestNews';   // 大赛动态（2026-11-29 由工作台移至首页）
 
+// 右边栏：放在页面主栏（#root，宽 1126px、居中，见 index.css）右侧的空白处，固定在顶栏下方。
+// 右侧空白不足 RAIL_MIN 时不设右边栏，大赛动态排到首屏下方。
+const ROOT_W = 1126;
+const RAIL_GAP = 20;
+const RAIL_MIN = 300;
+const RAIL_MAX = 400;
+
+function useViewportWidth() {
+  const [w, setW] = useState(() => (typeof window !== 'undefined' ? window.innerWidth : ROOT_W));
+  useEffect(() => {
+    const on = () => setW(window.innerWidth);
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  return w;
+}
+
 export default function Home() {
   const navigate = useNavigate();
+  const vw = useViewportWidth();
+  const railSpace = (vw - ROOT_W) / 2 - RAIL_GAP * 2;     // 主栏右侧可用宽度
+  const hasRail = railSpace >= RAIL_MIN;
+  const railStyle = hasRail ? {
+    ...styles.rail,
+    left: `calc(50% + ${ROOT_W / 2 + RAIL_GAP}px)`,
+    width: `${Math.min(RAIL_MAX, railSpace)}px`,
+  } : null;
   
   // 核心控制状态矩阵
   const [isContestActive, setIsContestActive] = useState(true);
@@ -76,8 +101,16 @@ export default function Home() {
         </div>
       </nav>
   
-      {/* 🧱 积木 2：首屏——左侧视觉区 (Hero)，右侧边栏为大赛动态（窄屏时排到下方） */}
-      <div style={styles.firstScreen}>
+      {/* 📰 右边栏：大赛动态（主栏右侧空白处，固定在顶栏下方，内容多时栏内滚动）。屏幕不够宽时改为排在首屏下方 */}
+      {hasRail && (
+        <aside style={railStyle}>
+          <ContestNews variant="sidebar" />
+        </aside>
+      )}
+
+      <div>
+
+      {/* 🧱 积木 2：首屏视觉区 (Hero) */}
       <header style={styles.hero}>
         <img src={logo} alt="New Art Literature Collective" style={styles.heroLogoImg} />
         
@@ -90,11 +123,12 @@ export default function Home() {
         </p>
       </header>
 
-      {/* 右边栏：大赛动态（本届赛事卡片 + 最新动态；章程以链接在弹窗中查看） */}
-      <aside style={styles.sidebar}>
-        <ContestNews variant="sidebar" />
-      </aside>
-      </div>
+      {/* 窄屏：大赛动态排在首屏下方 */}
+      {!hasRail && (
+        <div style={{ padding: '30px 16px', backgroundColor: '#f9fafb' }}>
+          <ContestNews variant="sidebar" />
+        </div>
+      )}
 
       {/* 🧱 积木 3：核心价值区 (Features) */}
       <section style={styles.section}>
@@ -186,6 +220,7 @@ export default function Home() {
         <p style={{fontSize: '12px', marginTop: '8px', color: '#6b7280'}}>数字时代的文学审美与插画艺术先锋</p>
         <LegalFooterLinks dark />
       </footer>
+      </div>
     </div>
   );
 }
@@ -203,10 +238,9 @@ const styles = {
   loginBtn: { padding: '10px 24px', backgroundColor: '#111827', color: 'white', borderRadius: '10px', border: 'none', fontWeight: 'bold', cursor: 'pointer', fontSize: '14px' },
   
   // 🚀 主视觉迎宾区
-  firstScreen: { minHeight: '85vh', display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', justifyContent: 'center', gap: '40px', backgroundColor: '#f9fafb', padding: '90px 40px 50px', boxSizing: 'border-box' },
-  hero: { flex: '1 1 520px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '20px' },
-  // 右边栏：顶端对齐、紧贴顶栏下方；向下滚动时停在顶栏下方（sticky）
-  sidebar: { flex: '0 1 400px', width: '100%', maxWidth: '420px', alignSelf: 'flex-start', position: 'sticky', top: '86px' },
+  hero: { minHeight: '85vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f9fafb', padding: '100px 20px 20px', textAlign: 'center', boxSizing: 'border-box' },
+  // 右边栏：主栏右侧空白处，固定在顶栏下方（left / width 按屏幕宽度计算）
+  rail: { position: 'fixed', top: '86px', zIndex: 50, textAlign: 'left' },
   heroLogoImg: { width: '180px', height: 'auto', marginBottom: '24px', objectFit: 'contain' },
   heroTitle: { fontSize: '54px', fontWeight: '800', lineHeight: '1.2', marginBottom: '24px', maxWidth: '900px', background: 'linear-gradient(to right, #111827, #4f46e5)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', letterSpacing: '-1px' },
   heroSubtitle: { fontSize: '22px', color: '#6b7280', fontWeight: '500', letterSpacing: '1px' },
