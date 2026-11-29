@@ -13,11 +13,6 @@ export default function Home() {
   const [currentContestId, setCurrentContestId] = useState('');
   const [contests, setContests] = useState([]); // 🌟 存储全量赛事列表
   
-  // 顶栏「大赛动态」：滚动到首页的大赛动态版块
-  const scrollToNews = () => {
-    const el = document.getElementById('contest-news');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
 
   useEffect(() => {
     const fetchSiteSettings = async () => {
@@ -68,14 +63,6 @@ export default function Home() {
           <div style={styles.logo}>NAL Collective</div>
         </div>
         <div style={styles.navLinks}>
-          
-          {/* 大赛动态：跳到首页的大赛动态版块（本届赛事 + 最新动态，章程用链接查看） */}
-          <span
-            onClick={scrollToNews}
-            style={{ ...styles.navLink, color: isContestActive ? '#b45309' : '#4b5563', fontWeight: 'bold' }}
-          >
-            大赛动态
-          </span>
           
           <span 
             onClick={() => navigate('/gallery', { state: { from: 'home' } })} 
@@ -216,9 +203,10 @@ const styles = {
   loginBtn: { padding: '10px 24px', backgroundColor: '#111827', color: 'white', borderRadius: '10px', border: 'none', fontWeight: 'bold', cursor: 'pointer', fontSize: '14px' },
   
   // 🚀 主视觉迎宾区
-  firstScreen: { minHeight: '85vh', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '40px', backgroundColor: '#f9fafb', padding: '110px 40px 50px', boxSizing: 'border-box' },
+  firstScreen: { minHeight: '85vh', display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', justifyContent: 'center', gap: '40px', backgroundColor: '#f9fafb', padding: '90px 40px 50px', boxSizing: 'border-box' },
   hero: { flex: '1 1 520px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '20px' },
-  sidebar: { flex: '0 1 400px', width: '100%', maxWidth: '420px', alignSelf: 'center' },
+  // 右边栏：顶端对齐、紧贴顶栏下方；向下滚动时停在顶栏下方（sticky）
+  sidebar: { flex: '0 1 400px', width: '100%', maxWidth: '420px', alignSelf: 'flex-start', position: 'sticky', top: '86px' },
   heroLogoImg: { width: '180px', height: 'auto', marginBottom: '24px', objectFit: 'contain' },
   heroTitle: { fontSize: '54px', fontWeight: '800', lineHeight: '1.2', marginBottom: '24px', maxWidth: '900px', background: 'linear-gradient(to right, #111827, #4f46e5)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', letterSpacing: '-1px' },
   heroSubtitle: { fontSize: '22px', color: '#6b7280', fontWeight: '500', letterSpacing: '1px' },
