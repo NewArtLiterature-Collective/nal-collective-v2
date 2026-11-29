@@ -89,7 +89,8 @@ export default function Home() {
         </div>
       </nav>
   
-      {/* 🧱 积木 2：首屏视觉区 (Hero) */}
+      {/* 🧱 积木 2：首屏——左侧视觉区 (Hero)，右侧边栏为大赛动态（窄屏时排到下方） */}
+      <div style={styles.firstScreen}>
       <header style={styles.hero}>
         <img src={logo} alt="New Art Literature Collective" style={styles.heroLogoImg} />
         
@@ -102,8 +103,11 @@ export default function Home() {
         </p>
       </header>
 
-      {/* 🧱 积木 2.5：大赛动态（本届赛事卡片 + 最新动态；章程以链接在弹窗中查看） */}
-      <ContestNews />
+      {/* 右边栏：大赛动态（本届赛事卡片 + 最新动态；章程以链接在弹窗中查看） */}
+      <aside style={styles.sidebar}>
+        <ContestNews variant="sidebar" />
+      </aside>
+      </div>
 
       {/* 🧱 积木 3：核心价值区 (Features) */}
       <section style={styles.section}>
@@ -212,7 +216,9 @@ const styles = {
   loginBtn: { padding: '10px 24px', backgroundColor: '#111827', color: 'white', borderRadius: '10px', border: 'none', fontWeight: 'bold', cursor: 'pointer', fontSize: '14px' },
   
   // 🚀 主视觉迎宾区
-  hero: { minHeight: '85vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f9fafb', paddingTop: '100px', padding: '20px', textAlign: 'center' },
+  firstScreen: { minHeight: '85vh', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '40px', backgroundColor: '#f9fafb', padding: '110px 40px 50px', boxSizing: 'border-box' },
+  hero: { flex: '1 1 520px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '20px' },
+  sidebar: { flex: '0 1 400px', width: '100%', maxWidth: '420px', alignSelf: 'center' },
   heroLogoImg: { width: '180px', height: 'auto', marginBottom: '24px', objectFit: 'contain' },
   heroTitle: { fontSize: '54px', fontWeight: '800', lineHeight: '1.2', marginBottom: '24px', maxWidth: '900px', background: 'linear-gradient(to right, #111827, #4f46e5)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', letterSpacing: '-1px' },
   heroSubtitle: { fontSize: '22px', color: '#6b7280', fontWeight: '500', letterSpacing: '1px' },
