@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { LegalFooterLinks } from './LegalPages';
 import logo from './assets/nal_logo.png'; 
 import { supabase } from './supabaseClient'; 
+import ContestNews from './components/ContestNews';   // 大赛动态（2026-11-29 由工作台移至首页）
 
 export default function Home() {
   const navigate = useNavigate();
@@ -12,8 +13,11 @@ export default function Home() {
   const [currentContestId, setCurrentContestId] = useState('');
   const [contests, setContests] = useState([]); // 🌟 存储全量赛事列表
   
-  // 控制右上角动态下拉菜单的展开与收起
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  // 顶栏「大赛动态」：滚动到首页的大赛动态版块
+  const scrollToNews = () => {
+    const el = document.getElementById('contest-news');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   useEffect(() => {
     const fetchSiteSettings = async () => {
@@ -65,82 +69,13 @@ export default function Home() {
         </div>
         <div style={styles.navLinks}>
           
-          {/* 大赛动态绝对定位下拉容器 */}
-          <div style={{ position: 'relative' }}>
-            <span 
-              onClick={() => setIsDropdownOpen(!isDropdownOpen)} 
-              style={{ 
-                ...styles.navLink, 
-                color: isContestActive ? '#fbbf24' : '#4b5563', 
-                fontWeight: 'bold',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}
-            >
-              大赛动态 <span style={{ fontSize: '10px' }}>{isDropdownOpen ? '▲' : '▼'}</span>
-            </span>
-
-            {/* 🌟 核心改进：条件嵌套的多赛季Dropdown大屏 */}
-            {isDropdownOpen && (
-              <div style={styles.dropdownMenu}>
-                {contests.length === 0 ? (
-                  <div style={{ fontSize: '12px', color: '#6b7280', padding: '10px 0' }}>暂无任何赛事记录</div>
-                ) : (
-                  contests.map((c, idx) => {
-                    // 精准判定：只有当赛事ID命中全局激活指针，且全站总控制大闸打开时，才算真正激活
-                    const isCurrentActive = c.id === currentContestId && isContestActive;
-                    
-                    return (
-                      <div key={c.id} style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                        {/* 始终呈现赛事的名称 —— 激活高亮亮金，非激活灰白暗示历史 */}
-                        <h4 style={{
-                          ...styles.dropdownTitle,
-                          color: isCurrentActive ? '#fbbf24' : '#9ca3af',
-                          fontWeight: isCurrentActive ? 'bold' : '500',
-                          fontSize: isCurrentActive ? '14px' : '13px'
-                        }}>
-                          {c.name} {isCurrentActive && " 🟢 [火热征稿中]"}
-                        </h4>
-                        
-                        {isCurrentActive ? (
-                          /* 分支 A：只有被推举激活的当前赛事，才解封展示核心章程细节及行动按钮 */
-                          <>
-                            <div style={styles.dropdownDivider}></div>
-                            <p style={styles.dropdownDesc}>
-                              {c.description || '暂无详细征稿章程大纲描述。'}
-                            </p>
-                            {registrationOpen ? (
-                              <button
-                                onClick={() => { setIsDropdownOpen(false); navigate('/login?intent=contestant'); }}
-                                style={styles.dropdownBtn}
-                              >
-                                🚀 立即报名参赛
-                              </button>
-                            ) : (
-                              <div style={styles.dropdownBtnDisabled}>
-                                🛑 本届报名已截止
-                              </div>
-                            )}
-                          </>
-                        ) : (
-                          /* 分支 B：非当前激活的其它存量赛事，仅仅干净显示名字，下方输出微缩休眠标识 */
-                          <div style={{ fontSize: '11px', color: '#4b5563', marginTop: '4px' }}>
-                            🌙 赛事通道已封存休眠
-                          </div>
-                        )}
-                        
-                        {/* 列表项之间的细致分割线 */}
-                        {idx !== contests.length - 1 && (
-                          <div style={{ width: '100%', height: '1px', backgroundColor: '#1f2937', margin: '14px 0' }}></div>
-                        )}
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            )}
-          </div>
+          {/* 大赛动态：跳到首页的大赛动态版块（本届赛事 + 最新动态，章程用链接查看） */}
+          <span
+            onClick={scrollToNews}
+            style={{ ...styles.navLink, color: isContestActive ? '#b45309' : '#4b5563', fontWeight: 'bold' }}
+          >
+            大赛动态
+          </span>
           
           <span 
             onClick={() => navigate('/gallery', { state: { from: 'home' } })} 
@@ -166,6 +101,9 @@ export default function Home() {
           NewArtLiterature - Collective 新艺文社数字化平台
         </p>
       </header>
+
+      {/* 🧱 积木 2.5：大赛动态（本届赛事卡片 + 最新动态；章程以链接在弹窗中查看） */}
+      <ContestNews />
 
       {/* 🧱 积木 3：核心价值区 (Features) */}
       <section style={styles.section}>
@@ -302,29 +240,5 @@ const styles = {
   planBtnPro: { width: '100%', padding: '14px', backgroundColor: 'transparent', color: '#a78bfa', border: '2px solid #a78bfa', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer' },
   
   // 🗺️ 页脚
-  footer: { padding: '60px 40px', textAlign: 'center', backgroundColor: '#111827', color: '#9ca3af', borderTop: '1px solid #374151' },
-
-  // 🌟 优化升级后的下拉大菜单样式：增加了最大高度限制和横向纵向滚动支持，防止赛事过多撑爆视窗
-  dropdownMenu: { 
-    position: 'absolute', 
-    top: 'calc(100% + 15px)', 
-    right: '0', 
-    backgroundColor: '#111827', 
-    border: '1px solid #374151', 
-    borderRadius: '12px', 
-    padding: '18px', 
-    width: '340px', 
-    boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.4)', 
-    zIndex: 500,
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    maxHeight: '450px', // 👈 动态熔断阀门
-    overflowY: 'auto'    // 👈 允许内部长列表滑动
-  },
-  dropdownTitle: { margin: 0, textAlign: 'left', lineHeight: '1.4' },
-  dropdownDivider: { width: '100%', height: '1px', backgroundColor: '#1f2937', margin: '10px 0' },
-  dropdownDesc: { margin: '0 0 14px 0', color: '#d8dee9', fontSize: '12px', lineHeight: '1.6', textAlign: 'left', whiteSpace: 'pre-wrap', maxHeight: '180px', overflowY: 'auto', width: '100%' },
-  dropdownBtn: { width: '100%', padding: '10px', backgroundColor: '#10b981', color: 'white', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', fontSize: '13px', textAlign: 'center', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.15)' },
-  dropdownBtnDisabled: { width: '100%', padding: '10px', backgroundColor: 'rgba(148,163,184,0.15)', color: '#94a3b8', border: '1px solid #334155', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px', textAlign: 'center', cursor: 'not-allowed' }
+  footer: { padding: '60px 40px', textAlign: 'center', backgroundColor: '#111827', color: '#9ca3af', borderTop: '1px solid #374151' }
 };
