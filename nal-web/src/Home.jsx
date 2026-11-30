@@ -89,6 +89,12 @@ export default function Home() {
         </div>
         <div style={styles.navLinks}>
           
+          <span
+            onClick={() => navigate('/lab')}
+            style={{...styles.navLink, color: '#b45309', fontWeight: 'bold', cursor: 'pointer'}}
+          >
+            AI 实验室
+          </span>
           <span 
             onClick={() => navigate('/gallery', { state: { from: 'home' } })} 
             style={{...styles.navLink, color: '#4f46e5', fontWeight: 'bold', cursor: 'pointer'}}
@@ -209,7 +215,7 @@ export default function Home() {
         </div>
         {/* 📜 价格、交付与退款说明（支付审核要求公开展示） */}
         <p style={{ marginTop: '40px', fontSize: '13px', color: '#6b7280', textAlign: 'center', maxWidth: '760px', lineHeight: 1.8 }}>
-          价格以人民币（CNY）计，一次性付款、不自动续费。全部为线上数字服务，付款成功后权益自动开通。参赛报名费与资源加油包不退款；Pro 会员开通 3 天内且未使用任何评审服务可全额退款。
+          价格以人民币（CNY）计，一次性付款、不自动续费。全部为线上数字服务，付款成功后权益自动开通。参赛报名费与资源加油包不退款；Pro 会员开通 3 天内且未使用任何评审服务可全额退款；AI 实验室课程（¥50 / 1 个月）开通 3 天内且未打开过实验室可全额退款。
           详见 <Link to="/pricing" style={{ color: '#4f46e5' }}>服务与价格</Link>、<Link to="/refund" style={{ color: '#4f46e5' }}>退款政策</Link>。
         </p>
       </section>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, Suspense, lazy } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { supabase, IS_RECOVERY_LINK, IS_AUTH_LINK_ERROR } from './supabaseClient'
 
@@ -14,6 +14,13 @@ import { PricingPage, TermsPage, RefundPage, PrivacyPage, ContestRulesPage, Cont
 // 注意：如果你将这两个文件放在了 components 或 pages 文件夹下，请对应修改这里的路径（例如 './components/AdminGuard'）
 import AdminGuard from './components/AdminGuard' 
 import AdminDashboard from './AdminDashboard'
+import { getLabStatus, cleanupLabData } from './lab/labApi'
+
+// 🧪 AI 实验室（按需加载：教材渲染与公式排版只在进入实验室时下载）
+const LabHome = lazy(() => import('./lab/LabHome'))
+const LabCourse = lazy(() => import('./lab/LabCourse'))
+const LabRun = lazy(() => import('./lab/LabRun'))
+const LabFallback = <div style={{ padding: 60, textAlign: 'center', color: '#6b7280' }}>正在加载…</div>
 
 // 🚨 参赛者路由守卫：确保未登录用户无法进入 Dashboard
 function ProtectedRoute({ session, children }) {
@@ -72,6 +79,13 @@ function App() {
     return () => subscription.unsubscribe()
   }, [])
 
+  // 🧪 清理本浏览器里已到期的 AI 实验室训练数据（当前账号以服务端的最新课程状态为准）
+  useEffect(() => {
+    if (loading) return
+    if (!session) { cleanupLabData(null, null); return }
+    getLabStatus().then(s => { if (s.logged_in) cleanupLabData(s.uid, s.active ? s.expires : null) }).catch(() => {})
+  }, [loading, session?.user?.id])
+
   if (loading) return null
 
   return (
@@ -124,6 +138,11 @@ function App() {
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/contest-rules" element={<ContestRulesPage />} />
         <Route path="/contact" element={<ContactPage />} />
+
+        {/* 🧪 AI 实验室：介绍与购买（公开）；教材与实验室（登录且课程有效期内） */}
+        <Route path="/lab" element={<Suspense fallback={LabFallback}><LabHome session={session} /></Suspense>} />
+        <Route path="/lab/course/:name" element={<ProtectedRoute session={session}><Suspense fallback={LabFallback}><LabCourse /></Suspense></ProtectedRoute>} />
+        <Route path="/lab/run/:name" element={<ProtectedRoute session={session}><Suspense fallback={LabFallback}><LabRun /></Suspense></ProtectedRoute>} />
 
         {/* 兜底：访问不存在的路径一律退回首页 */}
         <Route path="*" element={<Navigate to="/" replace />} />

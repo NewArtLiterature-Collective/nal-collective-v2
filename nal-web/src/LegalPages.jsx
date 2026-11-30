@@ -83,6 +83,11 @@ const PLANS = [
     itemsZh: ['基础评审 3 次 + 高级评审 2 次', '仅在现有评审次数全部用完后可购买', '不可退款'],
     itemsEn: ['3 basic evaluations + 2 advanced evaluations', 'Can be purchased only after all existing evaluations are used up', 'Non-refundable'],
   },
+  {
+    zh: 'AI 实验室课程', en: 'AI Lab Course', price: '¥50 / 1 个月 per month',
+    itemsZh: ['两个在线实验室（微型 Transformer、绘本插画模型）+ 两套配套教材', '有效期 1 个月，一次性付款，不自动续费', '仅对注册用户开放；单独收费，不包含在 Pro 会员内', '有效期内不能重复购买，到期后可再次购买', '只提供线上使用，不提供下载'],
+    itemsEn: ['Two online labs (Mini Transformer and Picture-Book Model) with two companion textbooks', 'Valid for 1 month; one-time payment; does not auto-renew', 'Registered users only; sold separately and not included in Pro Membership', 'Cannot be bought again while active; can be bought again after it expires', 'Online use only; no downloads'],
+  },
 ];
 
 export function PricingPage() {
@@ -116,8 +121,8 @@ export function PricingPage() {
       </Block>
 
       <Block zh="退款" en="Refunds">
-        <Zh>参赛报名费与资源加油包不退款；Pro 会员开通 3 天内且未使用任何评审服务，可无理由全额退款。详见 <Link to="/refund">退款政策</Link>。</Zh>
-        <En>Competition registration fees and credit packs are non-refundable. Pro Membership can be refunded in full within 3 days of activation if no evaluation service has been used. See the <Link to="/refund">Refund Policy</Link>.</En>
+        <Zh>参赛报名费与资源加油包不退款；Pro 会员开通 3 天内且未使用任何评审服务，可无理由全额退款；AI 实验室课程开通 3 天内且从未打开过实验室，可全额退款。详见 <Link to="/refund">退款政策</Link>。</Zh>
+        <En>Competition registration fees and credit packs are non-refundable. Pro Membership can be refunded in full within 3 days of activation if no evaluation service has been used. The AI Lab Course can be refunded in full within 3 days of activation if no lab has been opened. See the <Link to="/refund">Refund Policy</Link>.</En>
       </Block>
     </LegalLayout>
   );
@@ -146,12 +151,19 @@ export function RefundPage() {
         <En>Credit packs add evaluations to your account as soon as payment succeeds and are non-refundable.</En>
       </Block>
 
-      <Block zh="四、重复扣款或权益未到账" en="4. Duplicate charges or missing entitlements">
+      <Block zh="四、AI 实验室课程：3 天内未打开可全额退款" en="4. AI Lab Course: full refund within 3 days if never opened">
+        <Zh>自课程开通之时起 3 天（72 小时）内，如果你从未打开过任何一个实验室，可申请全额退款。只阅读教材不算打开实验室。</Zh>
+        <Zh>打开过任一实验室，或已超过 3 天，即不予退款。退款完成后，课程立即终止。</Zh>
+        <En>Within 3 days (72 hours) of activating the course, if you have never opened either lab, you may request a full refund. Reading the textbooks alone does not count as opening a lab.</En>
+        <En>Once either lab has been opened, or after 3 days, the course is non-refundable. When the refund is completed, the course ends immediately.</En>
+      </Block>
+
+      <Block zh="五、重复扣款或权益未到账" en="5. Duplicate charges or missing entitlements">
         <Zh>如因系统原因发生重复扣款，或付款成功但权益未到账，我们核实后将为你补发权益或退还多扣款项。</Zh>
         <En>If you are charged twice because of a system error, or your payment succeeded but the entitlements did not arrive, we will verify the issue and either deliver the entitlements or refund the duplicate amount.</En>
       </Block>
 
-      <Block zh="五、如何申请" en="5. How to request a refund">
+      <Block zh="六、如何申请" en="6. How to request a refund">
         <Zh>请发送邮件至 {S.CONTACT_EMAIL}，注明注册邮箱、付款时间与金额。我们会在 2 个工作日内回复。符合条件的退款将原路退回到你的付款账户，到账时间取决于支付方式和发卡银行。</Zh>
         <En>Email {S.CONTACT_EMAIL} with your account email, the payment date and the amount. We reply within 2 business days. Approved refunds are returned to the original payment method; the time it takes to arrive depends on the payment method and your card issuer.</En>
       </Block>
@@ -169,8 +181,8 @@ export function TermsPage() {
       </Block>
 
       <Block zh="2. 服务内容" en="2. The service">
-        <Zh>我们提供 AI 辅助的儿童文学稿件评审服务（文字、绘本、插画）、创作指导，并举办儿童文学写作比赛。各项服务的内容与价格见 <Link to="/pricing">服务与价格</Link>。</Zh>
-        <En>We provide AI-assisted evaluation of children's-literature manuscripts (text, picture books and illustration), writing guidance, and children's-literature writing competitions. See <Link to="/pricing">Services & Pricing</Link> for what each service includes and costs.</En>
+        <Zh>我们提供 AI 辅助的儿童文学稿件评审服务（文字、绘本、插画）、创作指导、AI 实验室课程，并举办儿童文学写作比赛。各项服务的内容与价格见 <Link to="/pricing">服务与价格</Link>。</Zh>
+        <En>We provide AI-assisted evaluation of children's-literature manuscripts (text, picture books and illustration), writing guidance, an AI Lab course, and children's-literature writing competitions. See <Link to="/pricing">Services & Pricing</Link> for what each service includes and costs.</En>
       </Block>
 
       <Block zh="3. 账户" en="3. Your account">
@@ -241,13 +253,15 @@ export function PrivacyPage() {
       </Block>
 
       <Block zh="与谁共享" en="Who we share it with">
-        <Zh>仅与提供服务所必需的服务商共享：Supabase（账户与数据存储）、Google Gemini（你的作品文本与图片会发送至其接口以生成评审报告）、Stripe（支付）、Render 与 Cloudflare（网站托管与网络）。</Zh>
-        <En>Only with the providers we need to run the service: Supabase (accounts and data storage), Google Gemini (the text and images of your work are sent to its API to generate evaluation reports), Stripe (payments), and Render and Cloudflare (hosting and networking).</En>
+        <Zh>仅与提供服务所必需的服务商共享：Supabase（账户与数据存储）、Google Gemini（你的作品文本与图片会发送至其接口以生成评审报告）、Stripe（支付）、Render 与 Cloudflare（网站托管与网络）、阿里云对象存储（向中国大陆访问者提供 AI 实验室的文字识别资源文件）。</Zh>
+        <En>Only with the providers we need to run the service: Supabase (accounts and data storage), Google Gemini (the text and images of your work are sent to its API to generate evaluation reports), Stripe (payments), Render and Cloudflare (hosting and networking), and Alibaba Cloud Object Storage (serving the AI Lab's text-recognition files to visitors in mainland China).</En>
       </Block>
 
       <Block zh="浏览器存储" en="Browser storage">
         <Zh>我们仅在浏览器的会话存储中保存登录状态，关闭浏览器后即清除；不使用广告追踪。</Zh>
+        <Zh>AI 实验室：你读入的作品、绘本图片和训练进度只保存在你自己浏览器的本地存储（IndexedDB）中，按账号分开，从不上传到我们的服务器。课程到期、退款，或你点“结束课程并清空数据”后，网站会在你下次用该浏览器访问时删除这些数据；你也可以随时清除浏览器的网站数据自行删除。</Zh>
         <En>We keep your sign-in state in your browser's session storage only, which is cleared when you close the browser. We do not use advertising trackers.</En>
+        <En>AI Lab: the works, picture-book images and training progress you load are stored only in your own browser's local storage (IndexedDB), separately for each account, and are never uploaded to our servers. When the course expires or is refunded, or when you click "End course and clear data", the site deletes this data the next time you visit in that browser; you can also delete it at any time by clearing the site's data in your browser.</En>
       </Block>
 
       <Block zh="你的权利" en="Your rights">
