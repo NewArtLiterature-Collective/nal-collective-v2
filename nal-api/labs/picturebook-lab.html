@@ -775,6 +775,7 @@ function makeTrainer(post) {
 if (typeof WorkerGlobalScope !== 'undefined' && typeof self !== 'undefined' && self instanceof WorkerGlobalScope) {
   var __tr = makeTrainer(function (m) { postMessage(m); });
   onmessage = function (e) { __tr.handle(e.data); };
+  postMessage({ type: 'ready' });
 }
 
 </script>
@@ -1130,7 +1131,7 @@ $('#btnOcr').onclick = async function () {
   } catch (err) {
     console.error(err);
     st.textContent = '';
-    notify('文字识别无法启动：' + (err && err.message ? err.message : err) + '\n\n识别需要下载识别引擎和数据，请检查网络后重试；也可以直接在右侧逐页手动输入文字。');
+    notify('文字识别无法启动（' + (err && err.message ? err.message : err) + '）。\n\n识别需要下载识别引擎和数据，请检查网络后刷新重试；也可以直接在右侧逐页手动输入文字，其余功能不受影响。');
   } finally {
     if (worker) try { await worker.terminate(); } catch (e) {}
     $('#btnOcr').disabled = false; $('#btnOcrStop').style.display = 'none';
@@ -1193,18 +1194,39 @@ function resetModel() {
   setButtons(); refresh(); saveSoon();
 }
 $('#btnReset').onclick = function () { if (S.step === 0) resetModel(); else dialog('清空已训练的模型？', resetModel); };
-function host() {
-  var src = $('#core-src').textContent + '\n' + $('#vm-src').textContent;
-  try {
-    var w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
-    w.onmessage = function (e) { onMsg(e.data); }; w.onerror = function (e) { console.error(e); };
-    $('#trainMode').textContent = '训练在后台线程中运行，页面可以照常操作。';
-    return { send: function (m) { w.postMessage(m); }, kill: function () { w.terminate(); } };
-  } catch (err) {
-    var tr = makeVTrainer(function (m) { setTimeout(function () { onMsg(m); }, 0); });
-    $('#trainMode').textContent = '当前环境不允许后台线程，训练在主线程运行，操作时可能略卡。';
-    return { send: function (m) { tr.handle(m); }, kill: function () { tr.handle({ cmd: 'pause' }); } };
+
+// ---- 训练线程：优先用页面自带的 worker 文件，其次 blob，最后退回主线程 ----
+function makeWorkerHost(srcText, onMsg, makeLocal, setMode) {
+  var queue = [], ready = false, local = null, w = null, urls = [], timer = null;
+  if (/^https?:$/.test(location.protocol)) urls.push('trainer-worker.js');
+  try { urls.push(URL.createObjectURL(new Blob([srcText], { type: 'text/javascript' }))); } catch (e) {}
+  function toLocal() {
+    if (local) return; clearTimeout(timer);
+    try { if (w) w.terminate(); } catch (e) {} w = null;
+    local = makeLocal(function (m) { setTimeout(function () { onMsg(m); }, 0); });
+    setMode('当前环境不允许后台线程，训练改在主线程运行，操作时可能略卡。');
+    var q = queue; queue = []; q.forEach(function (m) { local.handle(m); });
   }
+  function attempt(i) {
+    if (i >= urls.length) { toLocal(); return; }
+    var wk;
+    try { wk = new Worker(urls[i]); } catch (e) { attempt(i + 1); return; }
+    w = wk; clearTimeout(timer);
+    wk.onmessage = function (e) {
+      if (e.data && e.data.type === 'ready') { if (ready || w !== wk) return; ready = true; clearTimeout(timer); setMode('训练在后台线程中运行，页面可以照常操作。'); var q = queue; queue = []; q.forEach(function (m) { wk.postMessage(m); }); return; }
+      if (w === wk) onMsg(e.data);
+    };
+    wk.onerror = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); if (!ready && w === wk) { try { wk.terminate(); } catch (e) {} w = null; attempt(i + 1); } };
+    timer = setTimeout(function () { if (!ready && w === wk) { try { wk.terminate(); } catch (e) {} w = null; attempt(i + 1); } }, 2500);
+  }
+  attempt(0);
+  return {
+    send: function (m) { if (local) local.handle(m); else if (ready && w) w.postMessage(m); else queue.push(m); },
+    kill: function () { clearTimeout(timer); if (local) local.handle({ cmd: 'pause' }); try { if (w) w.terminate(); } catch (e) {} }
+  };
+}
+function host() {
+  return makeWorkerHost($('#core-src').textContent + '\n' + $('#vm-src').textContent, onMsg, makeVTrainer, function (t) { $('#trainMode').textContent = t; });
 }
 function start(phase) {
   if (!S.built) { notify('请先在“绘本素材”页构建数据集。'); return; }
@@ -1241,7 +1263,7 @@ function onMsg(m) {
     if (!pend && curTab() === 'train') { pend = true; requestAnimationFrame(function () { pend = false; drawLoss(); }); }
   } else if (m.type === 'weights') {
     Core.importParams(S.model, m.params); S.wver++; S.cache = null;
-    if (!S.running || Date.now() - lastSave > 30000) { clearTimeout(saveTimer); saveTimer = null; saveSoon(100); }   // 暂停后收到的最终权重一定保存
+    if (Date.now() - lastSave > 30000) saveSoon(100);
     if (m.val !== undefined) { S.vals.push([m.step, m.val[0], m.val[1]]); $('#sVal').textContent = Math.round(m.val[0] * 100) + ' / ' + Math.round(m.val[1] * 100) + '%'; }
     refresh();
   }
