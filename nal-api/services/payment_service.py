@@ -16,6 +16,9 @@ class PaymentService:
             if plan == 'pro':
                 product_name = 'NAL 专业会员 (1年期)'
                 amount = 50000  # 500.00 CNY
+            elif plan == 'lab':
+                product_name = 'NAL AI 实验室课程（1 个月）'
+                amount = 5000   # 50.00 CNY
             elif plan == 'contestant':
                 product_name = 'NAL“童心”征文大赛 报名资格'
                 amount = 2000   # 20.00 CNY
@@ -51,8 +54,10 @@ class PaymentService:
                     'quantity': 1,
                 }],
                 mode='payment',
-                success_url=f"{settings.FRONTEND_URL}/dashboard?session_id={{CHECKOUT_SESSION_ID}}",
-                cancel_url=f"{settings.FRONTEND_URL}/dashboard",
+                # AI 实验室课程付款后回到实验室页，其余回工作台
+                success_url=(f"{settings.FRONTEND_URL}/lab?paid=1" if plan == 'lab'
+                             else f"{settings.FRONTEND_URL}/dashboard?session_id={{CHECKOUT_SESSION_ID}}"),
+                cancel_url=f"{settings.FRONTEND_URL}/{'lab' if plan == 'lab' else 'dashboard'}",
                 metadata=dict(meta),   # 套餐标记（及参赛报名的赛事 ID）传给 Webhook
                 # 同一份标记也写到付款（PaymentIntent / Charge）上，退款 webhook 才能知道是谁的哪种订单
                 payment_intent_data={

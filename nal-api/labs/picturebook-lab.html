@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>绘本插画模型实验室 · 新艺文社 NAL</title>
+<style>
+
+:root{color-scheme:light;
+  --paper:#f6f2e9; --card:#fffdf8; --ink:#1f1d1a; --ink2:#5b564d; --ink3:#958e82; --line:#e3dccd;
+  --red:#b6402c; --red2:#f3d9d2; --blue:#2c5a85; --blue2:#d8e4ef; --gold:#a8812e;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",Georgia,serif;
+  --sans:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --mono:"SF Mono",Consolas,"Menlo",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.6 var(--sans)}
+header{padding:22px 28px 0;max-width:1280px;margin:0 auto}
+h1{font:600 26px/1.3 var(--serif);margin:0 0 4px;letter-spacing:.02em}
+h1 small{font:400 14px var(--sans);color:var(--ink3);margin-left:10px}
+.sub{color:var(--ink2);margin:0 0 14px;max-width:880px}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{all:unset;cursor:pointer;padding:10px 16px;font:500 15px var(--serif);color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px}
+nav button.on{color:var(--red);border-color:var(--red)}
+nav button .n{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:var(--line);color:var(--ink2);font:600 12px var(--sans);margin-right:6px}
+nav button.on .n{background:var(--red);color:#fff}
+main{max-width:1280px;margin:0 auto;padding:18px 28px 60px}
+.tab{display:none}.tab.on{display:block}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.g12{grid-template-columns:minmax(260px,330px) 1fr}
+@media(max-width:900px){.g2,.g3,.g12{grid-template-columns:1fr}header,main{padding-left:14px;padding-right:14px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card h3{font:600 16px var(--serif);margin:0 0 8px}
+.card h3 .tag{font:500 11px var(--sans);color:var(--red);background:var(--red2);padding:1px 7px;border-radius:9px;margin-left:6px;vertical-align:2px}
+.note{color:var(--ink2);font-size:13px;margin:4px 0 10px}
+.note b{color:var(--ink)}
+.muted{color:var(--ink3)}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;border:1px solid var(--line);background:#fff;font-size:13.5px;color:var(--ink)}
+.btn:hover{border-color:var(--ink3)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.pri:hover{background:#9f3523}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink2)}
+input[type=number],input[type=text],select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+input[type=number]{width:84px}
+textarea{width:100%;resize:vertical;font:16px/1.6 var(--serif)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--ink2);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--paper);border-radius:8px;padding:8px 12px}
+.stat .k{font-size:11.5px;color:var(--ink3)}
+.stat .v{font:600 20px var(--mono);color:var(--ink)}
+canvas{display:block;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:3px}
+.chip{display:inline-flex;flex-direction:column;align-items:center;min-width:22px;padding:2px 3px;border-radius:4px;background:var(--paper);font:15px var(--serif);line-height:1.25}
+.chip i{font:10px var(--mono);color:var(--ink3);font-style:normal}
+.chip.unk{outline:1.5px solid var(--red)}
+.diary{max-height:420px;overflow:auto;font:14px/1.7 var(--serif)}
+.diary div{padding:6px 0;border-bottom:1px dashed var(--line)}
+.diary b{font:600 11px var(--mono);color:var(--red);margin-right:8px}
+.diary .ls{font:11px var(--mono);color:var(--ink3);margin-right:8px}
+/* 结构图 */
+.arch{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.blk{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-size:13px;display:flex;justify-content:space-between;gap:8px;position:relative}
+.blk:hover{border-color:var(--ink3)}
+.blk.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red2)}
+.blk .pc{font:11px var(--mono);color:var(--ink3);white-space:nowrap}
+.blk.att{background:#eef3f8}.blk.mlp{background:#f8f1e6}.blk.io{background:var(--paper)}
+.arr{text-align:center;color:var(--ink3);font-size:11px;line-height:14px;height:14px}
+.layer{border:1.5px dashed #c9bfae;border-radius:10px;padding:8px;margin:2px 0;position:relative}
+.layer>.lt{font:600 12px var(--serif);color:var(--gold);margin:-2px 0 4px 2px}
+.plus{font:600 12px var(--mono);color:var(--red)}
+.heatwrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:6px;background:#fff}
+/* 问答 */
+.strip{display:flex;flex-wrap:wrap;gap:2px;font:18px/1.3 var(--serif)}
+.tk{padding:2px 3px;border-radius:3px;min-width:16px;text-align:center}
+.tk.p{color:var(--ink2);background:var(--paper)}
+.tk.g{color:var(--red);background:var(--red2);cursor:pointer}
+.tk.g.sel{background:var(--red);color:#fff}
+.tk.unk{outline:1.5px solid var(--red)}
+.attrows{overflow:auto;max-height:440px}
+.ar{display:flex;align-items:center;gap:6px;margin:2px 0;white-space:nowrap}
+.ar .lb{font:11px var(--mono);color:var(--ink3);width:64px;flex:none}
+.ar .ts{display:flex;gap:1px}
+.ar .ts span{font:13px/20px var(--serif);min-width:17px;text-align:center;border-radius:2px}
+.ar .nx{font:600 13px var(--serif);color:var(--red);margin-left:4px}
+.bars .b{display:flex;align-items:center;gap:8px;margin:3px 0;cursor:pointer}
+.bars .b .c{font:17px var(--serif);width:28px;text-align:center}
+.bars .b .t{flex:1;background:var(--paper);border-radius:3px;height:18px;position:relative}
+.bars .b .t div{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:3px}
+.bars .b.ch .t div{background:var(--red)}
+.bars .b .p{font:12px var(--mono);width:52px;text-align:right;color:var(--ink2)}
+.bars .b:hover .c{color:var(--red)}
+.lens td{white-space:nowrap}
+.lens .lc{display:inline-block;margin-right:6px;font:15px var(--serif)}
+.lens .lc i{font:10px var(--mono);color:var(--ink3);font-style:normal;margin-left:1px}
+.src{font:15px/1.8 var(--serif);background:var(--paper);border-radius:6px;padding:8px 10px}
+.src mark{background:#f2cf7a;padding:0 1px}
+.examples .btn{padding:4px 10px;font:14px var(--serif)}
+.flow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:6px 0 2px}
+.flow span{background:var(--paper);padding:3px 8px;border-radius:12px}
+.flow em{color:var(--ink3);font-style:normal}
+.warn{background:#fbf0d9;border:1px solid #ecd59f;border-radius:7px;padding:8px 12px;font-size:13px;color:#6b5414}
+.filelist{max-height:300px;overflow:auto}
+#dropHint{position:fixed;inset:10px;border:3px dashed var(--red);border-radius:16px;background:rgba(246,242,233,.88);display:none;align-items:center;justify-content:center;font:600 24px var(--serif);color:var(--red);z-index:40;pointer-events:none}
+#dropHint.on{display:flex}
+#dlg{position:fixed;inset:0;background:rgba(31,29,26,.35);display:none;align-items:center;justify-content:center;z-index:50}
+#dlg.on{display:flex}
+#dlg .box{background:#fff;border-radius:10px;padding:18px 20px;max-width:420px;width:90%;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+#dlg .box p{margin:0 0 14px;white-space:pre-line}
+
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;max-height:620px;overflow:auto}
+.gcard{border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px;display:flex;flex-direction:column;gap:4px}
+.gcard img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px;background:var(--paper)}
+.gcard .nm{font-size:11px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard textarea{font:12.5px/1.45 var(--serif);min-height:52px;padding:4px 6px}
+.gcard .st{font-size:11px}
+.gcard.val{outline:2px solid var(--gold)}
+.pill{display:inline-block;font-size:11px;padding:0 7px;border-radius:9px;background:var(--paper);color:var(--ink2)}
+.pill.ok{background:#e1efe3;color:#2c6b3a}.pill.warn{background:#fbf0d9;color:#7a5a10}
+.recon{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.recon .r{display:flex;gap:4px;align-items:flex-start}
+.recon canvas{width:80px;height:80px;image-rendering:pixelated;border-radius:4px;background:var(--paper)}
+.recon .cap{font-size:10.5px;color:var(--ink3);text-align:center}
+.thumbs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:5px;cursor:pointer;border:2px solid transparent;flex:none}
+.thumbs img.on{border-color:var(--red)}
+.attgrid{display:flex;flex-wrap:wrap;gap:10px}
+.attgrid canvas{width:120px;height:120px;border-radius:4px}
+.match{display:flex;align-items:center;gap:8px;margin:5px 0}
+.match .tx{flex:1;font:14px/1.5 var(--serif)}
+.match .bar{width:90px;height:8px;background:var(--paper);border-radius:4px;position:relative;flex:none}
+.match .bar div{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:4px}
+.match.self .tx{color:var(--red)}
+.match .sv{font:11px var(--mono);color:var(--ink3);width:40px;text-align:right}
+.simgs{display:flex;gap:8px;flex-wrap:wrap}
+.simgs figure{margin:0;width:96px}
+.simgs img{width:96px;height:96px;object-fit:cover;border-radius:6px}
+.simgs figcaption{font:11px var(--mono);color:var(--ink3);text-align:center}
+.phase{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;background:#fff}
+.phase.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red2)}
+.phase h4{margin:0 0 4px;font:600 14px var(--serif)}
+</style>
+</head>
+<body>
+<header>
+  <h1>绘本插画模型实验室<small>用你的绘本页面，从零训练一个“看图识文”的小模型</small></h1>
+  <p class="sub">新艺文社 NAL · AI 实验室。全部在浏览器本地计算，你的绘本图片不会上传；训练进度自动保存在本浏览器，课程到期或点“结束课程”后清空。先认出每页图上印的文字；再分两个阶段训练一个微型视觉 Transformer：遮住画面一部分让它还原（学会看画），再让它把插画和那一页的文字对上号（学会图文对应）。最后给它一张图，看它在画面上看哪里、认为这页讲的是什么。</p>
+  <nav id="nav">
+    <button data-t="data" class="on"><span class="n">1</span>绘本素材</button>
+    <button data-t="train"><span class="n">2</span>训练过程</button>
+    <button data-t="read"><span class="n">3</span>读图：它怎样理解一页</button>
+  </nav>
+</header>
+<main>
+
+<section class="tab on" id="t-data">
+  <div class="grid g12">
+    <div class="card">
+      <h3>读入绘本页面</h3>
+      <p class="note">选一个装着页面图片的文件夹（png、jpg、webp），或直接把文件、文件夹<b>拖进本页</b>。可以放多本绘本，子文件夹会一并读入。</p>
+      <div class="row" style="margin-bottom:8px">
+        <label class="btn pri">选择文件夹<input id="pickDir" type="file" webkitdirectory multiple hidden></label>
+        <label class="btn">选择图片<input id="pickFiles" type="file" multiple accept="image/*,.txt" hidden></label>
+      </div>
+      <p class="note">若某页旁边有同名的 <b>.txt</b>（如 p01.png 与 p01.txt），就直接用它作为这页的文字，不再识别。</p>
+      <hr style="border:none;border-top:1px solid var(--line);margin:14px 0">
+      <h3>第一步：认出图上的文字</h3>
+      <p class="note">用开源 OCR 引擎 Tesseract 识别每页印着的中英文。首次使用需下载约 20 MB 的识别数据，之后浏览器会缓存。识别结果可以直接在右边逐页修改。</p>
+      <div class="row"><button class="btn blue" id="btnOcr" disabled>识别所有未识别的页面</button><button class="btn" id="btnOcrStop" style="display:none">停止</button></div>
+      <p class="note" id="ocrStatus"></p>
+      <div class="warn" style="margin-top:8px">OCR 是另一个专门的程序，不是我们要训练的模型。小模型看到的图只有 64×64 像素，根本看不清字；它要学的是：<b>什么样的画面，配什么样的文字</b>。</div>
+      <hr style="border:none;border-top:1px solid var(--line);margin:14px 0">
+      <h3>第二步：整理成训练数据</h3>
+      <p class="note">有文字的页面中约 10% 会被留作“没见过的页面”，专门检验它是否真的学会了图文对应（金色框）。</p>
+      <button class="btn pri" id="btnBuild" disabled>构建数据集</button>
+      <div class="stats" id="dataStats" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h3>页面与文字 <span class="muted" id="dataSum" style="font:13px var(--sans)"></span></h3>
+      <div class="gallery" id="gallery"><p class="muted">尚未读入图片。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="t-train">
+  <div class="grid g12">
+    <div class="card">
+      <h3>模型规模</h3>
+      <div class="row" style="margin-bottom:8px"><select id="preset"><option value="s">极速</option><option value="m" selected>标准</option><option value="l">加强（慢）</option></select></div>
+      <div class="row">
+        <label class="f">层数 L<input type="number" id="cL" min="1" max="6"></label>
+        <label class="f">维度 C<input type="number" id="cC" min="16" max="128" step="16"></label>
+        <label class="f">注意力头 H<input type="number" id="cH" min="1" max="8"></label>
+        <label class="f">批大小 B<input type="number" id="cB" min="2" max="32"></label>
+        <label class="f">学习率<input type="number" id="cLR" step="0.0005" min="0.0001" max="0.02"></label>
+      </div>
+      <p class="note" id="paramInfo"></p>
+      <div class="phase" id="ph-mim">
+        <h4>阶段一 · 遮挡还原（预训练）</h4>
+        <p class="note" style="margin:0 0 6px">每张图切成 8×8 = 64 块，随机遮住一部分，让模型根据露出的部分把遮住的画出来。不需要任何文字——这就是图像版的“猜下一个字”。</p>
+        <div class="row"><label class="f">遮住比例 <span id="ratioV">60%</span><input type="range" id="ratio" min="0.2" max="0.9" step="0.05" value="0.6"></label><button class="btn pri" id="btnMim" disabled>▶ 开始</button></div>
+      </div>
+      <div class="phase" id="ph-clip">
+        <h4>阶段二 · 图文对齐</h4>
+        <p class="note" style="margin:0 0 6px">每批取若干页，把插画和文字分别变成向量，训练目标是：同一页的图和文字靠近，不同页的远离。学会后，给一张图就能找出最匹配的文字。</p>
+        <button class="btn pri" id="btnClip" disabled>▶ 开始</button>
+      </div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="btnReset" disabled>重置模型</button></div>
+      <p class="note" id="saveState" style="margin-top:8px"></p>
+      <p class="note" id="trainMode" style="margin-top:8px"></p>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card">
+        <div class="stats">
+          <div class="stat"><div class="k">训练步数</div><div class="v" id="sStep">0</div></div>
+          <div class="stat"><div class="k">还原误差</div><div class="v" id="sMim">–</div></div>
+          <div class="stat"><div class="k">对齐损失</div><div class="v" id="sClip">–</div></div>
+          <div class="stat"><div class="k">批内配对正确率</div><div class="v" id="sAcc">–</div></div>
+          <div class="stat"><div class="k">没见过的页面（第一/前五）</div><div class="v" id="sVal" style="font-size:17px">–</div></div>
+          <div class="stat"><div class="k">每步耗时</div><div class="v" id="sMs">–</div></div>
+        </div>
+        <canvas id="lossChart" height="230"></canvas>
+        <p class="note">红线：阶段一的还原误差（越低画得越像）。蓝线：阶段二的对齐损失；绿点：一批之内图找对文字的比例；金色实点 / 空心圈：<b>没见过的页面</b>在全部文字里把自己那段排在第一 / 前五的比例——这是唯一真正说明“学会了”的数字。阶段二也会顺带继续练一点补画，免得忘掉。</p>
+      </div>
+      <div class="card">
+        <h3>它在学着“补画”<span class="tag">阶段一</span></h3>
+        <div class="recon" id="recon"><p class="muted">读入素材并构建数据集后显示。</p></div>
+        <p class="note">每组三张：原图（64×64）、遮住后的样子、模型补出来的样子。一开始只会补出一片灰；随后学会颜色、明暗，再到轮廓与画风。注意它补出的多半是模糊的“平均画面”——它学的是统计上最可能的样子。</p>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <h3>第一层“眼睛”看到的笔触</h3>
+          <canvas id="filters" height="300"></canvas>
+          <p class="note">每个小方块是一种 8×8 的图块“探测器”（图块嵌入的权重）。随机初始化时是彩色噪点，训练后会出现色块、明暗过渡和边缘方向——它为你这批绘本的画风长出的“视觉词汇”。</p>
+        </div>
+        <div class="card">
+          <h3>插画的“意义地图”</h3>
+          <canvas id="embMap" height="300"></canvas>
+          <p class="note">每张插画被模型压成一个向量，投影到平面。阶段二之后，同一本书、同一画家、相似场景的页面会聚到一起。</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>图与文的配对矩阵<span class="tag">阶段二</span></h3>
+        <div id="simWrap" class="heatwrap" style="max-height:none;border:none"></div>
+        <p class="note">行是插画，列是文字，颜色越深越匹配。训练成功时，对角线（同一页的图和文字）会亮起来。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="t-read">
+  <div class="card" style="margin-bottom:16px">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">选一页，或者上传一张新的插画</h3><label class="btn blue">上传新图片<input type="file" id="queryFile" accept="image/*" hidden></label></div>
+    <div class="thumbs" id="thumbs" style="margin-top:10px"></div>
+  </div>
+  <div id="readEmpty" class="card muted">先读入素材并构建数据集。可以不训练，看看一个“没学过”的模型怎样乱配。</div>
+  <div id="readPanels" class="grid g2" style="display:none">
+    <div class="card">
+      <h3>⓪ 切块：模型眼里的这页</h3>
+      <div class="row" style="align-items:flex-start;gap:14px"><canvas id="qImg" width="256" height="256" style="width:256px;height:256px;border-radius:6px"></canvas>
+      <div style="flex:1;min-width:200px"><p class="note">原图被缩到 <b>64×64</b> 像素，再切成 <b>8×8 = 64</b> 个图块，每块 8×8 像素、192 个数字。再加一个特殊的 [CLS] 位置，负责汇总全图——一共 65 个“词元”，和文字模型里的 65 个字没有本质区别。</p>
+      <p class="note">图上实际印的字（OCR 结果，模型看不到）：</p><div class="src" id="qOcr" style="font-size:14px"></div></div></div>
+    </div>
+    <div class="card">
+      <h3>① 注意力：[CLS] 在看画面哪里</h3>
+      <p class="note">每个小图是一个注意力头：越亮的地方，[CLS] 在汇总全图时从那里取的信息越多。最大的一张把所有层、所有头合起来（注意力累积）。</p>
+      <div class="row" style="align-items:flex-start;gap:12px"><canvas id="qRoll" width="200" height="200" style="width:200px;height:200px;border-radius:6px"></canvas><div class="attgrid" id="qAtt"></div></div>
+    </div>
+    <div class="card">
+      <h3>② 它认为这页讲的是什么</h3>
+      <p class="note" id="matchNote"></p>
+      <div id="qMatch"></div>
+    </div>
+    <div class="card">
+      <h3>③ 它觉得哪些页面和这页相像</h3>
+      <div class="simgs" id="qSim"></div>
+      <hr style="border:none;border-top:1px solid var(--line);margin:14px 0">
+      <h3>④ 反过来：用文字找图</h3>
+      <div class="row"><input type="text" id="tq" placeholder="输入一句话，比如：小熊在森林里" style="flex:1"><button class="btn blue" id="tqGo">找图</button></div>
+      <div class="simgs" id="tqRes" style="margin-top:10px"></div>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h3>它“读懂”了多少？</h3>
+      <p class="note">这个小模型并不认识图上的字，也不会描述画面。它只学到一种对应：<b>某种颜色、构图和笔触</b>，常常和<b>某些字词</b>出现在同一页。所以它只能从见过的文字里<b>挑</b>最匹配的，而不能<b>说出</b>新的句子；遇到画风迥异的新图，它挑出来的文字就可能毫不相干。大模型的“看图说话”，是把这种图文对齐做到数亿对图文、再接上一个会写字的语言模型。</p>
+    </div>
+  </div>
+</section>
+</main>
+<div id="dropHint">松开鼠标，读入这些图片</div>
+<div id="dlg"><div class="box"><p id="dlgMsg"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="dlgNo">取消</button><button class="btn pri" id="dlgYes">确定</button></div></div></div>
+<script>
+// ===== 新艺文社 NAL · 实验室运行环境（由网站注入配置；训练数据只存在本浏览器，按账号分库，到期或结束课程时清空）=====
+var NALRT = (function () {
+  var C = window.NAL_LAB || {};
+  var DBN = C.uid ? 'nal-lab-' + C.uid : null;
+  var enabled = !!(DBN && window.indexedDB);
+  function open() {
+    return new Promise(function (res, rej) {
+      if (!enabled) { rej(new Error('本浏览器不支持本地保存')); return; }
+      var r = indexedDB.open(DBN, 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  return {
+    cfg: C,
+    enabled: enabled,
+    get: function (k) {
+      return open().then(function (db) {
+        return new Promise(function (res, rej) {
+          var q = db.transaction('kv').objectStore('kv').get(k);
+          q.onsuccess = function () { db.close(); res(q.result); };
+          q.onerror = function () { db.close(); rej(q.error); };
+        });
+      });
+    },
+    put: function (k, v) {
+      return open().then(function (db) {
+        return new Promise(function (res, rej) {
+          var t = db.transaction('kv', 'readwrite'), st = t.objectStore('kv');
+          st.put(v, k);
+          st.put({ uid: C.uid, expires: C.expires, updated: Date.now() }, 'meta');
+          t.oncomplete = function () { db.close(); res(); };
+          t.onerror = t.onabort = function () { db.close(); rej(t.error); };
+        });
+      });
+    }
+  };
+})();
+</script>
+<script id="core-src">
+// ===== 微型 GPT 内核：纯 JavaScript，手写反向传播，无任何依赖 =====
+var Core = (function () {
+  var Arr = Float32Array;
+  function setArr(A) { Arr = A; }
+
+  // ---------- 随机数 ----------
+  var seedState = 42;
+  function rand() {
+    seedState |= 0; seedState = (seedState + 0x6D2B79F5) | 0;
+    var t = Math.imul(seedState ^ (seedState >>> 15), 1 | seedState);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  function seed(s) { seedState = s | 0; }
+  function randn() {
+    var u = 0; while (u === 0) u = rand();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
+  }
+
+  // ---------- 张量 ----------
+  function Tensor(r, c, d) { this.r = r; this.c = c; this.d = d || new Arr(r * c); this.g = null; }
+  Tensor.prototype.zg = function () { if (!this.g) this.g = new Arr(this.d.length); return this.g; };
+  function randT(r, c, std) { var t = new Tensor(r, c); for (var i = 0; i < t.d.length; i++) t.d[i] = randn() * std; return t; }
+  function constT(r, c, v) { var t = new Tensor(r, c); t.d.fill(v); return t; }
+
+  var tape = null;
+  function rec(fn) { if (tape) tape.push(fn); }
+
+  // ---------- 算子 ----------
+  function embed(E, P, idx, T) { // y[n] = E[idx[n]] + P[n % T]
+    var N = idx.length, C = E.c, y = new Tensor(N, C);
+    for (var n = 0; n < N; n++) {
+      var eo = idx[n] * C, po = (n % T) * C, yo = n * C;
+      for (var c = 0; c < C; c++) y.d[yo + c] = E.d[eo + c] + P.d[po + c];
+    }
+    rec(function () {
+      if (!y.g) return; var gE = E.zg(), gP = P.zg();
+      for (var n = 0; n < N; n++) {
+        var eo = idx[n] * C, po = (n % T) * C, yo = n * C;
+        for (var c = 0; c < C; c++) { var g = y.g[yo + c]; gE[eo + c] += g; gP[po + c] += g; }
+      }
+    });
+    return y;
+  }
+
+  function linear(x, W, b) { // x[N,K] W[K,M] b[1,M]
+    var N = x.r, K = x.c, M = W.c, y = new Tensor(N, M), xd = x.d, Wd = W.d, yd = y.d;
+    for (var i = 0; i < N; i++) {
+      var yo = i * M;
+      for (var j = 0; j < M; j++) yd[yo + j] = b.d[j];
+      for (var k = 0; k < K; k++) {
+        var xv = xd[i * K + k]; if (xv === 0) continue;
+        var wo = k * M;
+        for (var j2 = 0; j2 < M; j2++) yd[yo + j2] += xv * Wd[wo + j2];
+      }
+    }
+    rec(function () {
+      if (!y.g) return; var dy = y.g, gx = x.zg(), gW = W.zg(), gb = b.zg();
+      for (var i = 0; i < N; i++) {
+        var yo = i * M;
+        for (var j = 0; j < M; j++) gb[j] += dy[yo + j];
+        for (var k = 0; k < K; k++) {
+          var wo = k * M, s = 0, xv = xd[i * K + k];
+          for (var j2 = 0; j2 < M; j2++) { var g = dy[yo + j2]; s += g * Wd[wo + j2]; gW[wo + j2] += xv * g; }
+          gx[i * K + k] += s;
+        }
+      }
+    });
+    return y;
+  }
+
+  function matmulT(x, E) { // y = x · Eᵀ   x[N,C] E[V,C]  (输出层与词嵌入共享权重)
+    var N = x.r, C = x.c, V = E.r, y = new Tensor(N, V), xd = x.d, Ed = E.d;
+    for (var i = 0; i < N; i++) {
+      var xo = i * C, yo = i * V;
+      for (var v = 0; v < V; v++) {
+        var eo = v * C, s0 = 0, s1 = 0, s2 = 0, s3 = 0, c = 0;
+        for (; c + 3 < C; c += 4) {
+          s0 += xd[xo + c] * Ed[eo + c]; s1 += xd[xo + c + 1] * Ed[eo + c + 1];
+          s2 += xd[xo + c + 2] * Ed[eo + c + 2]; s3 += xd[xo + c + 3] * Ed[eo + c + 3];
+        }
+        for (; c < C; c++) s0 += xd[xo + c] * Ed[eo + c];
+        y.d[yo + v] = s0 + s1 + s2 + s3;
+      }
+    }
+    rec(function () {
+      if (!y.g) return; var gx = x.zg(), gE = E.zg();
+      for (var i = 0; i < N; i++) {
+        var xo = i * C, yo = i * V, xr = xd.subarray(xo, xo + C), gxr = gx.subarray(xo, xo + C);
+        for (var v = 0; v < V; v++) {
+          var g = y.g[yo + v]; if (g === 0) continue;
+          var eo = v * C;
+          for (var c = 0; c < C; c++) { gxr[c] += g * Ed[eo + c]; gE[eo + c] += g * xr[c]; }
+        }
+      }
+    });
+    return y;
+  }
+
+  function add(a, b) {
+    var y = new Tensor(a.r, a.c);
+    for (var i = 0; i < y.d.length; i++) y.d[i] = a.d[i] + b.d[i];
+    rec(function () {
+      if (!y.g) return; var ga = a.zg(), gb = b.zg();
+      for (var i = 0; i < y.d.length; i++) { ga[i] += y.g[i]; gb[i] += y.g[i]; }
+    });
+    return y;
+  }
+
+  function layernorm(x, gm, bt) {
+    var N = x.r, C = x.c, y = new Tensor(N, C), xh = new Arr(N * C), rs = new Arr(N);
+    for (var i = 0; i < N; i++) {
+      var o = i * C, m = 0, v = 0;
+      for (var c = 0; c < C; c++) m += x.d[o + c]; m /= C;
+      for (var c2 = 0; c2 < C; c2++) { var dd = x.d[o + c2] - m; v += dd * dd; } v /= C;
+      var r = 1 / Math.sqrt(v + 1e-5); rs[i] = r;
+      for (var c3 = 0; c3 < C; c3++) { var h = (x.d[o + c3] - m) * r; xh[o + c3] = h; y.d[o + c3] = h * gm.d[c3] + bt.d[c3]; }
+    }
+    rec(function () {
+      if (!y.g) return; var gx = x.zg(), gg = gm.zg(), gb = bt.zg();
+      for (var i = 0; i < N; i++) {
+        var o = i * C, s1 = 0, s2 = 0;
+        for (var c = 0; c < C; c++) {
+          var dy = y.g[o + c]; gg[c] += dy * xh[o + c]; gb[c] += dy;
+          var dh = dy * gm.d[c]; s1 += dh; s2 += dh * xh[o + c];
+        }
+        s1 /= C; s2 /= C;
+        for (var c2 = 0; c2 < C; c2++) {
+          var dh2 = y.g[o + c2] * gm.d[c2];
+          gx[o + c2] += rs[i] * (dh2 - s1 - xh[o + c2] * s2);
+        }
+      }
+    });
+    return y;
+  }
+
+  var GA = Math.sqrt(2 / Math.PI);
+  function gelu(x) {
+    var y = new Tensor(x.r, x.c);
+    for (var i = 0; i < x.d.length; i++) { var v = x.d[i]; y.d[i] = 0.5 * v * (1 + Math.tanh(GA * (v + 0.044715 * v * v * v))); }
+    rec(function () {
+      if (!y.g) return; var gx = x.zg();
+      for (var i = 0; i < x.d.length; i++) {
+        var v = x.d[i], t = Math.tanh(GA * (v + 0.044715 * v * v * v));
+        gx[i] += y.g[i] * (0.5 * (1 + t) + 0.5 * v * (1 - t * t) * GA * (1 + 3 * 0.044715 * v * v));
+      }
+    });
+    return y;
+  }
+
+  // 因果多头自注意力。qkv[N,3C]，N = B*T。返回 [out, probs]，probs[B,H,T,T]
+  function attention(qkv, B, T, H, bidir, lens) {
+    var C = qkv.c / 3, hs = C / H, sc = 1 / Math.sqrt(hs), C3 = 3 * C;
+    var out = new Tensor(B * T, C), P = new Arr(B * H * T * T), q = qkv.d;
+    for (var b = 0; b < B; b++) for (var h = 0; h < H; h++) {
+      var pb = (b * H + h) * T * T;
+      for (var i = 0; i < T; i++) {
+        var qo = (b * T + i) * C3 + h * hs, mx = -1e30, row = pb + i * T, jm = bidir ? (lens ? lens[b] : T) - 1 : i;
+        for (var j = 0; j <= jm; j++) {
+          var ko = (b * T + j) * C3 + C + h * hs, s = 0;
+          for (var d = 0; d < hs; d++) s += q[qo + d] * q[ko + d];
+          s *= sc; P[row + j] = s; if (s > mx) mx = s;
+        }
+        var sum = 0;
+        for (var j2 = 0; j2 <= jm; j2++) { var e = Math.exp(P[row + j2] - mx); P[row + j2] = e; sum += e; }
+        var oo = (b * T + i) * C + h * hs;
+        for (var j3 = 0; j3 <= jm; j3++) {
+          var p = P[row + j3] / sum; P[row + j3] = p;
+          var vo = (b * T + j3) * C3 + 2 * C + h * hs;
+          for (var d2 = 0; d2 < hs; d2++) out.d[oo + d2] += p * q[vo + d2];
+        }
+      }
+    }
+    rec(function () {
+      if (!out.g) return; var g = qkv.zg(), dO = out.g, dp = new Arr(T);
+      for (var b = 0; b < B; b++) for (var h = 0; h < H; h++) {
+        var pb = (b * H + h) * T * T;
+        for (var i = 0; i < T; i++) {
+          var row = pb + i * T, oo = (b * T + i) * C + h * hs, qo = (b * T + i) * C3 + h * hs, dot = 0, jm = bidir ? (lens ? lens[b] : T) - 1 : i;
+          for (var j = 0; j <= jm; j++) {
+            var vo = (b * T + j) * C3 + 2 * C + h * hs, s = 0, p = P[row + j];
+            for (var d = 0; d < hs; d++) { s += dO[oo + d] * q[vo + d]; g[vo + d] += p * dO[oo + d]; }
+            dp[j] = s; dot += p * s;
+          }
+          for (var j2 = 0; j2 <= jm; j2++) {
+            var ds = P[row + j2] * (dp[j2] - dot) * sc;
+            var ko = (b * T + j2) * C3 + C + h * hs;
+            for (var d2 = 0; d2 < hs; d2++) { g[qo + d2] += ds * q[ko + d2]; g[ko + d2] += ds * q[qo + d2]; }
+          }
+        }
+      }
+    });
+    return [out, P];
+  }
+
+  function crossEntropy(logits, targets, w) {
+    if (w === undefined) w = 1;
+    var N = logits.r, V = logits.c, probs = new Arr(N * V), loss = 0;
+    for (var i = 0; i < N; i++) {
+      var o = i * V, mx = -1e30, s = 0;
+      for (var v = 0; v < V; v++) if (logits.d[o + v] > mx) mx = logits.d[o + v];
+      for (var v2 = 0; v2 < V; v2++) { var e = Math.exp(logits.d[o + v2] - mx); probs[o + v2] = e; s += e; }
+      for (var v3 = 0; v3 < V; v3++) probs[o + v3] /= s;
+      loss -= Math.log(probs[o + targets[i]] + 1e-12);
+    }
+    rec(function () {
+      var g = logits.zg();
+      for (var i = 0; i < N; i++) {
+        var o = i * V;
+        for (var v = 0; v < V; v++) g[o + v] += w * probs[o + v] / N;
+        g[o + targets[i]] -= w / N;
+      }
+    });
+    return loss / N;
+  }
+
+
+  // ---- 视觉 / 图文对齐需要的算子 ----
+  // 图块嵌入 + [CLS] + 遮挡标记 + 位置：e[B*NP,C] → [B*(NP+1),C]
+  function buildTokens(e, cls, mtok, pos, mask, B, NP) {
+    var C = e.c, T = NP + 1, y = new Tensor(B * T, C);
+    for (var b = 0; b < B; b++) for (var t = 0; t < T; t++) {
+      var yo = (b * T + t) * C, po = t * C, src = null, so = 0;
+      if (t === 0) src = cls.d; else if (mask && mask[b * NP + t - 1]) src = mtok.d; else { src = e.d; so = (b * NP + t - 1) * C; }
+      for (var c = 0; c < C; c++) y.d[yo + c] = src[so + c] + pos.d[po + c];
+    }
+    rec(function () {
+      if (!y.g) return; var ge = e.zg(), gc = cls.zg(), gm = mtok.zg(), gp = pos.zg();
+      for (var b = 0; b < B; b++) for (var t = 0; t < T; t++) {
+        var yo = (b * T + t) * C, po = t * C, dst, so = 0;
+        if (t === 0) dst = gc; else if (mask && mask[b * NP + t - 1]) dst = gm; else { dst = ge; so = (b * NP + t - 1) * C; }
+        for (var c = 0; c < C; c++) { var g = y.g[yo + c]; dst[so + c] += g; gp[po + c] += g; }
+      }
+    });
+    return y;
+  }
+  function gatherRows(x, idx) {
+    var C = x.c, y = new Tensor(idx.length, C);
+    for (var i = 0; i < idx.length; i++) y.d.set(x.d.subarray(idx[i] * C, idx[i] * C + C), i * C);
+    rec(function () {
+      if (!y.g) return; var g = x.zg();
+      for (var i = 0; i < idx.length; i++) for (var c = 0; c < C; c++) g[idx[i] * C + c] += y.g[i * C + c];
+    });
+    return y;
+  }
+  function l2norm(x) {
+    var N = x.r, C = x.c, y = new Tensor(N, C), nr = new Arr(N);
+    for (var i = 0; i < N; i++) {
+      var s = 0; for (var c = 0; c < C; c++) s += x.d[i * C + c] * x.d[i * C + c];
+      var n = Math.sqrt(s) + 1e-8; nr[i] = n;
+      for (var c2 = 0; c2 < C; c2++) y.d[i * C + c2] = x.d[i * C + c2] / n;
+    }
+    rec(function () {
+      if (!y.g) return; var g = x.zg();
+      for (var i = 0; i < N; i++) {
+        var d = 0; for (var c = 0; c < C; c++) d += y.g[i * C + c] * y.d[i * C + c];
+        for (var c2 = 0; c2 < C; c2++) g[i * C + c2] += (y.g[i * C + c2] - y.d[i * C + c2] * d) / nr[i];
+      }
+    });
+    return y;
+  }
+  function scale(x, s) {
+    var y = new Tensor(x.r, x.c); for (var i = 0; i < y.d.length; i++) y.d[i] = x.d[i] * s;
+    rec(function () { if (!y.g) return; var g = x.zg(); for (var i = 0; i < y.d.length; i++) g[i] += y.g[i] * s; });
+    return y;
+  }
+  function mse(pred, target, w) {
+    if (w === undefined) w = 1; var n = pred.d.length, l = 0;
+    for (var i = 0; i < n; i++) { var d = pred.d[i] - target[i]; l += d * d; }
+    rec(function () { var g = pred.zg(); for (var i = 0; i < n; i++) g[i] += w * 2 * (pred.d[i] - target[i]) / n; });
+    return l / n;
+  }
+  function runBackward(fn) { // fn 内的前向全部记录，然后反向
+    tape = []; var out = fn(); for (var i = tape.length - 1; i >= 0; i--) tape[i](); tape = null; return out;
+  }
+  function noGrad(fn) { var old = tape; tape = null; var out = fn(); tape = old; return out; }
+
+  function softmaxRow(a) {
+    var mx = -1e30, s = 0, out = new Float64Array(a.length);
+    for (var i = 0; i < a.length; i++) if (a[i] > mx) mx = a[i];
+    for (var j = 0; j < a.length; j++) { out[j] = Math.exp(a[j] - mx); s += out[j]; }
+    for (var k = 0; k < a.length; k++) out[k] /= s;
+    return out;
+  }
+
+  // ---------- 模型 ----------
+  // cfg: {V 词表大小, C 维度, L 层数, H 头数, T 上下文长度}
+  function createModel(cfg) {
+    var V = cfg.V, C = cfg.C, L = cfg.L, T = cfg.T, p = {}, s = 0.02, sr = 0.02 / Math.sqrt(2 * L);
+    p.wte = randT(V, C, s); p.wpe = randT(T, C, 0.01);
+    for (var l = 0; l < L; l++) {
+      p['h' + l + '.ln1g'] = constT(1, C, 1); p['h' + l + '.ln1b'] = constT(1, C, 0);
+      p['h' + l + '.qkvW'] = randT(C, 3 * C, s); p['h' + l + '.qkvB'] = constT(1, 3 * C, 0);
+      p['h' + l + '.projW'] = randT(C, C, sr); p['h' + l + '.projB'] = constT(1, C, 0);
+      p['h' + l + '.ln2g'] = constT(1, C, 1); p['h' + l + '.ln2b'] = constT(1, C, 0);
+      p['h' + l + '.fcW'] = randT(C, 4 * C, s); p['h' + l + '.fcB'] = constT(1, 4 * C, 0);
+      p['h' + l + '.fc2W'] = randT(4 * C, C, sr); p['h' + l + '.fc2B'] = constT(1, C, 0);
+    }
+    p.lnfg = constT(1, C, 1); p.lnfb = constT(1, C, 0);
+    return { cfg: cfg, p: p };
+  }
+  function paramCount(m) { var n = 0; for (var k in m.p) n += m.p[k].d.length; return n; }
+
+  // 前向。cap 非空时记录全部中间结果供可视化
+  function forward(m, idx, B, T, cap, lastOnly) {
+    var p = m.p, cfg = m.cfg, x = embed(p.wte, p.wpe, idx, T);
+    if (cap) { cap.embed = x; cap.layers = []; }
+    for (var l = 0; l < cfg.L; l++) {
+      var pre = 'h' + l + '.';
+      var h1 = layernorm(x, p[pre + 'ln1g'], p[pre + 'ln1b']);
+      var qkv = linear(h1, p[pre + 'qkvW'], p[pre + 'qkvB']);
+      var at = attention(qkv, B, T, cfg.H);
+      var ao = linear(at[0], p[pre + 'projW'], p[pre + 'projB']);
+      var x1 = add(x, ao);
+      var h2 = layernorm(x1, p[pre + 'ln2g'], p[pre + 'ln2b']);
+      var f = gelu(linear(h2, p[pre + 'fcW'], p[pre + 'fcB']));
+      var f2 = linear(f, p[pre + 'fc2W'], p[pre + 'fc2B']);
+      var x2 = add(x1, f2);
+      if (cap) cap.layers.push({ ln1: h1, qkv: qkv, att: at[1], attOut: ao, resid1: x1, ln2: h2, mlpAct: f, mlpOut: f2, resid2: x2 });
+      x = x2;
+    }
+    if (lastOnly) { var C = x.c, last = new Tensor(1, C, x.d.slice((x.r - 1) * C)); x = last; }
+    var xf = layernorm(x, p.lnfg, p.lnfb);
+    if (cap) cap.final = xf;
+    return matmulT(xf, p.wte);
+  }
+
+  // 逻辑透镜：把某层残差流直接接到输出层，看“这一层已经想说什么”
+  function logitLens(m, residRow) {
+    var C = m.cfg.C, x = new Tensor(1, C, residRow);
+    var old = tape; tape = null;
+    var lg = matmulT(layernorm(x, m.p.lnfg, m.p.lnfb), m.p.wte);
+    tape = old; return softmaxRow(lg.d);
+  }
+
+  function lossOn(m, idx, tgt, B, T) {
+    var old = tape; tape = null;
+    var l = crossEntropy(forward(m, idx, B, T), tgt);
+    tape = old; return l;
+  }
+
+  function lossAndGrad(m, idx, tgt, B, T) {
+    for (var k in m.p) if (m.p[k].g) m.p[k].g.fill(0);
+    tape = [];
+    var loss = crossEntropy(forward(m, idx, B, T), tgt);
+    for (var i = tape.length - 1; i >= 0; i--) tape[i]();
+    tape = null;
+    return loss;
+  }
+
+  // ---------- Adam ----------
+  function Adam(m, lr) { this.m = m; this.lr = lr; this.t = 0; this.s = {}; for (var k in m.p) this.s[k] = { m: new Arr(m.p[k].d.length), v: new Arr(m.p[k].d.length) }; }
+  Adam.prototype.step = function (lr, clip) {
+    var b1 = 0.9, b2 = 0.99, eps = 1e-8, P = this.m.p, norm = 0, k, i;
+    this.t++;
+    for (k in P) { var g = P[k].g; if (g) for (i = 0; i < g.length; i++) norm += g[i] * g[i]; }
+    norm = Math.sqrt(norm);
+    var sc = clip && norm > clip ? clip / norm : 1;
+    var c1 = 1 - Math.pow(b1, this.t), c2 = 1 - Math.pow(b2, this.t);
+    for (k in P) {
+      var p = P[k], gg = p.g; if (!gg) continue; var st = this.s[k];
+      var decay = (p.r > 1 && k !== 'wpe') ? 0.01 : 0;
+      for (i = 0; i < p.d.length; i++) {
+        var gi = gg[i] * sc;
+        st.m[i] = b1 * st.m[i] + (1 - b1) * gi;
+        st.v[i] = b2 * st.v[i] + (1 - b2) * gi * gi;
+        p.d[i] -= lr * ((st.m[i] / c1) / (Math.sqrt(st.v[i] / c2) + eps) + decay * p.d[i]);
+      }
+    }
+    return norm;
+  };
+
+  function getBatch(tokens, lo, hi, B, T) {
+    var x = new Int32Array(B * T), y = new Int32Array(B * T);
+    for (var b = 0; b < B; b++) {
+      var s = lo + Math.floor(rand() * (hi - lo - T - 1));
+      for (var t = 0; t < T; t++) { x[b * T + t] = tokens[s + t]; y[b * T + t] = tokens[s + t + 1]; }
+    }
+    return [x, y];
+  }
+
+  // 参数导出/导入（用于 worker 与主线程同步，以及保存模型）
+  function exportParams(m) { var o = {}; for (var k in m.p) o[k] = new Float32Array(m.p[k].d); return o; }
+  function importParams(m, o) { for (var k in o) if (m.p[k]) m.p[k].d.set(o[k]); }
+
+  return {
+    setArr: setArr, seed: seed, rand: rand, Tensor: Tensor, createModel: createModel, paramCount: paramCount,
+    forward: forward, logitLens: logitLens, lossOn: lossOn, lossAndGrad: lossAndGrad, Adam: Adam,
+    getBatch: getBatch, softmaxRow: softmaxRow,
+    ops: { embed: embed, linear: linear, matmulT: matmulT, add: add, layernorm: layernorm, gelu: gelu, attention: attention,
+      crossEntropy: crossEntropy, buildTokens: buildTokens, gatherRows: gatherRows, l2norm: l2norm, scale: scale, mse: mse },
+    randT: randT, constT: constT, runBackward: runBackward, noGrad: noGrad, exportParams: exportParams, importParams: importParams,
+    _tape: function (v) { tape = v; }
+  };
+})();
+if (typeof module !== 'undefined') module.exports = Core;
+
+// ===== 训练器：既可在 Web Worker 中运行，也可在主线程降级运行 =====
+function makeTrainer(post) {
+  var model = null, opt = null, tokens = null, valStart = 0, cfg = null, B = 8, lr = 3e-3;
+  var running = false, step = 0, lastPost = 0, timer = null;
+  function sendWeights(withVal) {
+    var msg = { type: 'weights', step: step, params: Core.exportParams(model) };
+    if (withVal && tokens.length - valStart > cfg.T + 2) {
+      var s = 0, n = 4;
+      for (var i = 0; i < n; i++) { var b = Core.getBatch(tokens, valStart, tokens.length, B, cfg.T); s += Core.lossOn(model, b[0], b[1], B, cfg.T); }
+      msg.val = s / n;
+    }
+    post(msg);
+  }
+  function loop() {
+    if (!running) return;
+    var t0 = Date.now(), losses = [], gn = 0;
+    do {
+      var b = Core.getBatch(tokens, 0, valStart, B, cfg.T);
+      var curLr = lr * Math.min(1, (step + 1) / 30);
+      losses.push(Core.lossAndGrad(model, b[0], b[1], B, cfg.T));
+      gn = opt.step(curLr, 1); step++;
+    } while (Date.now() - t0 < 250);
+    post({ type: 'progress', step: step, losses: losses, msPerStep: (Date.now() - t0) / losses.length, gnorm: gn });
+    if (Date.now() - lastPost > 3000) { lastPost = Date.now(); sendWeights(true); }
+    timer = setTimeout(loop, 0);
+  }
+  return {
+    handle: function (m) {
+      if (m.cmd === 'init') {
+        cfg = m.cfg; B = m.B; lr = m.lr; tokens = m.tokens; valStart = m.valStart; step = m.step || 0;
+        Core.seed(m.seed || 7);
+        model = Core.createModel(cfg); if (m.params) Core.importParams(model, m.params);
+        opt = new Core.Adam(model); running = false;
+      } else if (m.cmd === 'start') { if (!running) { running = true; lastPost = Date.now(); loop(); } }
+      else if (m.cmd === 'pause') { running = false; clearTimeout(timer); if (model) sendWeights(true); }
+      else if (m.cmd === 'lr') { lr = m.lr; }
+      else if (m.cmd === 'batch') { B = m.B; }
+    }
+  };
+}
+if (typeof WorkerGlobalScope !== 'undefined' && typeof self !== 'undefined' && self instanceof WorkerGlobalScope) {
+  var __tr = makeTrainer(function (m) { postMessage(m); });
+  onmessage = function (e) { __tr.handle(e.data); };
+}
+
+</script>
+<script id="vm-src">
+// ===== 绘本插画模型：微型 ViT 图像编码器 + 字符级文字编码器（图文对齐） =====
+var VM = (function () {
+  var O = Core.ops, T_ = Core.Tensor;
+  var PAD = 0, CLS = 1, UNK = 2;
+
+  // cfg: {img 图边长, patch 图块边长, C 维度, L 图像层数, Lt 文字层数, H 头数, Vt 文字词表, Tt 文字长度, D 对齐空间维度}
+  function create(cfg) {
+    var C = cfg.C, P = cfg.patch * cfg.patch * 3, NP = Math.pow(cfg.img / cfg.patch, 2), p = {}, s = 0.02;
+    p.patchW = Core.randT(P, C, s); p.patchB = Core.constT(1, C, 0);
+    p.cls = Core.randT(1, C, s); p.mtok = Core.randT(1, C, s); p.vpos = Core.randT(NP + 1, C, s);
+    blocks(p, 'v', cfg.L, C); p.vlnfg = Core.constT(1, C, 1); p.vlnfb = Core.constT(1, C, 0);
+    p.mimW = Core.randT(C, P, s); p.mimB = Core.constT(1, P, 0);
+    p.vprojW = Core.randT(C, cfg.D, s); p.vprojB = Core.constT(1, cfg.D, 0);
+    p.twte = Core.randT(cfg.Vt, C, s); p.twpe = Core.randT(cfg.Tt, C, 0.01);
+    blocks(p, 't', cfg.Lt, C); p.tlnfg = Core.constT(1, C, 1); p.tlnfb = Core.constT(1, C, 0);
+    p.tprojW = Core.randT(C, cfg.D, s); p.tprojB = Core.constT(1, cfg.D, 0);
+    return { cfg: cfg, p: p, NP: NP, P: P };
+  }
+  function blocks(p, pre, L, C) {
+    var sr = 0.02 / Math.sqrt(2 * L);
+    for (var l = 0; l < L; l++) {
+      var k = pre + l + '.';
+      p[k + 'ln1g'] = Core.constT(1, C, 1); p[k + 'ln1b'] = Core.constT(1, C, 0);
+      p[k + 'qkvW'] = Core.randT(C, 3 * C, 0.02); p[k + 'qkvB'] = Core.constT(1, 3 * C, 0);
+      p[k + 'projW'] = Core.randT(C, C, sr); p[k + 'projB'] = Core.constT(1, C, 0);
+      p[k + 'ln2g'] = Core.constT(1, C, 1); p[k + 'ln2b'] = Core.constT(1, C, 0);
+      p[k + 'fcW'] = Core.randT(C, 4 * C, 0.02); p[k + 'fcB'] = Core.constT(1, 4 * C, 0);
+      p[k + 'fc2W'] = Core.randT(4 * C, C, sr); p[k + 'fc2B'] = Core.constT(1, C, 0);
+    }
+  }
+  function block(p, k, x, B, T, H, lens, cap) {
+    var h1 = O.layernorm(x, p[k + 'ln1g'], p[k + 'ln1b']);
+    var at = O.attention(O.linear(h1, p[k + 'qkvW'], p[k + 'qkvB']), B, T, H, true, lens);
+    var x1 = O.add(x, O.linear(at[0], p[k + 'projW'], p[k + 'projB']));
+    var f = O.gelu(O.linear(O.layernorm(x1, p[k + 'ln2g'], p[k + 'ln2b']), p[k + 'fcW'], p[k + 'fcB']));
+    var x2 = O.add(x1, O.linear(f, p[k + 'fc2W'], p[k + 'fc2B']));
+    if (cap) cap.push({ att: at[1], mlp: f, out: x2 });
+    return x2;
+  }
+
+  // pix: Float32Array(B*NP*P)，已按图块排好并归一化；mask: Uint8Array(B*NP) 或 null
+  function encodeImage(m, pix, B, mask, cap) {
+    var p = m.p, NP = m.NP, xp = new T_(B * NP, m.P, pix);
+    var e = O.linear(xp, p.patchW, p.patchB);
+    var x = O.buildTokens(e, p.cls, p.mtok, p.vpos, mask, B, NP);
+    if (cap) { cap.patchEmb = e; cap.layers = []; }
+    for (var l = 0; l < m.cfg.L; l++) x = block(p, 'v' + l + '.', x, B, NP + 1, m.cfg.H, null, cap ? cap.layers : null);
+    return O.layernorm(x, p.vlnfg, p.vlnfb);
+  }
+  function imageEmbed(m, x, B) {
+    var idx = []; for (var b = 0; b < B; b++) idx.push(b * (m.NP + 1));
+    return O.l2norm(O.linear(O.gatherRows(x, idx), m.p.vprojW, m.p.vprojB));
+  }
+  // ids: Int32Array(B*Tt)，每段以 CLS 开头；lens: 每段有效长度
+  function textEmbed(m, ids, lens, B, cap) {
+    var p = m.p, Tt = m.cfg.Tt, x = O.embed(p.twte, p.twpe, ids, Tt);
+    for (var l = 0; l < m.cfg.Lt; l++) x = block(p, 't' + l + '.', x, B, Tt, m.cfg.H, lens, cap ? (cap.layers = cap.layers || []) : null);
+    x = O.layernorm(x, p.tlnfg, p.tlnfb);
+    var idx = []; for (var b = 0; b < B; b++) idx.push(b * Tt);
+    return O.l2norm(O.linear(O.gatherRows(x, idx), p.tprojW, p.tprojB));
+  }
+  // 遮挡还原损失（SimMIM）：只在被遮住的图块上算
+  function mimLoss(m, pix, B, mask, w) {
+    var x = encodeImage(m, pix, B, mask), idx = [], tgt = [], NP = m.NP, P = m.P;
+    for (var b = 0; b < B; b++) for (var k = 0; k < NP; k++) if (mask[b * NP + k]) {
+      idx.push(b * (NP + 1) + 1 + k);
+      for (var q = 0; q < P; q++) tgt.push(pix[(b * NP + k) * P + q]);
+    }
+    var pred = O.linear(O.gatherRows(x, idx), m.p.mimW, m.p.mimB);
+    return O.mse(pred, tgt, w === undefined ? 1 : w);
+  }
+  function reconstruct(m, pix, mask) { // 返回整张图的还原（被遮处用预测，其余原样）
+    return Core.noGrad(function () {
+      var x = encodeImage(m, pix, 1, mask), NP = m.NP, P = m.P, out = new Float32Array(pix);
+      var pred = O.linear(x, m.p.mimW, m.p.mimB);
+      for (var k = 0; k < NP; k++) if (mask[k]) out.set(pred.d.subarray((k + 1) * P, (k + 2) * P), k * P);
+      return out;
+    });
+  }
+  var SCALE = 14;
+  function clipLoss(m, pix, ids, lens, B) {
+    var v = imageEmbed(m, encodeImage(m, pix, B, null), B), t = textEmbed(m, ids, lens, B);
+    var tg = new Int32Array(B); for (var i = 0; i < B; i++) tg[i] = i;
+    var l1 = O.crossEntropy(O.scale(O.matmulT(v, t), SCALE), tg, 0.5);
+    var l2 = O.crossEntropy(O.scale(O.matmulT(t, v), SCALE), tg, 0.5);
+    var acc = 0;
+    for (var a = 0; a < B; a++) {
+      var best = -1e9, bi = -1;
+      for (var c = 0; c < B; c++) { var sv = 0; for (var d = 0; d < v.c; d++) sv += v.d[a * v.c + d] * t.d[c * v.c + d]; if (sv > best) { best = sv; bi = c; } }
+      if (bi === a) acc++;
+    }
+    return { loss: (l1 + l2) / 2, acc: acc / B };
+  }
+
+  // ---------- 数据：图像增强与图块排列 ----------
+  // imgs: Float32Array(N*S*S*3)，S = cfg.img + 8，像素已归一化
+  function patchify(src, S, ox, oy, flip, cfg, out, off) {
+    var ps = cfg.patch, G = cfg.img / ps, P = ps * ps * 3, k = 0;
+    for (var py = 0; py < G; py++) for (var px = 0; px < G; px++) {
+      var base = off + k * P, q = 0;
+      for (var dy = 0; dy < ps; dy++) for (var dx = 0; dx < ps; dx++) {
+        var x = px * ps + dx; if (flip) x = cfg.img - 1 - x;
+        var si = ((oy + py * ps + dy) * S + ox + x) * 3;
+        out[base + q++] = src[si]; out[base + q++] = src[si + 1]; out[base + q++] = src[si + 2];
+      }
+      k++;
+    }
+  }
+  function batchPix(imgs, S, list, cfg, aug, rnd) {
+    var NP = Math.pow(cfg.img / cfg.patch, 2), P = cfg.patch * cfg.patch * 3, out = new Float32Array(list.length * NP * P), m = S - cfg.img;
+    for (var i = 0; i < list.length; i++) {
+      var src = imgs.subarray(list[i] * S * S * 3, (list[i] + 1) * S * S * 3);
+      var ox = aug ? Math.floor(rnd() * (m + 1)) : m >> 1, oy = aug ? Math.floor(rnd() * (m + 1)) : m >> 1;
+      patchify(src, S, ox, oy, aug && rnd() < 0.5, cfg, out, i * NP * P);
+    }
+    return out;
+  }
+  function randomMask(n, NP, ratio, rnd) {
+    var mk = new Uint8Array(n * NP);
+    for (var b = 0; b < n; b++) {
+      var idx = []; for (var k = 0; k < NP; k++) idx.push(k);
+      for (var j = NP - 1; j > 0; j--) { var r = Math.floor(rnd() * (j + 1)), t = idx[j]; idx[j] = idx[r]; idx[r] = t; }
+      for (var q = 0; q < Math.round(NP * ratio); q++) mk[b * NP + idx[q]] = 1;
+    }
+    return mk;
+  }
+  function encodeText(str, stoi, Tt) {
+    var ids = new Int32Array(Tt), n = 1; ids[0] = CLS;
+    for (var ch of str) { if (n >= Tt) break; var id = stoi[ch]; ids[n++] = id === undefined ? UNK : id; }
+    return { ids: ids, len: n };
+  }
+  return { create: create, encodeImage: encodeImage, imageEmbed: imageEmbed, textEmbed: textEmbed, mimLoss: mimLoss, clipLoss: clipLoss,
+    reconstruct: reconstruct, batchPix: batchPix, randomMask: randomMask, encodeText: encodeText, PAD: PAD, CLS: CLS, UNK: UNK };
+})();
+
+// ===== 训练器（Worker 或主线程） =====
+function makeVTrainer(post) {
+  var m, opt, cfg, imgs, S, train, textIds, textLens, hasText, valIdx, phase = 'mim', B = 16, lr = 2e-3, step = 0, running = false, timer, lastPost = 0, ratio = 0.6;
+  function sendWeights() {
+    var msg = { type: 'weights', step: step, params: Core.exportParams(m) };
+    if (phase === 'clip' && valIdx.length >= 1) msg.val = valAcc();
+    post(msg);
+  }
+  function valAcc() { // 没见过的页面：在全部文字里，自己那段排第几
+    return Core.noGrad(function () {
+      var Tt = cfg.Tt, allT = []; for (var i = 0; i < hasText.length; i++) if (hasText[i]) allT.push(i);
+      var D = cfg.D, temb = [];
+      for (var s0 = 0; s0 < allT.length; s0 += 32) {
+        var part = allT.slice(s0, s0 + 32), ids = new Int32Array(part.length * Tt), lens = new Int32Array(part.length);
+        part.forEach(function (j, k) { ids.set(textIds.subarray(j * Tt, (j + 1) * Tt), k * Tt); lens[k] = textLens[j]; });
+        var t = VM.textEmbed(m, ids, lens, part.length); for (var k = 0; k < part.length; k++) temb.push(t.d.slice(k * D, k * D + D));
+      }
+      var v = VM.imageEmbed(m, VM.encodeImage(m, VM.batchPix(imgs, S, valIdx, cfg, false), valIdx.length, null), valIdx.length), t1 = 0, t5 = 0;
+      function same(a, b) { for (var q = 0; q < Tt; q++) if (textIds[a * Tt + q] !== textIds[b * Tt + q]) return false; return true; }
+      valIdx.forEach(function (vi, a) {
+        var sc = temb.map(function (e, k) { var s = 0; for (var d = 0; d < D; d++) s += v.d[a * D + d] * e[d]; return { k: allT[k], s: s }; }).sort(function (x, y) { return y.s - x.s; });
+        var rank = 0, seen = []; for (var r = 0; r < sc.length; r++) { if (seen.some(function (z) { return same(z, sc[r].k); })) continue; seen.push(sc[r].k); rank++; if (same(sc[r].k, vi)) break; }
+        if (rank === 1) t1++; if (rank <= 5) t5++;
+      });
+      return [t1 / valIdx.length, t5 / valIdx.length];
+    });
+  }
+  function pick(pool, n) { var out = [], used = {}; n = Math.min(n, pool.length); while (out.length < n) { var i = pool[Math.floor(Core.rand() * pool.length)]; if (!used[i]) { used[i] = 1; out.push(i); } } return out; }
+  function loop() {
+    if (!running) return;
+    var t0 = Date.now(), losses = [], accs = [], mims = [];
+    do {
+      var curLr = lr * Math.min(1, (step + 1) / 30);
+      if (phase === 'mim') {
+        var list = pick(train, B), pix = VM.batchPix(imgs, S, list, cfg, true, Core.rand), mk = VM.randomMask(list.length, m.NP, ratio, Core.rand);
+        for (var k in m.p) if (m.p[k].g) m.p[k].g.fill(0);
+        losses.push(Core.runBackward(function () { return VM.mimLoss(m, pix, list.length, mk); }));
+      } else {
+        var pool = train.filter(function (i) { return hasText[i]; }), l2 = pick(pool, B), Tt = cfg.Tt;
+        var ids = new Int32Array(l2.length * Tt), lens = new Int32Array(l2.length);
+        l2.forEach(function (i, q) { ids.set(textIds.subarray(i * Tt, (i + 1) * Tt), q * Tt); lens[q] = textLens[i]; });
+        var px2 = VM.batchPix(imgs, S, l2, cfg, true, Core.rand);
+        for (var k2 in m.p) if (m.p[k2].g) m.p[k2].g.fill(0);
+        var half = l2.slice(0, Math.max(2, l2.length >> 1)), px3 = VM.batchPix(imgs, S, half, cfg, true, Core.rand), mk3 = VM.randomMask(half.length, m.NP, ratio, Core.rand);
+        var r = Core.runBackward(function () { var c = VM.clipLoss(m, px2, ids, lens, l2.length); c.mim = VM.mimLoss(m, px3, half.length, mk3, 0.5); return c; });
+        losses.push(r.loss); accs.push(r.acc); mims.push(r.mim);
+      }
+      opt.step(curLr, 1); step++;
+    } while (Date.now() - t0 < 250);
+    post({ type: 'progress', step: step, phase: phase, losses: losses, accs: accs, mims: mims, msPerStep: (Date.now() - t0) / losses.length });
+    if (Date.now() - lastPost > 3000) { lastPost = Date.now(); sendWeights(); }
+    timer = setTimeout(loop, 0);
+  }
+  return {
+    handle: function (d) {
+      if (d.cmd === 'init') {
+        cfg = d.cfg; imgs = d.imgs; S = d.S; train = d.train; valIdx = d.val; textIds = d.textIds; textLens = d.textLens; hasText = d.hasText;
+        B = d.B; lr = d.lr; step = d.step || 0; Core.seed(d.seed || 5);
+        m = VM.create(cfg); if (d.params) Core.importParams(m, d.params); opt = new Core.Adam(m); running = false;
+      } else if (d.cmd === 'start') { phase = d.phase; if (!running) { running = true; lastPost = Date.now(); loop(); } }
+      else if (d.cmd === 'pause') { running = false; clearTimeout(timer); if (m) sendWeights(); }
+      else if (d.cmd === 'phase') { phase = d.phase; opt = new Core.Adam(m); }
+      else if (d.cmd === 'lr') lr = d.lr;
+      else if (d.cmd === 'ratio') ratio = d.ratio;
+    }
+  };
+}
+if (typeof WorkerGlobalScope !== 'undefined' && typeof self !== 'undefined' && self instanceof WorkerGlobalScope) {
+  var __vtr = makeVTrainer(function (m) { postMessage(m); });
+  onmessage = function (e) { __vtr.handle(e.data); };
+}
+
+</script>
+<script>
+(function () {
+'use strict';
+var $ = function (s) { return document.querySelector(s); };
+var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+var IMG = 64, PATCH = 8, SZ = 72, TT = 48, MAXV = 1500;
+var PRESETS = { s: { L: 2, C: 32, H: 4, B: 16, lr: 0.003 }, m: { L: 2, C: 48, H: 4, B: 16, lr: 0.002 }, l: { L: 3, C: 64, H: 4, B: 16, lr: 0.0015 } };
+var S = {
+  items: [], built: false, imgs: null, vocab: null, stoi: null, textIds: null, textLens: null, hasText: null, train: [], val: [],
+  cfg: null, model: null, trainer: null, initialized: false, running: false, phase: 'mim', step: 0, wver: 0,
+  mimL: [], clipL: [], accs: [], vals: [], queries: [], sel: null, cache: null
+};
+function dialog(msg, onYes) {
+  $('#dlgMsg').textContent = msg; $('#dlg').classList.add('on'); $('#dlgNo').style.display = onYes ? '' : 'none';
+  $('#dlgYes').onclick = function () { $('#dlg').classList.remove('on'); if (onYes) onYes(); };
+  $('#dlgNo').onclick = function () { $('#dlg').classList.remove('on'); };
+}
+function notify(m) { dialog(m, null); }
+function mulberry(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// ---------------- 标签页 ----------------
+document.querySelectorAll('#nav button').forEach(function (b) {
+  b.onclick = function () {
+    document.querySelectorAll('#nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('on', t.id === 't-' + b.dataset.t); });
+    refresh();
+  };
+});
+function curTab() { return document.querySelector('#nav button.on').dataset.t; }
+function refresh() { var t = curTab(); if (t === 'train') drawTrainViews(); if (t === 'read') renderRead(); }
+
+// ---------------- 读入图片 ----------------
+var IMG_RE = /\.(png|jpe?g|webp|gif|bmp)$/i;
+async function loadPixels(file) {
+  var bmp = await createImageBitmap(file), c = document.createElement('canvas'), x;
+  c.width = SZ; c.height = SZ; x = c.getContext('2d');
+  var sc = Math.max(SZ / bmp.width, SZ / bmp.height), w = bmp.width * sc, h = bmp.height * sc;
+  x.fillStyle = '#fff'; x.fillRect(0, 0, SZ, SZ); x.drawImage(bmp, (SZ - w) / 2, (SZ - h) / 2, w, h);
+  var d = x.getImageData(0, 0, SZ, SZ).data, pix = new Float32Array(SZ * SZ * 3);
+  for (var i = 0, j = 0; i < d.length; i += 4) { pix[j++] = (d[i] / 255 - 0.5) / 0.25; pix[j++] = (d[i + 1] / 255 - 0.5) / 0.25; pix[j++] = (d[i + 2] / 255 - 0.5) / 0.25; }
+  var t = document.createElement('canvas'), T = 160; t.width = T; t.height = T;
+  var sc2 = Math.max(T / bmp.width, T / bmp.height), w2 = bmp.width * sc2, h2 = bmp.height * sc2, tx = t.getContext('2d');
+  tx.fillStyle = '#fff'; tx.fillRect(0, 0, T, T); tx.drawImage(bmp, (T - w2) / 2, (T - h2) / 2, w2, h2);
+  var thumb = t.toDataURL('image/jpeg', 0.82), el = new Image(); el.src = thumb;
+  return { pix: pix, thumb: thumb, el: el };
+}
+async function addFiles(list) {
+  var arr = Array.prototype.map.call(list, function (x) { return x.file ? x : { file: x, path: x.webkitRelativePath || x.name }; });
+  var imgs = arr.filter(function (x) { return IMG_RE.test(x.file.name); }), txts = arr.filter(function (x) { return /\.txt$/i.test(x.file.name); });
+  if (!imgs.length) { notify('没有找到图片文件（png / jpg / webp）'); return; }
+  var txtMap = {};
+  for (var i = 0; i < txts.length; i++) txtMap[txts[i].path.replace(/\.txt$/i, '')] = (await txts[i].file.text()).trim();
+  imgs.sort(function (a, b) { return a.path.localeCompare(b.path, 'zh', { numeric: true }); });
+  S.items = []; $('#gallery').innerHTML = '<p class="muted">正在读入 ' + imgs.length + ' 张图片…</p>';
+  var bad = [];
+  for (var k = 0; k < imgs.length; k++) {
+    try {
+      var r = await loadPixels(imgs[k].file), key = imgs[k].path.replace(IMG_RE, ''), tx = txtMap[key];
+      S.items.push({ name: imgs[k].path, file: imgs[k].file, pix: r.pix, thumb: r.thumb, el: r.el, text: tx || '', src: tx ? 'txt' : '', val: false });
+    } catch (e) { bad.push(imgs[k].path); }
+  }
+  S.built = false; renderGallery();
+  $('#btnOcr').disabled = false; $('#btnBuild').disabled = false;
+  saveSoon();
+  if (bad.length) notify('以下图片无法读取：\n' + bad.join('\n'));
+}
+$('#pickDir').onchange = function (e) { addFiles(e.target.files); };
+$('#pickFiles').onchange = function (e) { addFiles(e.target.files); };
+function readEntry(entry, out) {
+  return new Promise(function (res) {
+    if (entry.isFile) entry.file(function (f) { out.push({ file: f, path: entry.fullPath.replace(/^\//, '') }); res(); }, function () { res(); });
+    else if (entry.isDirectory) {
+      var rd = entry.createReader(), all = [];
+      (function more() { rd.readEntries(function (b) { if (!b.length) Promise.all(all.map(function (e) { return readEntry(e, out); })).then(res); else { all = all.concat(Array.from(b)); more(); } }, function () { res(); }); })();
+    } else res();
+  });
+}
+var dragDepth = 0;
+document.addEventListener('dragenter', function (e) { e.preventDefault(); dragDepth++; $('#dropHint').classList.add('on'); });
+document.addEventListener('dragleave', function () { if (--dragDepth <= 0) { dragDepth = 0; $('#dropHint').classList.remove('on'); } });
+document.addEventListener('dragover', function (e) { e.preventDefault(); });
+document.addEventListener('drop', async function (e) {
+  e.preventDefault(); dragDepth = 0; $('#dropHint').classList.remove('on');
+  var items = e.dataTransfer.items, out = [];
+  if (items && items.length && items[0].webkitGetAsEntry) {
+    var entries = Array.from(items).map(function (it) { return it.webkitGetAsEntry(); }).filter(Boolean);
+    for (var i = 0; i < entries.length; i++) await readEntry(entries[i], out);
+  }
+  if (!out.length) out = Array.from(e.dataTransfer.files);
+  if (curTab() === 'read' && out.length === 1 && IMG_RE.test((out[0].file || out[0]).name)) { addQuery(out[0].file || out[0]); return; }
+  document.querySelector('#nav button[data-t=data]').click(); addFiles(out);
+});
+
+var SRC_LABEL = { ocr: ['已识别', 'ok'], txt: ['来自 .txt', 'ok'], manual: ['已手改', 'ok'], '': ['未识别', 'warn'], none: ['无文字', ''] };
+function renderGallery() {
+  var g = $('#gallery');
+  if (!S.items.length) { g.innerHTML = '<p class="muted">尚未读入图片。</p>'; return; }
+  g.innerHTML = S.items.map(function (it, i) {
+    var lb = SRC_LABEL[it.src] || SRC_LABEL[''];
+    return '<div class="gcard' + (it.val ? ' val' : '') + '"><img src="' + it.thumb + '" alt=""><div class="nm" title="' + esc(it.name) + '">' + esc(it.name) + '</div><textarea data-i="' + i + '" placeholder="这页图上印的文字">' + esc(it.text) + '</textarea><div class="st"><span class="pill ' + lb[1] + '" id="pill' + i + '">' + lb[0] + '</span>' + (it.val ? ' <span class="pill warn">留作检验</span>' : '') + '</div></div>';
+  }).join('');
+  g.querySelectorAll('textarea').forEach(function (ta) {
+    ta.oninput = function () { var it = S.items[+ta.dataset.i]; it.text = ta.value.trim(); it.src = 'manual'; var p = $('#pill' + ta.dataset.i); p.textContent = '已手改'; p.className = 'pill ok'; S.built = false; saveSoon(2500); };
+  });
+  var withText = S.items.filter(function (it) { return it.text; }).length;
+  $('#dataSum').textContent = '（' + S.items.length + ' 页，其中 ' + withText + ' 页有文字）';
+}
+
+// ---------------- OCR ----------------
+var ocrStop = false;
+function loadScript(src) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+function cleanText(t) {
+  var cj = '[\\u3400-\\u9fff\\u3000-\\u303f\\uff00-\\uffef]';
+  t = t.replace(new RegExp('(' + cj + ')\\s+(?=' + cj + ')', 'g'), '$1');
+  t = t.replace(/[|_~^`]+/g, '').replace(/\s+/g, ' ').trim();
+  t = t.replace(/^[\s\-—–\[\]【】()（）.,·•:;'"“”]+/, '').replace(/\s+([，。！？；：、!?.,;:])/g, '$1');
+  return t.trim();
+}
+$('#btnOcr').onclick = async function () {
+  var todo = S.items.filter(function (it) { return !it.src; });
+  if (!todo.length) { notify('所有页面都已有文字。若要重新识别某页，先清空它的文字框。'); return; }
+  $('#btnOcr').disabled = true; $('#btnOcrStop').style.display = ''; ocrStop = false;
+  var st = $('#ocrStatus'), worker = null;
+  try {
+    st.textContent = '正在加载识别引擎…';
+    var base = (NALRT.cfg.assetBase || '').replace(/\/+$/, '');
+    if (base && !window.__OCR_PATHS) window.__OCR_PATHS = { workerPath: base + '/tesseract/worker.min.js', corePath: base + '/tesseract-core', langPath: base + '/tessdata' };
+    if (!window.Tesseract) await loadScript(base ? base + '/tesseract/tesseract.min.js' : 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    var opts = { logger: function (m) { if (m.status && m.progress !== undefined && /load|initializ/.test(m.status)) st.textContent = '准备识别数据：' + m.status + ' ' + Math.round(m.progress * 100) + '%'; } };
+    if (window.__OCR_PATHS) Object.assign(opts, window.__OCR_PATHS);
+    worker = await Tesseract.createWorker(['chi_sim', 'eng'], 1, opts);
+    for (var i = 0; i < todo.length && !ocrStop; i++) {
+      st.textContent = '正在识别第 ' + (i + 1) + ' / ' + todo.length + ' 页：' + todo[i].name;
+      var r = await worker.recognize(todo[i].file);
+      todo[i].text = cleanText(r.data.text || ''); todo[i].src = todo[i].text ? 'ocr' : 'none';
+      var idx = S.items.indexOf(todo[i]), ta = document.querySelector('textarea[data-i="' + idx + '"]');
+      if (ta) { ta.value = todo[i].text; var p = $('#pill' + idx), lb = SRC_LABEL[todo[i].src]; p.textContent = lb[0]; p.className = 'pill ' + lb[1]; }
+    }
+    st.textContent = ocrStop ? '已停止。' : '识别完成。请浏览一遍，改正明显的错字；没有文字的页面只参加阶段一。';
+    S.built = false; renderGallery(); saveSoon();
+  } catch (err) {
+    console.error(err);
+    st.textContent = '';
+    notify('文字识别无法启动：' + (err && err.message ? err.message : err) + '\n\n识别需要下载识别引擎和数据，请检查网络后重试；也可以直接在右侧逐页手动输入文字。');
+  } finally {
+    if (worker) try { await worker.terminate(); } catch (e) {}
+    $('#btnOcr').disabled = false; $('#btnOcrStop').style.display = 'none';
+  }
+};
+$('#btnOcrStop').onclick = function () { ocrStop = true; };
+
+// ---------------- 数据集 ----------------
+function buildDataset(fixedVocab) {
+  if (!S.items.length) return;
+  pause();
+  var N = S.items.length, counts = {};
+  S.items.forEach(function (it) { for (var ch of it.text) counts[ch] = (counts[ch] || 0) + 1; });
+  if (fixedVocab) S.vocab = fixedVocab;
+  else S.vocab = ['<pad>', '<cls>', '⍰'].concat(Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, MAXV - 3));
+  S.stoi = {}; S.vocab.forEach(function (c, i) { if (i > 2) S.stoi[c] = i; });
+  S.imgs = new Float32Array(N * SZ * SZ * 3); S.textIds = new Int32Array(N * TT); S.textLens = new Int32Array(N); S.hasText = new Uint8Array(N);
+  var withText = [];
+  S.items.forEach(function (it, i) {
+    S.imgs.set(it.pix, i * SZ * SZ * 3);
+    var e = VM.encodeText(it.text, S.stoi, TT); S.textIds.set(e.ids, i * TT); S.textLens[i] = e.len;
+    if (it.text) { S.hasText[i] = 1; withText.push(i); }
+    it.val = false;
+  });
+  var rnd = mulberry(17), sh = withText.slice();
+  for (var j = sh.length - 1; j > 0; j--) { var r = Math.floor(rnd() * (j + 1)), t = sh[j]; sh[j] = sh[r]; sh[r] = t; }
+  var nval = withText.length >= 10 ? Math.max(2, Math.round(withText.length * 0.1)) : 0;
+  S.val = sh.slice(0, nval); S.val.forEach(function (i) { S.items[i].val = true; });
+  S.train = []; for (var k = 0; k < N; k++) if (!S.items[k].val) S.train.push(k);
+  S.built = true;
+  $('#dataStats').innerHTML = [['页面', N], ['有文字', withText.length], ['训练用', S.train.length], ['留作检验', nval || '页数太少，不留'], ['文字词表', S.vocab.length]]
+    .map(function (x) { return '<div class="stat"><div class="k">' + x[0] + '</div><div class="v" style="font-size:17px">' + x[1] + '</div></div>'; }).join('');
+  renderGallery();
+  if (!fixedVocab || !S.model) resetModel();
+  ['btnMim', 'btnClip', 'btnReset'].forEach(function (id) { $('#' + id).disabled = false; });
+  buildThumbs();
+  saveSoon();
+}
+$('#btnBuild').onclick = function () { buildDataset(S.lockedVocab || null); };
+
+// ---------------- 模型与训练 ----------------
+function applyPreset(k) { var p = PRESETS[k]; $('#cL').value = p.L; $('#cC').value = p.C; $('#cH').value = p.H; $('#cB').value = p.B; $('#cLR').value = p.lr; onCfg(); }
+$('#preset').onchange = function () { applyPreset($('#preset').value); };
+['cL', 'cC', 'cH'].forEach(function (id) { $('#' + id).onchange = onCfg; });
+$('#cLR').onchange = function () { if (S.trainer) S.trainer.send({ cmd: 'lr', lr: +$('#cLR').value }); };
+$('#ratio').oninput = function () { $('#ratioV').textContent = Math.round($('#ratio').value * 100) + '%'; if (S.trainer) S.trainer.send({ cmd: 'ratio', ratio: +$('#ratio').value }); };
+function onCfg() { var go = function () { if (S.built) resetModel(); }; if (S.step > 0) dialog('修改结构会清空已训练的模型，确定吗？', go); else go(); }
+function readCfg() {
+  var C = +$('#cC').value, H = +$('#cH').value; if (C % H) { C = Math.ceil(C / H) * H; $('#cC').value = C; }
+  var L = +$('#cL').value;
+  return { img: IMG, patch: PATCH, C: C, L: L, Lt: L >= 2 ? 2 : 1, H: H, Vt: S.vocab ? S.vocab.length : 100, Tt: TT, D: C };
+}
+function resetModel() {
+  pause(); if (S.trainer) { S.trainer.kill(); S.trainer = null; }
+  S.lockedVocab = null;
+  S.cfg = readCfg(); Core.seed(5); S.model = VM.create(S.cfg);
+  S.initialized = false; S.step = 0; S.wver++; S.mimL = []; S.clipL = []; S.accs = []; S.vals = []; S.cache = null; S.phase = 'mim';
+  $('#paramInfo').innerHTML = '共 <b>' + Core.paramCount(S.model).toLocaleString() + '</b> 个参数（图像编码器 + 文字编码器）。';
+  ['sStep', 'sMim', 'sClip', 'sAcc', 'sVal', 'sMs'].forEach(function (id) { $('#' + id).textContent = id === 'sStep' ? '0' : '–'; });
+  setButtons(); refresh(); saveSoon();
+}
+$('#btnReset').onclick = function () { if (S.step === 0) resetModel(); else dialog('清空已训练的模型？', resetModel); };
+function host() {
+  var src = $('#core-src').textContent + '\n' + $('#vm-src').textContent;
+  try {
+    var w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    w.onmessage = function (e) { onMsg(e.data); }; w.onerror = function (e) { console.error(e); };
+    $('#trainMode').textContent = '训练在后台线程中运行，页面可以照常操作。';
+    return { send: function (m) { w.postMessage(m); }, kill: function () { w.terminate(); } };
+  } catch (err) {
+    var tr = makeVTrainer(function (m) { setTimeout(function () { onMsg(m); }, 0); });
+    $('#trainMode').textContent = '当前环境不允许后台线程，训练在主线程运行，操作时可能略卡。';
+    return { send: function (m) { tr.handle(m); }, kill: function () { tr.handle({ cmd: 'pause' }); } };
+  }
+}
+function start(phase) {
+  if (!S.built) { notify('请先在“绘本素材”页构建数据集。'); return; }
+  if (phase === 'clip' && S.train.filter(function (i) { return S.hasText[i]; }).length < 2) { notify('阶段二需要至少两页有文字的训练页面。请先识别或输入文字，再构建数据集。'); return; }
+  if (!S.trainer) S.trainer = host();
+  if (!S.initialized) {
+    S.trainer.send({ cmd: 'init', cfg: S.cfg, imgs: S.imgs, S: SZ, train: S.train, val: S.val, textIds: S.textIds, textLens: S.textLens, hasText: S.hasText,
+      B: +$('#cB').value, lr: +$('#cLR').value, step: S.step, params: Core.exportParams(S.model), seed: 9 });
+    S.trainer.send({ cmd: 'ratio', ratio: +$('#ratio').value });
+    S.initialized = true;
+  } else if (phase !== S.phase) S.trainer.send({ cmd: 'phase', phase: phase });
+  S.phase = phase; S.trainer.send({ cmd: 'start', phase: phase }); S.running = true; setButtons();
+}
+function pause() { if (!S.running) return; S.running = false; if (S.trainer) S.trainer.send({ cmd: 'pause' }); setButtons(); saveSoon(300); }
+function setButtons() {
+  $('#btnMim').textContent = S.running && S.phase === 'mim' ? '⏸ 暂停' : '▶ ' + (S.mimL.length ? '继续' : '开始');
+  $('#btnClip').textContent = S.running && S.phase === 'clip' ? '⏸ 暂停' : '▶ ' + (S.clipL.length ? '继续' : '开始');
+  $('#ph-mim').classList.toggle('on', S.running && S.phase === 'mim'); $('#ph-clip').classList.toggle('on', S.running && S.phase === 'clip');
+}
+$('#btnMim').onclick = function () { if (S.running && S.phase === 'mim') pause(); else { if (S.running) pause(); start('mim'); } };
+$('#btnClip').onclick = function () { if (S.running && S.phase === 'clip') pause(); else { if (S.running) pause(); start('clip'); } };
+var pend = false;
+function onMsg(m) {
+  if (m.type === 'progress') {
+    var s0 = m.step - m.losses.length;
+    m.losses.forEach(function (l, i) { (m.phase === 'mim' ? S.mimL : S.clipL).push([s0 + i + 1, l]); });
+    (m.accs || []).forEach(function (a, i) { S.accs.push([s0 + i + 1, a]); });
+    (m.mims || []).forEach(function (l, i) { S.mimL.push([s0 + i + 1, l]); });
+    S.step = m.step; $('#sStep').textContent = S.step;
+    $('#sMs').textContent = m.msPerStep >= 1000 ? (m.msPerStep / 1000).toFixed(1) + 's' : Math.round(m.msPerStep) + 'ms';
+    var ema = function (arr) { var e = null; arr.slice(-30).forEach(function (p) { e = e === null ? p[1] : e * 0.85 + p[1] * 0.15; }); return e; };
+    if (S.mimL.length) $('#sMim').textContent = ema(S.mimL).toFixed(3);
+    if (S.clipL.length) { $('#sClip').textContent = ema(S.clipL).toFixed(3); $('#sAcc').textContent = Math.round(ema(S.accs) * 100) + '%'; }
+    if (!pend && curTab() === 'train') { pend = true; requestAnimationFrame(function () { pend = false; drawLoss(); }); }
+  } else if (m.type === 'weights') {
+    Core.importParams(S.model, m.params); S.wver++; S.cache = null;
+    if (!S.running || Date.now() - lastSave > 30000) { clearTimeout(saveTimer); saveTimer = null; saveSoon(100); }   // 暂停后收到的最终权重一定保存
+    if (m.val !== undefined) { S.vals.push([m.step, m.val[0], m.val[1]]); $('#sVal').textContent = Math.round(m.val[0] * 100) + ' / ' + Math.round(m.val[1] * 100) + '%'; }
+    refresh();
+  }
+}
+
+// ---------------- 推理工具 ----------------
+function pixOf(i) { return VM.batchPix(S.imgs, SZ, [i], S.cfg, false); }
+function pixOfRaw(raw) { return VM.batchPix(raw, SZ, [0], S.cfg, false); }
+function embedImages(list) {
+  var out = [], D = S.cfg.D;
+  for (var s = 0; s < list.length; s += 16) {
+    var part = list.slice(s, s + 16);
+    var e = Core.noGrad(function () { return VM.imageEmbed(S.model, VM.encodeImage(S.model, VM.batchPix(S.imgs, SZ, part, S.cfg, false), part.length, null), part.length); });
+    for (var k = 0; k < part.length; k++) out.push(e.d.slice(k * D, k * D + D));
+  }
+  return out;
+}
+function embedTexts(texts) {
+  var out = [], D = S.cfg.D;
+  for (var s = 0; s < texts.length; s += 16) {
+    var part = texts.slice(s, s + 16), ids = new Int32Array(part.length * TT), lens = new Int32Array(part.length);
+    part.forEach(function (t, k) { var e = VM.encodeText(t, S.stoi, TT); ids.set(e.ids, k * TT); lens[k] = e.len; });
+    var r = Core.noGrad(function () { return VM.textEmbed(S.model, ids, lens, part.length); });
+    for (var k = 0; k < part.length; k++) out.push(r.d.slice(k * D, k * D + D));
+  }
+  return out;
+}
+function dot(a, b) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
+function ensureCache() {
+  if (S.cache && S.cache.v === S.wver) return S.cache;
+  var all = S.items.map(function (_, i) { return i; }), texts = [], seen = {};
+  S.items.forEach(function (it) { if (it.text && !seen[it.text]) { seen[it.text] = 1; texts.push(it.text); } });
+  S.cache = { v: S.wver, img: embedImages(all), texts: texts, txt: embedTexts(texts) };
+  return S.cache;
+}
+
+// ---------------- 画图工具 ----------------
+function fit(c) {
+  var dpr = window.devicePixelRatio || 1, w = c.clientWidth || 600, h = +c.getAttribute('height');
+  c.style.height = h + 'px'; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+  var x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); return { x: x, w: w, h: h };
+}
+function patchesToImage(pix, mask, gray) { // 图块顺序 → 64×64 ImageData
+  var id = new ImageData(IMG, IMG), G = IMG / PATCH, P = PATCH * PATCH * 3;
+  for (var k = 0; k < G * G; k++) {
+    var py = Math.floor(k / G), px = k % G, q = 0;
+    for (var dy = 0; dy < PATCH; dy++) for (var dx = 0; dx < PATCH; dx++) {
+      var o = ((py * PATCH + dy) * IMG + px * PATCH + dx) * 4;
+      for (var ch = 0; ch < 3; ch++) {
+        var v = pix[k * P + q++] * 0.25 + 0.5;
+        id.data[o + ch] = mask && mask[k] && gray ? 205 : Math.max(0, Math.min(255, v * 255));
+      }
+      id.data[o + 3] = 255;
+    }
+  }
+  return id;
+}
+function putImage(canvas, id) { canvas.width = IMG; canvas.height = IMG; canvas.getContext('2d').putImageData(id, 0, 0); }
+function heatColor(t, a) { t = Math.max(0, Math.min(1, t)); return 'rgba(' + Math.round(255) + ',' + Math.round(200 - t * 150) + ',' + Math.round(40) + ',' + (a * t).toFixed(3) + ')'; }
+
+function drawLoss() {
+  var c = $('#lossChart'); if (!c.offsetParent) return;
+  var g = fit(c), x = g.x, W = g.w, H = g.h, pad = { l: 40, r: 44, t: 12, b: 24 };
+  x.font = '12px sans-serif';
+  var all = S.mimL.concat(S.clipL);
+  if (!all.length) { x.fillStyle = '#958e82'; x.fillText('开始训练后，这里实时画出两个阶段的损失曲线', pad.l + 10, H / 2); return; }
+  var firsts = S.mimL.slice(0, 20).concat(S.clipL.slice(0, 20)).map(function (p) { return p[1]; });
+  var n = S.step, ymax = Math.max.apply(null, firsts.concat([0.5])) * 1.1;
+  var X = function (s) { return pad.l + (W - pad.l - pad.r) * s / Math.max(1, n); }, Y = function (v) { return pad.t + (H - pad.t - pad.b) * (1 - v / ymax); }, Ya = function (a) { return pad.t + (H - pad.t - pad.b) * (1 - a); };
+  x.strokeStyle = '#ece6d8'; x.fillStyle = '#958e82';
+  for (var i = 0; i <= 4; i++) { var v = ymax * i / 4; x.beginPath(); x.moveTo(pad.l, Y(v)); x.lineTo(W - pad.r, Y(v)); x.stroke(); x.fillText(v.toFixed(1), 8, Y(v) + 4); x.fillText(Math.round(i * 25) + '%', W - pad.r + 6, Ya(i / 4) + 4); }
+  x.fillText('0', pad.l - 4, H - 6); x.fillText(String(n), W - pad.r - 20, H - 6);
+  function line(arr, col) {
+    if (!arr.length) return; var e = null, st = Math.max(1, Math.floor(arr.length / 1200));
+    x.strokeStyle = col; x.lineWidth = 2; x.beginPath();
+    arr.forEach(function (p, k) { e = e === null ? p[1] : e * 0.93 + p[1] * 0.07; if (k % st === 0) { k ? x.lineTo(X(p[0]), Y(e)) : x.moveTo(X(p[0]), Y(e)); } });
+    x.stroke(); x.lineWidth = 1;
+  }
+  line(S.mimL, '#b6402c'); line(S.clipL, '#2c5a85');
+  x.fillStyle = 'rgba(44,122,63,.35)'; S.accs.forEach(function (p, k) { if (k % 3 === 0) x.fillRect(X(p[0]) - 1, Ya(p[1]) - 1, 2, 2); });
+  S.vals.forEach(function (p) { x.fillStyle = '#a8812e'; x.beginPath(); x.arc(X(p[0]), Ya(p[1]), 4, 0, 7); x.fill(); x.strokeStyle = '#a8812e'; x.lineWidth = 1.5; x.beginPath(); x.arc(X(p[0]), Ya(p[2]), 4, 0, 7); x.stroke(); x.lineWidth = 1; });
+}
+
+function drawTrainViews() { drawLoss(); if (!S.built || !S.model) return; drawRecon(); drawFilters(); drawEmbMap(); drawSim(); }
+
+var reconIdx = null;
+function drawRecon() {
+  var box = $('#recon'); if (!box.offsetParent) return;
+  if (!reconIdx) { reconIdx = S.train.slice(0, 4).concat(S.val.slice(0, 2)); }
+  reconIdx = reconIdx.filter(function (i) { return i < S.items.length; });
+  var NP = S.model.NP, mk = VM.randomMask(1, NP, +$('#ratio').value, mulberry(3));
+  box.innerHTML = '';
+  reconIdx.forEach(function (i) {
+    var pix = pixOf(i), rec = VM.reconstruct(S.model, pix, mk), r = document.createElement('div'); r.className = 'r';
+    [[patchesToImage(pix), '原图'], [patchesToImage(pix, mk, true), '遮住后'], [patchesToImage(rec), '模型补画']].forEach(function (p) {
+      var w = document.createElement('div'), cv = document.createElement('canvas'); putImage(cv, p[0]); w.appendChild(cv);
+      var cp = document.createElement('div'); cp.className = 'cap'; cp.textContent = p[1] + (S.items[i].val && p[1] === '原图' ? '·未训练过' : ''); w.appendChild(cp); r.appendChild(w);
+    });
+    box.appendChild(r);
+  });
+}
+function drawFilters() {
+  var c = $('#filters'); if (!c.offsetParent) return;
+  var g = fit(c), x = g.x, W = g.w, H = g.h, Wt = S.model.p.patchW, C = S.cfg.C, P = PATCH * PATCH * 3;
+  var cols = Math.ceil(Math.sqrt(C * W / H)), rows = Math.ceil(C / cols), cell = Math.floor(Math.min(W / cols, H / rows)) - 3;
+  var tmp = document.createElement('canvas'); tmp.width = PATCH; tmp.height = PATCH; var tx = tmp.getContext('2d');
+  x.imageSmoothingEnabled = false;
+  for (var c0 = 0; c0 < C; c0++) {
+    var mn = 1e9, mx = -1e9; for (var q = 0; q < P; q++) { var v = Wt.d[q * C + c0]; if (v < mn) mn = v; if (v > mx) mx = v; }
+    var id = tx.createImageData(PATCH, PATCH);
+    for (var p = 0; p < PATCH * PATCH; p++) { for (var ch = 0; ch < 3; ch++) id.data[p * 4 + ch] = (Wt.d[(p * 3 + ch) * C + c0] - mn) / (mx - mn + 1e-9) * 255; id.data[p * 4 + 3] = 255; }
+    tx.putImageData(id, 0, 0);
+    x.drawImage(tmp, (c0 % cols) * (cell + 3), Math.floor(c0 / cols) * (cell + 3), cell, cell);
+  }
+}
+function pca2(rows) {
+  var D = rows[0].length, n = rows.length, mean = new Array(D).fill(0);
+  rows.forEach(function (r) { for (var j = 0; j < D; j++) mean[j] += r[j] / n; });
+  var X = rows.map(function (r) { return Array.from(r, function (v, j) { return v - mean[j]; }); });
+  function pc(ex) {
+    var v = Array.from({ length: D }, function (_, j) { return Math.sin(j * 1.3 + (ex ? 2 : 0.4)); });
+    for (var it = 0; it < 40; it++) {
+      var nv = new Array(D).fill(0);
+      X.forEach(function (r) { var d = 0; for (var j = 0; j < D; j++) d += r[j] * v[j]; for (var j2 = 0; j2 < D; j2++) nv[j2] += d * r[j2]; });
+      if (ex) { var d2 = 0; for (var j3 = 0; j3 < D; j3++) d2 += nv[j3] * ex[j3]; for (var j4 = 0; j4 < D; j4++) nv[j4] -= d2 * ex[j4]; }
+      var nn = Math.sqrt(nv.reduce(function (a, b) { return a + b * b; }, 0)) || 1; v = nv.map(function (a) { return a / nn; });
+    }
+    return v;
+  }
+  var a = pc(null), b = pc(a);
+  return X.map(function (r) { var s = 0, t = 0; for (var j = 0; j < D; j++) { s += r[j] * a[j]; t += r[j] * b[j]; } return [s, t]; });
+}
+function drawEmbMap() {
+  var c = $('#embMap'); if (!c.offsetParent) return;
+  var g = fit(c), x = g.x, W = g.w, H = g.h, list = S.items.map(function (_, i) { return i; }).slice(0, 150);
+  if (list.length < 3) return;
+  var pts = pca2(embedImages(list)), mx = 1e-9; pts.forEach(function (p) { mx = Math.max(mx, Math.abs(p[0]), Math.abs(p[1])); });
+  var sz = list.length > 60 ? 22 : 30;
+  list.forEach(function (i, k) {
+    var px = W / 2 + pts[k][0] / mx * (W / 2 - sz), py = H / 2 + pts[k][1] / mx * (H / 2 - sz);
+    try { x.drawImage(S.items[i].el, px - sz / 2, py - sz / 2, sz, sz); } catch (e) {}
+    if (S.items[i].val) { x.strokeStyle = '#a8812e'; x.lineWidth = 2; x.strokeRect(px - sz / 2, py - sz / 2, sz, sz); }
+  });
+}
+function drawSim() {
+  var wrap = $('#simWrap'); if (!wrap.offsetParent) return;
+  var list = S.items.map(function (_, i) { return i; }).filter(function (i) { return S.hasText[i]; }).slice(0, 14);
+  if (list.length < 2) { wrap.innerHTML = '<p class="muted">需要至少两页有文字。</p>'; return; }
+  var ie = embedImages(list), te = embedTexts(list.map(function (i) { return S.items[i].text; })), n = list.length, cell = 30, lw = 34;
+  var cv = document.createElement('canvas'), dpr = window.devicePixelRatio || 1, Wd = lw + n * cell, Hd = 20 + n * cell;
+  cv.width = Wd * dpr; cv.height = Hd * dpr; cv.style.width = Wd + 'px'; cv.style.height = Hd + 'px';
+  var x = cv.getContext('2d'); x.scale(dpr, dpr); x.font = '11px monospace'; x.textAlign = 'center';
+  for (var r = 0; r < n; r++) {
+    try { x.drawImage(S.items[list[r]].el, 2, 20 + r * cell + 1, cell - 2, cell - 2); } catch (e) {}
+    var row = te.map(function (t) { return dot(ie[r], t); }), mn = Math.min.apply(null, row), mxv = Math.max.apply(null, row);
+    for (var k = 0; k < n; k++) {
+      var t = (row[k] - mn) / (mxv - mn + 1e-9);
+      x.fillStyle = 'rgb(' + Math.round(255 - t * 211) + ',' + Math.round(255 - t * 165) + ',' + Math.round(255 - t * 122) + ')';
+      x.fillRect(lw + k * cell, 20 + r * cell, cell - 2, cell - 2);
+      if (r === k) { x.strokeStyle = '#b6402c'; x.lineWidth = 1.5; x.strokeRect(lw + k * cell + 0.5, 20 + r * cell + 0.5, cell - 3, cell - 3); }
+    }
+  }
+  x.fillStyle = '#5b564d'; for (var k2 = 0; k2 < n; k2++) x.fillText(String(k2 + 1), lw + k2 * cell + cell / 2 - 1, 13);
+  wrap.innerHTML = ''; var row2 = document.createElement('div'); row2.className = 'row'; row2.style.alignItems = 'flex-start'; row2.style.gap = '18px';
+  row2.appendChild(cv);
+  var legend = document.createElement('div'); legend.style.flex = '1'; legend.style.minWidth = '220px'; legend.style.fontSize = '12.5px';
+  legend.innerHTML = list.map(function (i, k) { return '<div><b style="font-family:var(--mono);color:var(--ink3)">' + (k + 1) + '</b>　' + esc(S.items[i].text.slice(0, 40)) + (S.items[i].text.length > 40 ? '…' : '') + '</div>'; }).join('');
+  row2.appendChild(legend); wrap.appendChild(row2);
+}
+
+// ---------------- 读图 ----------------
+function buildThumbs() {
+  var all = S.items.map(function (it, i) { return { thumb: it.thumb, key: 'i' + i }; }).concat(S.queries.map(function (q, k) { return { thumb: q.thumb, key: 'q' + k }; }));
+  $('#thumbs').innerHTML = all.map(function (a) { return '<img src="' + a.thumb + '" data-k="' + a.key + '"' + (S.sel === a.key ? ' class="on"' : '') + '>'; }).join('');
+  $('#thumbs').querySelectorAll('img').forEach(function (im) { im.onclick = function () { S.sel = im.dataset.k; buildThumbs(); renderRead(); }; });
+}
+async function addQuery(file) {
+  var r = await loadPixels(file); S.queries.push({ name: file.name, pix: r.pix, thumb: r.thumb, el: r.el, file: file, text: '' });
+  S.sel = 'q' + (S.queries.length - 1); buildThumbs(); renderRead();
+}
+$('#queryFile').onchange = function (e) { if (e.target.files[0]) addQuery(e.target.files[0]); e.target.value = ''; };
+function renderRead() {
+  if (!S.built || !S.model) { $('#readEmpty').style.display = ''; $('#readPanels').style.display = 'none'; return; }
+  if (!S.sel) S.sel = 'i' + (S.val[0] !== undefined ? S.val[0] : 0);
+  buildThumbs();
+  $('#readEmpty').style.display = 'none'; $('#readPanels').style.display = '';
+  var isItem = S.sel[0] === 'i', idx = +S.sel.slice(1), q = isItem ? S.items[idx] : S.queries[idx];
+  var pix = isItem ? pixOf(idx) : pixOfRaw(q.pix), NP = S.model.NP, G = IMG / PATCH;
+  // ⓪ 切块
+  var qc = $('#qImg'), qx = qc.getContext('2d'), tmp = document.createElement('canvas'); putImage(tmp, patchesToImage(pix));
+  qx.imageSmoothingEnabled = false; qx.drawImage(tmp, 0, 0, 256, 256);
+  qx.strokeStyle = 'rgba(255,255,255,.85)'; qx.lineWidth = 1;
+  for (var i = 1; i < G; i++) { qx.beginPath(); qx.moveTo(i * 32 + 0.5, 0); qx.lineTo(i * 32 + 0.5, 256); qx.moveTo(0, i * 32 + 0.5); qx.lineTo(256, i * 32 + 0.5); qx.stroke(); }
+  $('#qOcr').innerHTML = q.text ? esc(q.text) : '<span class="muted">（这页没有文字，或尚未识别）</span>';
+  // ① 注意力
+  var cap = {}; Core.noGrad(function () { VM.encodeImage(S.model, pix, 1, null, cap); });
+  var T = NP + 1, H = S.cfg.H, box = $('#qAtt'); box.innerHTML = '';
+  var roll = null;
+  cap.layers.forEach(function (ly, l) {
+    var A = new Float64Array(T * T);
+    for (var h = 0; h < H; h++) {
+      var w = new Float64Array(NP), mx = 1e-9;
+      for (var k = 0; k < NP; k++) { w[k] = ly.att[h * T * T + 0 * T + 1 + k]; if (w[k] > mx) mx = w[k]; }
+      for (var a = 0; a < T * T; a++) A[a] += ly.att[h * T * T + a] / H;
+      var cv = overlay(tmp, w, mx, 120); var d = document.createElement('div'); d.innerHTML = '<div class="muted" style="font:10.5px var(--mono)">L' + (l + 1) + '·头' + (h + 1) + '</div>'; d.appendChild(cv); box.appendChild(d);
+    }
+    for (var r = 0; r < T; r++) { for (var c2 = 0; c2 < T; c2++) A[r * T + c2] = 0.5 * A[r * T + c2] + (r === c2 ? 0.5 : 0); }
+    if (!roll) roll = A; else { var Rn = new Float64Array(T * T); for (var r2 = 0; r2 < T; r2++) for (var kk = 0; kk < T; kk++) { var av = A[r2 * T + kk]; if (!av) continue; for (var c3 = 0; c3 < T; c3++) Rn[r2 * T + c3] += av * roll[kk * T + c3]; } roll = Rn; }
+  });
+  var wr = new Float64Array(NP), mr = 1e-9; for (var k3 = 0; k3 < NP; k3++) { wr[k3] = roll[1 + k3]; if (wr[k3] > mr) mr = wr[k3]; }
+  var rc = $('#qRoll'), rx = rc.getContext('2d'); rx.clearRect(0, 0, 200, 200); rx.drawImage(overlay(tmp, wr, mr, 200), 0, 0, 200, 200);
+  // ② 文字匹配
+  var cache = ensureCache(), ie = Core.noGrad(function () { return VM.imageEmbed(S.model, VM.encodeImage(S.model, pix, 1, null), 1); }).d;
+  var sims = cache.txt.map(function (t, k) { return { t: cache.texts[k], s: dot(ie, t) }; }).sort(function (a, b) { return b.s - a.s; });
+  var selfRank = q.text ? sims.findIndex(function (x) { return x.t === q.text; }) + 1 : 0;
+  $('#matchNote').innerHTML = !isItem ? '这是一张新上传的图，模型从语料里 ' + cache.texts.length + ' 段文字中挑出最匹配的：' :
+    (q.val ? '这页<b>没有参加训练</b>，是真正的考题。' : '这页参加过训练。') + (selfRank ? '它自己的文字排在第 <b>' + selfRank + '</b> 名（共 ' + cache.texts.length + ' 段）。' : '');
+  $('#qMatch').innerHTML = sims.slice(0, 8).map(function (m) {
+    return '<div class="match' + (m.t === q.text ? ' self' : '') + '"><span class="tx">' + esc(m.t.slice(0, 60)) + (m.t.length > 60 ? '…' : '') + '</span><span class="bar"><div style="width:' + ((m.s + 1) / 2 * 100).toFixed(0) + '%"></div></span><span class="sv">' + m.s.toFixed(2) + '</span></div>';
+  }).join('') || '<p class="muted">语料里没有任何文字。</p>';
+  // ③ 相似页面
+  var isims = cache.img.map(function (e, k) { return { k: k, s: dot(ie, e) }; }).filter(function (x) { return !(isItem && x.k === idx); }).sort(function (a, b) { return b.s - a.s; }).slice(0, 6);
+  $('#qSim').innerHTML = isims.map(function (x) { return '<figure><img src="' + S.items[x.k].thumb + '"><figcaption>' + x.s.toFixed(2) + '</figcaption></figure>'; }).join('');
+}
+function overlay(base, w, mx, size) {
+  var cv = document.createElement('canvas'); cv.width = size; cv.height = size; cv.style.width = size + 'px'; cv.style.height = size + 'px';
+  var x = cv.getContext('2d'), G = IMG / PATCH, c = size / G, mn = Infinity;
+  for (var q = 0; q < G * G; q++) if (w[q] < mn) mn = w[q];
+  x.imageSmoothingEnabled = false; x.globalAlpha = 0.5; x.drawImage(base, 0, 0, size, size); x.globalAlpha = 1;
+  for (var k = 0; k < G * G; k++) { x.fillStyle = heatColor((w[k] - mn) / (mx - mn + 1e-12), 0.8); x.fillRect((k % G) * c, Math.floor(k / G) * c, c, c); }
+  return cv;
+}
+$('#tqGo').onclick = function () {
+  var t = $('#tq').value.trim(); if (!t || !S.model || !S.built) return;
+  var cache = ensureCache(), te = embedTexts([t])[0];
+  var r = cache.img.map(function (e, k) { return { k: k, s: dot(te, e) }; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 6);
+  $('#tqRes').innerHTML = r.map(function (x) { return '<figure><img src="' + S.items[x.k].thumb + '"><figcaption>' + x.s.toFixed(2) + '</figcaption></figure>'; }).join('');
+};
+$('#tq').onkeydown = function (e) { if (e.key === 'Enter') $('#tqGo').click(); };
+
+// ---------------- 自动保存（只存在本浏览器，按账号分库；课程到期或结束课程时由网站清空）----------------
+var saveTimer = null, lastSave = 0, restoring = false;
+function setSaveState(t) { var el = $('#saveState'); if (el) el.textContent = t; }
+function snapshot() {
+  return {
+    v: 1,
+    items: S.items.map(function (it) { return { name: it.name, file: it.file, pix: it.pix, thumb: it.thumb, text: it.text, src: it.src, val: it.val }; }),
+    built: S.built, vocab: S.vocab, cfg: S.cfg, preset: $('#preset').value, ratio: +$('#ratio').value, B: +$('#cB').value, lr: +$('#cLR').value,
+    step: S.step, phase: S.phase, params: (S.model && S.vocab) ? Core.exportParams(S.model) : null,
+    mimL: S.mimL, clipL: S.clipL, accs: S.accs, vals: S.vals
+  };
+}
+function saveNow() {
+  clearTimeout(saveTimer); saveTimer = null;
+  if (restoring || !NALRT.enabled) return;
+  lastSave = Date.now();
+  NALRT.put('picturebook', snapshot()).then(function () {
+    setSaveState('训练进度已自动保存在本浏览器（' + new Date().toLocaleTimeString('zh-CN', { hour12: false }) + '）。');
+  }).catch(function (e) {
+    setSaveState('自动保存失败：' + (e && e.name === 'QuotaExceededError' ? '浏览器存储空间不足，可减少页面后再试。' : (e && e.message || e)));
+  });
+}
+function saveSoon(ms) { if (restoring || saveTimer) return; saveTimer = setTimeout(saveNow, ms || 1500); }
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && (saveTimer || S.running)) saveNow(); });
+
+async function restore() {
+  if (!NALRT.enabled) { setSaveState('本浏览器不支持本地保存：关闭页面后训练进度不会保留。'); return; }
+  var d = null;
+  try { d = await NALRT.get('picturebook'); } catch (e) { return; }
+  if (!d || d.v !== 1 || !d.items || !d.items.length) { setSaveState('训练进度会自动保存在本浏览器。'); return; }
+  restoring = true;
+  try {
+    S.items = d.items.map(function (it) { var el = new Image(); el.src = it.thumb; return Object.assign({}, it, { el: el }); });
+    renderGallery(); $('#btnOcr').disabled = false; $('#btnBuild').disabled = false;
+    if (d.preset) $('#preset').value = d.preset;
+    if (d.ratio) { $('#ratio').value = d.ratio; $('#ratioV').textContent = Math.round(d.ratio * 100) + '%'; }
+    if (d.B) $('#cB').value = d.B;
+    if (d.lr) $('#cLR').value = d.lr;
+    if (d.vocab && d.cfg) {
+      $('#cL').value = d.cfg.L; $('#cC').value = d.cfg.C; $('#cH').value = d.cfg.H;
+      S.vocab = d.vocab; S.stoi = {}; S.vocab.forEach(function (c, i) { if (i > 2) S.stoi[c] = i; });
+      S.cfg = d.cfg; Core.seed(5); S.model = VM.create(S.cfg);
+      if (d.params) Core.importParams(S.model, d.params);
+      S.lockedVocab = d.vocab;
+      buildDataset(d.vocab);                     // 沿用保存时的文字词表；模型已存在，不会被重置
+      S.step = d.step || 0; S.phase = d.phase || 'mim'; S.initialized = false; S.wver++; S.cache = null;
+      S.mimL = d.mimL || []; S.clipL = d.clipL || []; S.accs = d.accs || []; S.vals = d.vals || [];
+      $('#sStep').textContent = S.step;
+      $('#paramInfo').innerHTML = '共 <b>' + Core.paramCount(S.model).toLocaleString() + '</b> 个参数（图像编码器 + 文字编码器）。';
+      var ema = function (arr) { var e = null; arr.slice(-30).forEach(function (p) { e = e === null ? p[1] : e * 0.85 + p[1] * 0.15; }); return e; };
+      if (S.mimL.length) $('#sMim').textContent = ema(S.mimL).toFixed(3);
+      if (S.clipL.length) { $('#sClip').textContent = ema(S.clipL).toFixed(3); if (S.accs.length) $('#sAcc').textContent = Math.round(ema(S.accs) * 100) + '%'; }
+      if (S.vals.length) { var v = S.vals[S.vals.length - 1]; $('#sVal').textContent = Math.round(v[1] * 100) + ' / ' + Math.round(v[2] * 100) + '%'; }
+      setButtons();
+    }
+    setSaveState('已恢复上次保存的进度' + (S.step ? '（第 ' + S.step + ' 步）' : '') + '。之后会继续自动保存。');
+  } catch (err) {
+    console.error(err); setSaveState('上次保存的进度无法恢复，已从头开始。');
+  } finally { restoring = false; }
+  refresh();
+}
+
+applyPreset('m');
+window.addEventListener('resize', refresh);
+window.__pb = S;
+restore().then(function () {
+  var t = NALRT.cfg.tab, b = t && document.querySelector('#nav button[data-t="' + t + '"]');
+  if (b) b.click();
+});
+})();
+
+</script>
+</body>
+</html>

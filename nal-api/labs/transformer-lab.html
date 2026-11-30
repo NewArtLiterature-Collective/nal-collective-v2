@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>微型 Transformer 实验室 · 新艺文社 NAL</title>
+<style>
+:root{color-scheme:light;
+  --paper:#f6f2e9; --card:#fffdf8; --ink:#1f1d1a; --ink2:#5b564d; --ink3:#958e82; --line:#e3dccd;
+  --red:#b6402c; --red2:#f3d9d2; --blue:#2c5a85; --blue2:#d8e4ef; --gold:#a8812e;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",Georgia,serif;
+  --sans:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --mono:"SF Mono",Consolas,"Menlo",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.6 var(--sans)}
+header{padding:22px 28px 0;max-width:1280px;margin:0 auto}
+h1{font:600 26px/1.3 var(--serif);margin:0 0 4px;letter-spacing:.02em}
+h1 small{font:400 14px var(--sans);color:var(--ink3);margin-left:10px}
+.sub{color:var(--ink2);margin:0 0 14px;max-width:880px}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{all:unset;cursor:pointer;padding:10px 16px;font:500 15px var(--serif);color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px}
+nav button.on{color:var(--red);border-color:var(--red)}
+nav button .n{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:var(--line);color:var(--ink2);font:600 12px var(--sans);margin-right:6px}
+nav button.on .n{background:var(--red);color:#fff}
+main{max-width:1280px;margin:0 auto;padding:18px 28px 60px}
+.tab{display:none}.tab.on{display:block}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.g12{grid-template-columns:minmax(260px,330px) 1fr}
+@media(max-width:900px){.g2,.g3,.g12{grid-template-columns:1fr}header,main{padding-left:14px;padding-right:14px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card h3{font:600 16px var(--serif);margin:0 0 8px}
+.card h3 .tag{font:500 11px var(--sans);color:var(--red);background:var(--red2);padding:1px 7px;border-radius:9px;margin-left:6px;vertical-align:2px}
+.note{color:var(--ink2);font-size:13px;margin:4px 0 10px}
+.note b{color:var(--ink)}
+.muted{color:var(--ink3)}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;border:1px solid var(--line);background:#fff;font-size:13.5px;color:var(--ink)}
+.btn:hover{border-color:var(--ink3)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.pri:hover{background:#9f3523}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink2)}
+input[type=number],input[type=text],select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+input[type=number]{width:84px}
+textarea{width:100%;resize:vertical;font:16px/1.6 var(--serif)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--ink2);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--paper);border-radius:8px;padding:8px 12px}
+.stat .k{font-size:11.5px;color:var(--ink3)}
+.stat .v{font:600 20px var(--mono);color:var(--ink)}
+canvas{display:block;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:3px}
+.chip{display:inline-flex;flex-direction:column;align-items:center;min-width:22px;padding:2px 3px;border-radius:4px;background:var(--paper);font:15px var(--serif);line-height:1.25}
+.chip i{font:10px var(--mono);color:var(--ink3);font-style:normal}
+.chip.unk{outline:1.5px solid var(--red)}
+.diary{max-height:420px;overflow:auto;font:14px/1.7 var(--serif)}
+.diary div{padding:6px 0;border-bottom:1px dashed var(--line)}
+.diary b{font:600 11px var(--mono);color:var(--red);margin-right:8px}
+.diary .ls{font:11px var(--mono);color:var(--ink3);margin-right:8px}
+/* 结构图 */
+.arch{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.blk{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-size:13px;display:flex;justify-content:space-between;gap:8px;position:relative}
+.blk:hover{border-color:var(--ink3)}
+.blk.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red2)}
+.blk .pc{font:11px var(--mono);color:var(--ink3);white-space:nowrap}
+.blk.att{background:#eef3f8}.blk.mlp{background:#f8f1e6}.blk.io{background:var(--paper)}
+.arr{text-align:center;color:var(--ink3);font-size:11px;line-height:14px;height:14px}
+.layer{border:1.5px dashed #c9bfae;border-radius:10px;padding:8px;margin:2px 0;position:relative}
+.layer>.lt{font:600 12px var(--serif);color:var(--gold);margin:-2px 0 4px 2px}
+.plus{font:600 12px var(--mono);color:var(--red)}
+.heatwrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:6px;background:#fff}
+/* 问答 */
+.strip{display:flex;flex-wrap:wrap;gap:2px;font:18px/1.3 var(--serif)}
+.tk{padding:2px 3px;border-radius:3px;min-width:16px;text-align:center}
+.tk.p{color:var(--ink2);background:var(--paper)}
+.tk.g{color:var(--red);background:var(--red2);cursor:pointer}
+.tk.g.sel{background:var(--red);color:#fff}
+.tk.unk{outline:1.5px solid var(--red)}
+.attrows{overflow:auto;max-height:440px}
+.ar{display:flex;align-items:center;gap:6px;margin:2px 0;white-space:nowrap}
+.ar .lb{font:11px var(--mono);color:var(--ink3);width:64px;flex:none}
+.ar .ts{display:flex;gap:1px}
+.ar .ts span{font:13px/20px var(--serif);min-width:17px;text-align:center;border-radius:2px}
+.ar .nx{font:600 13px var(--serif);color:var(--red);margin-left:4px}
+.bars .b{display:flex;align-items:center;gap:8px;margin:3px 0;cursor:pointer}
+.bars .b .c{font:17px var(--serif);width:28px;text-align:center}
+.bars .b .t{flex:1;background:var(--paper);border-radius:3px;height:18px;position:relative}
+.bars .b .t div{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:3px}
+.bars .b.ch .t div{background:var(--red)}
+.bars .b .p{font:12px var(--mono);width:52px;text-align:right;color:var(--ink2)}
+.bars .b:hover .c{color:var(--red)}
+.lens td{white-space:nowrap}
+.lens .lc{display:inline-block;margin-right:6px;font:15px var(--serif)}
+.lens .lc i{font:10px var(--mono);color:var(--ink3);font-style:normal;margin-left:1px}
+.src{font:15px/1.8 var(--serif);background:var(--paper);border-radius:6px;padding:8px 10px}
+.src mark{background:#f2cf7a;padding:0 1px}
+.examples .btn{padding:4px 10px;font:14px var(--serif)}
+.flow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:6px 0 2px}
+.flow span{background:var(--paper);padding:3px 8px;border-radius:12px}
+.flow em{color:var(--ink3);font-style:normal}
+.warn{background:#fbf0d9;border:1px solid #ecd59f;border-radius:7px;padding:8px 12px;font-size:13px;color:#6b5414}
+.filelist{max-height:300px;overflow:auto}
+#dropHint{position:fixed;inset:10px;border:3px dashed var(--red);border-radius:16px;background:rgba(246,242,233,.88);display:none;align-items:center;justify-content:center;font:600 24px var(--serif);color:var(--red);z-index:40;pointer-events:none}
+#dropHint.on{display:flex}
+#dlg{position:fixed;inset:0;background:rgba(31,29,26,.35);display:none;align-items:center;justify-content:center;z-index:50}
+#dlg.on{display:flex}
+#dlg .box{background:#fff;border-radius:10px;padding:18px 20px;max-width:420px;width:90%;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+#dlg .box p{margin:0 0 14px;white-space:pre-line}
+</style>
+</head>
+<body>
+<header>
+  <h1>微型 Transformer 实验室<small>用中西经典从零训练一个“小语言模型”</small></h1>
+  <p class="sub">新艺文社 NAL · AI 实验室。全部在浏览器本地运行，你读入的作品不会上传；训练进度自动保存在本浏览器，课程到期或点“结束课程”后清空。第一步读入你磁盘上的文学作品；第二步看它从乱码学到文风；第三步拆开 Transformer 看每一层；第四步看它“回答”时每个字是怎么选出来的。</p>
+  <nav id="nav">
+    <button data-t="corpus" class="on"><span class="n">1</span>语料</button>
+    <button data-t="train"><span class="n">2</span>训练过程</button>
+    <button data-t="arch"><span class="n">3</span>Transformer 结构</button>
+    <button data-t="qa"><span class="n">4</span>回答时如何得出答案</button>
+  </nav>
+</header>
+<main>
+
+<!-- ============ 1 语料 ============ -->
+<section class="tab on" id="t-corpus">
+  <div class="grid g12">
+    <div class="card">
+      <h3>读入作品</h3>
+      <p class="note">选一个装着 <b>.txt</b> 或 <b>.docx</b> 文件的文件夹（会包含子文件夹），或者直接选若干文件。纯文本的 UTF-8、GBK/GB18030、UTF-16 编码自动识别；Word 文档只抽取正文文字（旧版 .doc 请先另存为 .docx）。</p>
+      <div class="row" style="margin-bottom:8px">
+        <label class="btn pri">选择文件夹<input id="pickDir" type="file" webkitdirectory multiple hidden></label>
+        <label class="btn">选择文件<input id="pickFiles" type="file" multiple accept=".txt,.md,.text,.docx" hidden></label>
+      </div>
+      <p class="note" style="margin:0 0 8px">也可以直接把<b>文件或整个文件夹拖进本页面</b>，不必打开选择窗口。</p>
+      <button class="btn" id="useSample">先用内置小样试试</button>
+      <p class="note" style="margin-top:12px">内置小样只有《论语》《道德经》、唐诗与莎士比亚的几段，模型会很快把它背下来——这本身也是一课：<b>语料太少，模型只会背诵，不会“生成”。</b></p>
+      <hr style="border:none;border-top:1px solid var(--line);margin:14px 0">
+      <h3>分词与词表</h3>
+      <p class="note">本程序用<b>字符级</b>分词：一个汉字、一个英文字母、一个标点都是一个“词元”（token）。只保留最常见的若干个，其余记作 <span class="chip unk" style="display:inline">⍰</span>。</p>
+      <div class="row">
+        <label class="f">词表上限<input type="number" id="maxV" value="2000" min="100" max="6000" step="100"></label>
+        <button class="btn blue" id="buildVocab" disabled>构建词表</button>
+      </div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card">
+        <h3>已读入的作品 <span class="muted" id="fileSum" style="font:13px var(--sans)"></span></h3>
+        <div class="filelist"><table id="fileTable"><thead><tr><th></th><th>文件</th><th>字符数</th><th>编码</th><th>汉字 / 拉丁字母</th></tr></thead><tbody><tr><td colspan="5" class="muted">尚未读入</td></tr></tbody></table></div>
+      </div>
+      <div class="card" id="vocabCard" style="display:none">
+        <h3>词表</h3>
+        <div class="stats" id="vocabStats"></div>
+        <p class="note">最常见的 60 个词元（下方小字是它的编号——模型眼里只有编号，没有文字）：</p>
+        <div class="chips" id="topChars"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 训练 ============ -->
+<section class="tab" id="t-train">
+  <div class="grid g12">
+    <div class="card">
+      <h3>模型规模</h3>
+      <div class="row" style="margin-bottom:8px">
+        <select id="preset">
+          <option value="s">极速（适合先看效果）</option>
+          <option value="m" selected>标准</option>
+          <option value="l">加强（慢，需耐心）</option>
+        </select>
+      </div>
+      <div class="row">
+        <label class="f">层数 L<input type="number" id="cL" min="1" max="6"></label>
+        <label class="f">维度 C<input type="number" id="cC" min="16" max="192" step="16"></label>
+        <label class="f">注意力头 H<input type="number" id="cH" min="1" max="8"></label>
+        <label class="f">上下文 T<input type="number" id="cT" min="16" max="128" step="8"></label>
+        <label class="f">批大小 B<input type="number" id="cB" min="1" max="32"></label>
+        <label class="f">学习率<input type="number" id="cLR" step="0.0005" min="0.0001" max="0.02"></label>
+      </div>
+      <p class="note" id="paramInfo"></p>
+      <div class="row" style="margin-top:6px">
+        <button class="btn pri" id="btnTrain" disabled>▶ 开始训练</button>
+        <button class="btn" id="btnReset" disabled>重置模型</button>
+      </div>
+      <p class="note" id="saveState" style="margin-top:8px"></p>
+      <p class="note" id="trainMode" style="margin-top:10px"></p>
+      <hr style="border:none;border-top:1px solid var(--line);margin:12px 0">
+      <h3>训练在做什么？</h3>
+      <div class="flow"><span>随机截取 B 段文字</span><em>→</em><span>每个位置猜下一个字</span><em>→</em><span>算“猜错程度”(损失)</span><em>→</em><span>反向传播求梯度</span><em>→</em><span>Adam 微调全部参数</span><em>↺</em></div>
+      <p class="note">这就是<b>预训练</b>的全部：没有人教它语法、典故或修辞，它只是被反复要求“猜下一个字”。损失从 ln(词表大小)（纯瞎猜）开始往下走，降得越低，说明它越懂这些文字的规律。</p>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card">
+        <div class="stats">
+          <div class="stat"><div class="k">训练步数</div><div class="v" id="sStep">0</div></div>
+          <div class="stat"><div class="k">训练损失</div><div class="v" id="sLoss">–</div></div>
+          <div class="stat"><div class="k">验证损失</div><div class="v" id="sVal">–</div></div>
+          <div class="stat"><div class="k">困惑度</div><div class="v" id="sPpl">–</div></div>
+          <div class="stat"><div class="k">每步耗时</div><div class="v" id="sMs">–</div></div>
+          <div class="stat"><div class="k">已读字数</div><div class="v" id="sSeen">0</div></div>
+        </div>
+        <canvas id="lossChart" height="240"></canvas>
+        <p class="note" style="margin-top:6px">浅色线：每一步的训练损失；深红线：平滑后的趋势；蓝点：模型没见过的验证文本上的损失。蓝点若开始回升而红线还在降，就是<b>过拟合</b>（开始死记硬背）。困惑度 = e<sup>损失</sup>，可理解为“它在多少个字之间犹豫”。</p>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <h3>成长日记<span class="tag">每 3 秒一记</span></h3>
+          <div class="row" style="margin-bottom:6px"><label class="f" style="flex:1">固定开头<input type="text" id="diaryPrompt" value=""></label></div>
+          <div class="diary" id="diary"><div class="muted">训练开始后，这里会记下它在不同阶段续写同一开头的样子：从乱码，到会用标点，到像模像样。</div></div>
+        </div>
+        <div class="card">
+          <h3>字的“意义地图”<span class="tag">词嵌入</span></h3>
+          <canvas id="embChart" height="380"></canvas>
+          <p class="note">每个字在模型里是一个 C 维向量。这里把最常见的 150 个字投影到平面（主成分分析）。训练中你会看到：标点聚在一起，英文字母与汉字分开，意思或用法相近的字逐渐靠拢。</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>注意力在训练中如何成形</h3>
+        <div class="row" style="margin-bottom:6px"><label class="f" style="flex:1">观察句<input type="text" id="probeText" value=""></label></div>
+        <div id="probeAtt" class="row" style="align-items:flex-start;gap:14px"></div>
+        <p class="note">每个小方阵是一个注意力头：第 i 行表示处理第 i 个字时，它把注意力分给前面哪些字（越深越多）。刚开始一片均匀，训练后会出现“只看上一个字”“盯着标点”“回看句首”等分工。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 结构 ============ -->
+<section class="tab" id="t-arch">
+  <div class="card" style="margin-bottom:16px">
+    <div class="row"><label class="f" style="flex:1">输入一句话，看它流过模型每一层时变成了什么<input type="text" id="archText" value=""></label><button class="btn blue" id="archRun" style="align-self:flex-end">送入模型</button></div>
+  </div>
+  <div class="grid g12">
+    <div class="card"><h3>GPT 式 Transformer</h3><p class="note">点击任一模块查看它的输出。右侧数字是该模块的参数量。</p><div class="arch" id="archDiagram"></div></div>
+    <div class="card"><h3 id="archTitle">–</h3><p class="note" id="archDesc"></p><div id="archDetail"></div></div>
+  </div>
+</section>
+
+<!-- ============ 4 问答 ============ -->
+<section class="tab" id="t-qa">
+  <div class="card" style="margin-bottom:16px">
+    <div class="warn" style="margin-bottom:10px">小语言模型没有“查资料”这一步，也不“理解”问题：所谓回答，就是<b>把你的话当作开头，一个字一个字往下续写</b>。下面把每个字是怎么来的完整摊开。</div>
+    <div class="grid g2">
+      <div>
+        <label class="f">提问 / 开头<textarea id="qaPrompt" rows="2">子曰：</textarea></label>
+        <div class="row examples" style="margin-top:6px" id="qaExamples"></div>
+      </div>
+      <div>
+        <div class="row">
+          <label class="f">温度 <span id="tempV">0.8</span><input type="range" id="qaTemp" min="0.1" max="1.5" step="0.05" value="0.8"></label>
+          <label class="f">只从前 k 个中选<input type="number" id="qaTopk" value="12" min="1" max="200"></label>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn pri" id="qaStep">预测下一个字</button>
+          <button class="btn blue" id="qaRun">连续生成 30 字</button>
+          <button class="btn" id="qaClear">从头再来</button>
+        </div>
+        <p class="note">温度越低越保守（总挑最可能的字），越高越大胆。点击下方已生成的红字可回看那一步；点击候选字可以“替模型选”，从那一步改写。</p>
+      </div>
+    </div>
+    <div style="margin-top:12px"><div class="strip" id="qaStrip"></div></div>
+  </div>
+  <div id="qaEmpty" class="card muted">先构建词表（可以不训练，看看一个“没学过”的模型怎样乱猜），然后点“预测下一个字”。</div>
+  <div id="qaPanels" class="grid g2" style="display:none">
+    <div class="card" style="grid-column:1/-1">
+      <h3>① 注意力：预测 “<span id="qaNextA" style="color:var(--red)"></span>” 时，模型在看哪些字</h3>
+      <p class="note">每一行是一个注意力头。颜色越深，代表这个头在“当前位置”把越多注意力放在那个字上，并把那个字携带的信息搬运过来。最后一行是所有头的平均。</p>
+      <div class="attrows" id="qaAtt"></div>
+    </div>
+    <div class="card">
+      <h3>② 逐层思考：每一层之后，它“想说”什么</h3>
+      <p class="note">把每一层的中间结果直接接到输出层（“逻辑透镜”），可以看到答案是如何一层层浮现、修正的。</p>
+      <table class="lens" id="qaLens"></table>
+      <p class="note" style="margin-top:8px">嵌入层那一行往往只是在“复读当前这个字”——因为还没看任何上下文；真正的判断是经过注意力和前馈网络之后才形成的。</p>
+    </div>
+    <div class="card">
+      <h3>③ 输出概率：候选字与最终选择</h3>
+      <p class="note" id="qaPickNote"></p>
+      <div class="bars" id="qaBars"></div>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h3>④ 对照语料：这个字从哪里学来的<span class="tag">事后核查</span></h3>
+      <p class="note">模型在回答时<b>不会</b>翻看原文——知识全被压缩进了参数里。这里是程序在你的语料中事后查找，用来说明模型的选择和训练文本之间的关系。</p>
+      <div class="grid g2">
+        <div><div class="muted" style="font-size:12px;margin-bottom:4px">语料统计：同样的上文之后，原著里实际跟着什么字</div><div id="qaNgram"></div></div>
+        <div><div class="muted" style="font-size:12px;margin-bottom:4px">出处：刚生成的这段文字与原著重合的最长片段</div><div id="qaSrc"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="dropHint">松开鼠标，读入这些作品</div>
+<div id="dlg"><div class="box"><p id="dlgMsg"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="dlgNo">取消</button><button class="btn pri" id="dlgYes">确定</button></div></div></div>
+
+<script>
+// ===== 新艺文社 NAL · 实验室运行环境（由网站注入配置；训练数据只存在本浏览器，按账号分库，到期或结束课程时清空）=====
+var NALRT = (function () {
+  var C = window.NAL_LAB || {};
+  var DBN = C.uid ? 'nal-lab-' + C.uid : null;
+  var enabled = !!(DBN && window.indexedDB);
+  function open() {
+    return new Promise(function (res, rej) {
+      if (!enabled) { rej(new Error('本浏览器不支持本地保存')); return; }
+      var r = indexedDB.open(DBN, 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  return {
+    cfg: C,
+    enabled: enabled,
+    get: function (k) {
+      return open().then(function (db) {
+        return new Promise(function (res, rej) {
+          var q = db.transaction('kv').objectStore('kv').get(k);
+          q.onsuccess = function () { db.close(); res(q.result); };
+          q.onerror = function () { db.close(); rej(q.error); };
+        });
+      });
+    },
+    put: function (k, v) {
+      return open().then(function (db) {
+        return new Promise(function (res, rej) {
+          var t = db.transaction('kv', 'readwrite'), st = t.objectStore('kv');
+          st.put(v, k);
+          st.put({ uid: C.uid, expires: C.expires, updated: Date.now() }, 'meta');
+          t.oncomplete = function () { db.close(); res(); };
+          t.onerror = t.onabort = function () { db.close(); rej(t.error); };
+        });
+      });
+    }
+  };
+})();
+</script>
+<script id="core-src">
+// ===== 微型 GPT 内核：纯 JavaScript，手写反向传播，无任何依赖 =====
+var Core = (function () {
+  var Arr = Float32Array;
+  function setArr(A) { Arr = A; }
+
+  // ---------- 随机数 ----------
+  var seedState = 42;
+  function rand() {
+    seedState |= 0; seedState = (seedState + 0x6D2B79F5) | 0;
+    var t = Math.imul(seedState ^ (seedState >>> 15), 1 | seedState);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  function seed(s) { seedState = s | 0; }
+  function randn() {
+    var u = 0; while (u === 0) u = rand();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
+  }
+
+  // ---------- 张量 ----------
+  function Tensor(r, c, d) { this.r = r; this.c = c; this.d = d || new Arr(r * c); this.g = null; }
+  Tensor.prototype.zg = function () { if (!this.g) this.g = new Arr(this.d.length); return this.g; };
+  function randT(r, c, std) { var t = new Tensor(r, c); for (var i = 0; i < t.d.length; i++) t.d[i] = randn() * std; return t; }
+  function constT(r, c, v) { var t = new Tensor(r, c); t.d.fill(v); return t; }
+
+  var tape = null;
+  function rec(fn) { if (tape) tape.push(fn); }
+
+  // ---------- 算子 ----------
+  function embed(E, P, idx, T) { // y[n] = E[idx[n]] + P[n % T]
+    var N = idx.length, C = E.c, y = new Tensor(N, C);
+    for (var n = 0; n < N; n++) {
+      var eo = idx[n] * C, po = (n % T) * C, yo = n * C;
+      for (var c = 0; c < C; c++) y.d[yo + c] = E.d[eo + c] + P.d[po + c];
+    }
+    rec(function () {
+      if (!y.g) return; var gE = E.zg(), gP = P.zg();
+      for (var n = 0; n < N; n++) {
+        var eo = idx[n] * C, po = (n % T) * C, yo = n * C;
+        for (var c = 0; c < C; c++) { var g = y.g[yo + c]; gE[eo + c] += g; gP[po + c] += g; }
+      }
+    });
+    return y;
+  }
+
+  function linear(x, W, b) { // x[N,K] W[K,M] b[1,M]
+    var N = x.r, K = x.c, M = W.c, y = new Tensor(N, M), xd = x.d, Wd = W.d, yd = y.d;
+    for (var i = 0; i < N; i++) {
+      var yo = i * M;
+      for (var j = 0; j < M; j++) yd[yo + j] = b.d[j];
+      for (var k = 0; k < K; k++) {
+        var xv = xd[i * K + k]; if (xv === 0) continue;
+        var wo = k * M;
+        for (var j2 = 0; j2 < M; j2++) yd[yo + j2] += xv * Wd[wo + j2];
+      }
+    }
+    rec(function () {
+      if (!y.g) return; var dy = y.g, gx = x.zg(), gW = W.zg(), gb = b.zg();
+      for (var i = 0; i < N; i++) {
+        var yo = i * M;
+        for (var j = 0; j < M; j++) gb[j] += dy[yo + j];
+        for (var k = 0; k < K; k++) {
+          var wo = k * M, s = 0, xv = xd[i * K + k];
+          for (var j2 = 0; j2 < M; j2++) { var g = dy[yo + j2]; s += g * Wd[wo + j2]; gW[wo + j2] += xv * g; }
+          gx[i * K + k] += s;
+        }
+      }
+    });
+    return y;
+  }
+
+  function matmulT(x, E) { // y = x · Eᵀ   x[N,C] E[V,C]  (输出层与词嵌入共享权重)
+    var N = x.r, C = x.c, V = E.r, y = new Tensor(N, V), xd = x.d, Ed = E.d;
+    for (var i = 0; i < N; i++) {
+      var xo = i * C, yo = i * V;
+      for (var v = 0; v < V; v++) {
+        var eo = v * C, s0 = 0, s1 = 0, s2 = 0, s3 = 0, c = 0;
+        for (; c + 3 < C; c += 4) {
+          s0 += xd[xo + c] * Ed[eo + c]; s1 += xd[xo + c + 1] * Ed[eo + c + 1];
+          s2 += xd[xo + c + 2] * Ed[eo + c + 2]; s3 += xd[xo + c + 3] * Ed[eo + c + 3];
+        }
+        for (; c < C; c++) s0 += xd[xo + c] * Ed[eo + c];
+        y.d[yo + v] = s0 + s1 + s2 + s3;
+      }
+    }
+    rec(function () {
+      if (!y.g) return; var gx = x.zg(), gE = E.zg();
+      for (var i = 0; i < N; i++) {
+        var xo = i * C, yo = i * V, xr = xd.subarray(xo, xo + C), gxr = gx.subarray(xo, xo + C);
+        for (var v = 0; v < V; v++) {
+          var g = y.g[yo + v]; if (g === 0) continue;
+          var eo = v * C;
+          for (var c = 0; c < C; c++) { gxr[c] += g * Ed[eo + c]; gE[eo + c] += g * xr[c]; }
+        }
+      }
+    });
+    return y;
+  }
+
+  function add(a, b) {
+    var y = new Tensor(a.r, a.c);
+    for (var i = 0; i < y.d.length; i++) y.d[i] = a.d[i] + b.d[i];
+    rec(function () {
+      if (!y.g) return; var ga = a.zg(), gb = b.zg();
+      for (var i = 0; i < y.d.length; i++) { ga[i] += y.g[i]; gb[i] += y.g[i]; }
+    });
+    return y;
+  }
+
+  function layernorm(x, gm, bt) {
+    var N = x.r, C = x.c, y = new Tensor(N, C), xh = new Arr(N * C), rs = new Arr(N);
+    for (var i = 0; i < N; i++) {
+      var o = i * C, m = 0, v = 0;
+      for (var c = 0; c < C; c++) m += x.d[o + c]; m /= C;
+      for (var c2 = 0; c2 < C; c2++) { var dd = x.d[o + c2] - m; v += dd * dd; } v /= C;
+      var r = 1 / Math.sqrt(v + 1e-5); rs[i] = r;
+      for (var c3 = 0; c3 < C; c3++) { var h = (x.d[o + c3] - m) * r; xh[o + c3] = h; y.d[o + c3] = h * gm.d[c3] + bt.d[c3]; }
+    }
+    rec(function () {
+      if (!y.g) return; var gx = x.zg(), gg = gm.zg(), gb = bt.zg();
+      for (var i = 0; i < N; i++) {
+        var o = i * C, s1 = 0, s2 = 0;
+        for (var c = 0; c < C; c++) {
+          var dy = y.g[o + c]; gg[c] += dy * xh[o + c]; gb[c] += dy;
+          var dh = dy * gm.d[c]; s1 += dh; s2 += dh * xh[o + c];
+        }
+        s1 /= C; s2 /= C;
+        for (var c2 = 0; c2 < C; c2++) {
+          var dh2 = y.g[o + c2] * gm.d[c2];
+          gx[o + c2] += rs[i] * (dh2 - s1 - xh[o + c2] * s2);
+        }
+      }
+    });
+    return y;
+  }
+
+  var GA = Math.sqrt(2 / Math.PI);
+  function gelu(x) {
+    var y = new Tensor(x.r, x.c);
+    for (var i = 0; i < x.d.length; i++) { var v = x.d[i]; y.d[i] = 0.5 * v * (1 + Math.tanh(GA * (v + 0.044715 * v * v * v))); }
+    rec(function () {
+      if (!y.g) return; var gx = x.zg();
+      for (var i = 0; i < x.d.length; i++) {
+        var v = x.d[i], t = Math.tanh(GA * (v + 0.044715 * v * v * v));
+        gx[i] += y.g[i] * (0.5 * (1 + t) + 0.5 * v * (1 - t * t) * GA * (1 + 3 * 0.044715 * v * v));
+      }
+    });
+    return y;
+  }
+
+  // 因果多头自注意力。qkv[N,3C]，N = B*T。返回 [out, probs]，probs[B,H,T,T]
+  function attention(qkv, B, T, H) {
+    var C = qkv.c / 3, hs = C / H, sc = 1 / Math.sqrt(hs), C3 = 3 * C;
+    var out = new Tensor(B * T, C), P = new Arr(B * H * T * T), q = qkv.d;
+    for (var b = 0; b < B; b++) for (var h = 0; h < H; h++) {
+      var pb = (b * H + h) * T * T;
+      for (var i = 0; i < T; i++) {
+        var qo = (b * T + i) * C3 + h * hs, mx = -1e30, row = pb + i * T;
+        for (var j = 0; j <= i; j++) {
+          var ko = (b * T + j) * C3 + C + h * hs, s = 0;
+          for (var d = 0; d < hs; d++) s += q[qo + d] * q[ko + d];
+          s *= sc; P[row + j] = s; if (s > mx) mx = s;
+        }
+        var sum = 0;
+        for (var j2 = 0; j2 <= i; j2++) { var e = Math.exp(P[row + j2] - mx); P[row + j2] = e; sum += e; }
+        var oo = (b * T + i) * C + h * hs;
+        for (var j3 = 0; j3 <= i; j3++) {
+          var p = P[row + j3] / sum; P[row + j3] = p;
+          var vo = (b * T + j3) * C3 + 2 * C + h * hs;
+          for (var d2 = 0; d2 < hs; d2++) out.d[oo + d2] += p * q[vo + d2];
+        }
+      }
+    }
+    rec(function () {
+      if (!out.g) return; var g = qkv.zg(), dO = out.g, dp = new Arr(T);
+      for (var b = 0; b < B; b++) for (var h = 0; h < H; h++) {
+        var pb = (b * H + h) * T * T;
+        for (var i = 0; i < T; i++) {
+          var row = pb + i * T, oo = (b * T + i) * C + h * hs, qo = (b * T + i) * C3 + h * hs, dot = 0;
+          for (var j = 0; j <= i; j++) {
+            var vo = (b * T + j) * C3 + 2 * C + h * hs, s = 0, p = P[row + j];
+            for (var d = 0; d < hs; d++) { s += dO[oo + d] * q[vo + d]; g[vo + d] += p * dO[oo + d]; }
+            dp[j] = s; dot += p * s;
+          }
+          for (var j2 = 0; j2 <= i; j2++) {
+            var ds = P[row + j2] * (dp[j2] - dot) * sc;
+            var ko = (b * T + j2) * C3 + C + h * hs;
+            for (var d2 = 0; d2 < hs; d2++) { g[qo + d2] += ds * q[ko + d2]; g[ko + d2] += ds * q[qo + d2]; }
+          }
+        }
+      }
+    });
+    return [out, P];
+  }
+
+  function crossEntropy(logits, targets) {
+    var N = logits.r, V = logits.c, probs = new Arr(N * V), loss = 0;
+    for (var i = 0; i < N; i++) {
+      var o = i * V, mx = -1e30, s = 0;
+      for (var v = 0; v < V; v++) if (logits.d[o + v] > mx) mx = logits.d[o + v];
+      for (var v2 = 0; v2 < V; v2++) { var e = Math.exp(logits.d[o + v2] - mx); probs[o + v2] = e; s += e; }
+      for (var v3 = 0; v3 < V; v3++) probs[o + v3] /= s;
+      loss -= Math.log(probs[o + targets[i]] + 1e-12);
+    }
+    rec(function () {
+      var g = logits.zg();
+      for (var i = 0; i < N; i++) {
+        var o = i * V;
+        for (var v = 0; v < V; v++) g[o + v] += probs[o + v] / N;
+        g[o + targets[i]] -= 1 / N;
+      }
+    });
+    return loss / N;
+  }
+
+  function softmaxRow(a) {
+    var mx = -1e30, s = 0, out = new Float64Array(a.length);
+    for (var i = 0; i < a.length; i++) if (a[i] > mx) mx = a[i];
+    for (var j = 0; j < a.length; j++) { out[j] = Math.exp(a[j] - mx); s += out[j]; }
+    for (var k = 0; k < a.length; k++) out[k] /= s;
+    return out;
+  }
+
+  // ---------- 模型 ----------
+  // cfg: {V 词表大小, C 维度, L 层数, H 头数, T 上下文长度}
+  function createModel(cfg) {
+    var V = cfg.V, C = cfg.C, L = cfg.L, T = cfg.T, p = {}, s = 0.02, sr = 0.02 / Math.sqrt(2 * L);
+    p.wte = randT(V, C, s); p.wpe = randT(T, C, 0.01);
+    for (var l = 0; l < L; l++) {
+      p['h' + l + '.ln1g'] = constT(1, C, 1); p['h' + l + '.ln1b'] = constT(1, C, 0);
+      p['h' + l + '.qkvW'] = randT(C, 3 * C, s); p['h' + l + '.qkvB'] = constT(1, 3 * C, 0);
+      p['h' + l + '.projW'] = randT(C, C, sr); p['h' + l + '.projB'] = constT(1, C, 0);
+      p['h' + l + '.ln2g'] = constT(1, C, 1); p['h' + l + '.ln2b'] = constT(1, C, 0);
+      p['h' + l + '.fcW'] = randT(C, 4 * C, s); p['h' + l + '.fcB'] = constT(1, 4 * C, 0);
+      p['h' + l + '.fc2W'] = randT(4 * C, C, sr); p['h' + l + '.fc2B'] = constT(1, C, 0);
+    }
+    p.lnfg = constT(1, C, 1); p.lnfb = constT(1, C, 0);
+    return { cfg: cfg, p: p };
+  }
+  function paramCount(m) { var n = 0; for (var k in m.p) n += m.p[k].d.length; return n; }
+
+  // 前向。cap 非空时记录全部中间结果供可视化
+  function forward(m, idx, B, T, cap, lastOnly) {
+    var p = m.p, cfg = m.cfg, x = embed(p.wte, p.wpe, idx, T);
+    if (cap) { cap.embed = x; cap.layers = []; }
+    for (var l = 0; l < cfg.L; l++) {
+      var pre = 'h' + l + '.';
+      var h1 = layernorm(x, p[pre + 'ln1g'], p[pre + 'ln1b']);
+      var qkv = linear(h1, p[pre + 'qkvW'], p[pre + 'qkvB']);
+      var at = attention(qkv, B, T, cfg.H);
+      var ao = linear(at[0], p[pre + 'projW'], p[pre + 'projB']);
+      var x1 = add(x, ao);
+      var h2 = layernorm(x1, p[pre + 'ln2g'], p[pre + 'ln2b']);
+      var f = gelu(linear(h2, p[pre + 'fcW'], p[pre + 'fcB']));
+      var f2 = linear(f, p[pre + 'fc2W'], p[pre + 'fc2B']);
+      var x2 = add(x1, f2);
+      if (cap) cap.layers.push({ ln1: h1, qkv: qkv, att: at[1], attOut: ao, resid1: x1, ln2: h2, mlpAct: f, mlpOut: f2, resid2: x2 });
+      x = x2;
+    }
+    if (lastOnly) { var C = x.c, last = new Tensor(1, C, x.d.slice((x.r - 1) * C)); x = last; }
+    var xf = layernorm(x, p.lnfg, p.lnfb);
+    if (cap) cap.final = xf;
+    return matmulT(xf, p.wte);
+  }
+
+  // 逻辑透镜：把某层残差流直接接到输出层，看“这一层已经想说什么”
+  function logitLens(m, residRow) {
+    var C = m.cfg.C, x = new Tensor(1, C, residRow);
+    var old = tape; tape = null;
+    var lg = matmulT(layernorm(x, m.p.lnfg, m.p.lnfb), m.p.wte);
+    tape = old; return softmaxRow(lg.d);
+  }
+
+  function lossOn(m, idx, tgt, B, T) {
+    var old = tape; tape = null;
+    var l = crossEntropy(forward(m, idx, B, T), tgt);
+    tape = old; return l;
+  }
+
+  function lossAndGrad(m, idx, tgt, B, T) {
+    for (var k in m.p) if (m.p[k].g) m.p[k].g.fill(0);
+    tape = [];
+    var loss = crossEntropy(forward(m, idx, B, T), tgt);
+    for (var i = tape.length - 1; i >= 0; i--) tape[i]();
+    tape = null;
+    return loss;
+  }
+
+  // ---------- Adam ----------
+  function Adam(m, lr) { this.m = m; this.lr = lr; this.t = 0; this.s = {}; for (var k in m.p) this.s[k] = { m: new Arr(m.p[k].d.length), v: new Arr(m.p[k].d.length) }; }
+  Adam.prototype.step = function (lr, clip) {
+    var b1 = 0.9, b2 = 0.99, eps = 1e-8, P = this.m.p, norm = 0, k, i;
+    this.t++;
+    for (k in P) { var g = P[k].g; if (g) for (i = 0; i < g.length; i++) norm += g[i] * g[i]; }
+    norm = Math.sqrt(norm);
+    var sc = clip && norm > clip ? clip / norm : 1;
+    var c1 = 1 - Math.pow(b1, this.t), c2 = 1 - Math.pow(b2, this.t);
+    for (k in P) {
+      var p = P[k], gg = p.g; if (!gg) continue; var st = this.s[k];
+      var decay = (p.r > 1 && k !== 'wpe') ? 0.01 : 0;
+      for (i = 0; i < p.d.length; i++) {
+        var gi = gg[i] * sc;
+        st.m[i] = b1 * st.m[i] + (1 - b1) * gi;
+        st.v[i] = b2 * st.v[i] + (1 - b2) * gi * gi;
+        p.d[i] -= lr * ((st.m[i] / c1) / (Math.sqrt(st.v[i] / c2) + eps) + decay * p.d[i]);
+      }
+    }
+    return norm;
+  };
+
+  function getBatch(tokens, lo, hi, B, T) {
+    var x = new Int32Array(B * T), y = new Int32Array(B * T);
+    for (var b = 0; b < B; b++) {
+      var s = lo + Math.floor(rand() * (hi - lo - T - 1));
+      for (var t = 0; t < T; t++) { x[b * T + t] = tokens[s + t]; y[b * T + t] = tokens[s + t + 1]; }
+    }
+    return [x, y];
+  }
+
+  // 参数导出/导入（用于 worker 与主线程同步，以及保存模型）
+  function exportParams(m) { var o = {}; for (var k in m.p) o[k] = new Float32Array(m.p[k].d); return o; }
+  function importParams(m, o) { for (var k in o) if (m.p[k]) m.p[k].d.set(o[k]); }
+
+  return {
+    setArr: setArr, seed: seed, rand: rand, Tensor: Tensor, createModel: createModel, paramCount: paramCount,
+    forward: forward, logitLens: logitLens, lossOn: lossOn, lossAndGrad: lossAndGrad, Adam: Adam,
+    getBatch: getBatch, softmaxRow: softmaxRow, exportParams: exportParams, importParams: importParams,
+    _tape: function (v) { tape = v; }
+  };
+})();
+if (typeof module !== 'undefined') module.exports = Core;
+
+// ===== 训练器：既可在 Web Worker 中运行，也可在主线程降级运行 =====
+function makeTrainer(post) {
+  var model = null, opt = null, tokens = null, valStart = 0, cfg = null, B = 8, lr = 3e-3;
+  var running = false, step = 0, lastPost = 0, timer = null;
+  function sendWeights(withVal) {
+    var msg = { type: 'weights', step: step, params: Core.exportParams(model) };
+    if (withVal && tokens.length - valStart > cfg.T + 2) {
+      var s = 0, n = 4;
+      for (var i = 0; i < n; i++) { var b = Core.getBatch(tokens, valStart, tokens.length, B, cfg.T); s += Core.lossOn(model, b[0], b[1], B, cfg.T); }
+      msg.val = s / n;
+    }
+    post(msg);
+  }
+  function loop() {
+    if (!running) return;
+    var t0 = Date.now(), losses = [], gn = 0;
+    do {
+      var b = Core.getBatch(tokens, 0, valStart, B, cfg.T);
+      var curLr = lr * Math.min(1, (step + 1) / 30);
+      losses.push(Core.lossAndGrad(model, b[0], b[1], B, cfg.T));
+      gn = opt.step(curLr, 1); step++;
+    } while (Date.now() - t0 < 250);
+    post({ type: 'progress', step: step, losses: losses, msPerStep: (Date.now() - t0) / losses.length, gnorm: gn });
+    if (Date.now() - lastPost > 3000) { lastPost = Date.now(); sendWeights(true); }
+    timer = setTimeout(loop, 0);
+  }
+  return {
+    handle: function (m) {
+      if (m.cmd === 'init') {
+        cfg = m.cfg; B = m.B; lr = m.lr; tokens = m.tokens; valStart = m.valStart; step = m.step || 0;
+        Core.seed(m.seed || 7);
+        model = Core.createModel(cfg); if (m.params) Core.importParams(model, m.params);
+        opt = new Core.Adam(model); running = false;
+      } else if (m.cmd === 'start') { if (!running) { running = true; lastPost = Date.now(); loop(); } }
+      else if (m.cmd === 'pause') { running = false; clearTimeout(timer); if (model) sendWeights(true); }
+      else if (m.cmd === 'lr') { lr = m.lr; }
+      else if (m.cmd === 'batch') { B = m.B; }
+    }
+  };
+}
+if (typeof WorkerGlobalScope !== 'undefined' && typeof self !== 'undefined' && self instanceof WorkerGlobalScope) {
+  var __tr = makeTrainer(function (m) { postMessage(m); });
+  onmessage = function (e) { __tr.handle(e.data); };
+}
+
+</script>
+<script>
+(function () {
+'use strict';
+var $ = function (s) { return document.querySelector(s); };
+var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+var showCh = function (c) { return c === '\n' ? '↵' : c === ' ' ? '␣' : c; };
+var fmt = function (n) { return n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e4 ? (n / 1e3).toFixed(1) + 'k' : String(n); };
+
+
+function dialog(msg, onYes) {
+  $('#dlgMsg').textContent = msg; $('#dlg').classList.add('on');
+  $('#dlgNo').style.display = onYes ? '' : 'none';
+  $('#dlgYes').onclick = function () { $('#dlg').classList.remove('on'); if (onYes) onYes(); };
+  $('#dlgNo').onclick = function () { $('#dlg').classList.remove('on'); };
+}
+function notify(msg) { dialog(msg, null); }
+var SAMPLE = [
+  ['论语·学而为政（节选）.txt', '子曰：“学而时习之，不亦说乎？有朋自远方来，不亦乐乎？人不知而不愠，不亦君子乎？”\n有子曰：“其为人也孝弟，而好犯上者，鲜矣；不好犯上，而好作乱者，未之有也。君子务本，本立而道生。孝弟也者，其为仁之本与！”\n子曰：“巧言令色，鲜矣仁！”\n曾子曰：“吾日三省吾身：为人谋而不忠乎？与朋友交而不信乎？传不习乎？”\n子曰：“温故而知新，可以为师矣。”\n子曰：“学而不思则罔，思而不学则殆。”\n子曰：“知之为知之，不知为不知，是知也。”\n子曰：“三人行，必有我师焉。择其善者而从之，其不善者而改之。”'],
+  ['道德经·第一章.txt', '道可道，非常道；名可名，非常名。无名，天地之始；有名，万物之母。故常无欲，以观其妙；常有欲，以观其徼。此两者，同出而异名，同谓之玄。玄之又玄，众妙之门。'],
+  ['唐诗二首.txt', '床前明月光，疑是地上霜。举头望明月，低头思故乡。\n春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。'],
+  ['Shakespeare, Sonnet 18.txt', "Shall I compare thee to a summer's day?\nThou art more lovely and more temperate:\nRough winds do shake the darling buds of May,\nAnd summer's lease hath all too short a date;\nSometime too hot the eye of heaven shines,\nAnd often is his gold complexion dimm'd;\nAnd every fair from fair sometime declines,\nBy chance or nature's changing course untrimm'd;\nBut thy eternal summer shall not fade,\nNor lose possession of that fair thou ow'st;\nNor shall death brag thou wander'st in his shade,\nWhen in eternal lines to time thou grow'st:\nSo long as men can breathe or eyes can see,\nSo long lives this, and this gives life to thee."],
+  ['Shakespeare, Hamlet III.i（节选）.txt', "To be, or not to be, that is the question:\nWhether 'tis nobler in the mind to suffer\nThe slings and arrows of outrageous fortune,\nOr to take arms against a sea of troubles\nAnd by opposing end them. To die—to sleep,\nNo more; and by a sleep to say we end\nThe heart-ache and the thousand natural shocks\nThat flesh is heir to: 'tis a consummation\nDevoutly to be wish'd."]
+];
+var PRESETS = { s: { L: 2, C: 32, H: 4, T: 32, B: 8, lr: 0.004 }, m: { L: 2, C: 64, H: 4, T: 64, B: 8, lr: 0.003 }, l: { L: 3, C: 96, H: 6, T: 96, B: 8, lr: 0.002 } };
+var MAX_CHARS = 30e6;
+
+var S = {
+  files: [], vocab: null, stoi: null, corpus: '', docs: [], tokens: null, valStart: 0,
+  cfg: null, B: 8, lr: 0.003, model: null, trainer: null, workerMode: '', initialized: false, running: false,
+  step: 0, losses: [], vals: [], ema: [], lastMs: 0, diary: [],
+  qa: { ids: [], chars: [], promptLen: 0, steps: [], view: -1 }, archSel: 'tok', archCap: null
+};
+
+// ---------------- 标签页 ----------------
+document.querySelectorAll('#nav button').forEach(function (b) {
+  b.onclick = function () {
+    document.querySelectorAll('#nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('on', t.id === 't-' + b.dataset.t); });
+    if (b.dataset.t === 'train') { drawLoss(); drawEmb(); drawProbe(); }
+    if (b.dataset.t === 'arch') runArch();
+    if (b.dataset.t === 'qa') renderQA();
+  };
+});
+
+// ---------------- 读文件 ----------------
+function normalize(t) {
+  if (t.charCodeAt(0) === 0xFEFF) t = t.slice(1);
+  return t.replace(/\r\n?/g, '\n').replace(/[\t　  ]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+function decode(buf) {
+  var u = new Uint8Array(buf);
+  if (u[0] === 0xFF && u[1] === 0xFE) return [new TextDecoder('utf-16le').decode(buf), 'UTF-16LE'];
+  if (u[0] === 0xFE && u[1] === 0xFF) return [new TextDecoder('utf-16be').decode(buf), 'UTF-16BE'];
+  try { return [new TextDecoder('utf-8', { fatal: true }).decode(buf), 'UTF-8']; }
+  catch (e) { return [new TextDecoder('gb18030').decode(buf), 'GBK/GB18030']; }
+}
+
+// ---- .docx：浏览器内解压（无第三方库）并抽取正文 ----
+async function docxText(buf) {
+  var dv = new DataView(buf), u8 = new Uint8Array(buf), eocd = -1;
+  for (var i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('不是有效的 .docx（zip）文件');
+  var n = dv.getUint16(eocd + 10, true), p = dv.getUint32(eocd + 16, true), dec = new TextDecoder();
+  for (var k = 0; k < n; k++) {
+    var method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    var nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    var name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
+    if (name === 'word/document.xml') {
+      var ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), data = u8.subarray(ds, ds + csize), xml;
+      if (method === 0) xml = dec.decode(data);
+      else if (method === 8) {
+        if (typeof DecompressionStream === 'undefined') throw new Error('浏览器太旧，无法解压 .docx，请用新版 Chrome / Edge');
+        xml = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      } else throw new Error('不支持的压缩方式');
+      return xmlToText(xml);
+    }
+    p += 46 + nl + el + cl;
+  }
+  throw new Error('文件中没有正文（word/document.xml）');
+}
+function xmlToText(xml) {
+  var ent = function (s) { return s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, function (m, e) {
+    e = e.toLowerCase(); if (e[0] === '#') return String.fromCodePoint(e[1] === 'x' ? parseInt(e.slice(2), 16) : +e.slice(1));
+    return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }[e]; }); };
+  return xml.split(/<\/w:p>/).map(function (para) {
+    var out = '', re = /<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:tab\/>|<w:br\/>|<w:cr\/>/g, m;
+    while ((m = re.exec(para))) out += m[1] !== undefined ? ent(m[1]) : m[0] === '<w:tab/>' ? ' ' : '\n';
+    return out;
+  }).join('\n');
+}
+function langMix(t) {
+  var cjk = 0, lat = 0, n = Math.min(t.length, 200000);
+  for (var i = 0; i < n; i++) { var c = t.charCodeAt(i); if (c >= 0x4e00 && c <= 0x9fff) cjk++; else if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122)) lat++; }
+  var s = Math.max(1, cjk + lat); return Math.round(cjk / s * 100) + '% / ' + Math.round(lat / s * 100) + '%';
+}
+async function addFiles(list) {
+  var arr = Array.prototype.map.call(list, function (x) { return x.file ? x : { file: x, path: x.webkitRelativePath || x.name }; })
+    .filter(function (x) { return /\.(txt|md|text|docx)$/i.test(x.file.name) && !/^~\$/.test(x.file.name); });
+  if (!arr.length) { notify('没有找到 .txt / .md / .docx 文件'); return; }
+  S.files = []; var bad = [];
+  for (var i = 0; i < arr.length; i++) {
+    var f = arr[i].file, fpath = arr[i].path, d;
+    try { d = /\.docx$/i.test(f.name) ? [await docxText(await f.arrayBuffer()), 'DOCX'] : decode(await f.arrayBuffer()); }
+    catch (err) { bad.push(fpath + '：' + err.message); continue; }
+    var text = normalize(d[0]);
+    if (text.length < 20) continue;
+    S.files.push({ name: fpath, text: text, enc: d[1], on: true, mix: langMix(text) });
+  }
+  S.files.sort(function (a, b) { return a.name.localeCompare(b.name, 'zh'); });
+  renderFiles();
+  if (bad.length) notify('以下文件未能读取：\n' + bad.join('\n'));
+}
+$('#pickDir').onchange = function (e) { addFiles(e.target.files); };
+$('#pickFiles').onchange = function (e) { addFiles(e.target.files); };
+$('#useSample').onclick = function () {
+  S.files = SAMPLE.map(function (s) { var t = normalize(s[1]); return { name: s[0], text: t, enc: '内置', on: true, mix: langMix(t) }; });
+  renderFiles(); buildVocab();
+};
+function renderFiles() {
+  var tb = $('#fileTable tbody'), tot = 0;
+  tb.innerHTML = S.files.map(function (f, i) {
+    if (f.on) tot += f.text.length;
+    return '<tr><td><input type="checkbox" data-i="' + i + '"' + (f.on ? ' checked' : '') + '></td><td>' + esc(f.name) + '</td><td>' + fmt(f.text.length) + '</td><td>' + f.enc + '</td><td>' + f.mix + '</td></tr>';
+  }).join('') || '<tr><td colspan="5" class="muted">尚未读入</td></tr>';
+  tb.querySelectorAll('input').forEach(function (c) { c.onchange = function () { S.files[+c.dataset.i].on = c.checked; renderFiles(); }; });
+  $('#fileSum').textContent = S.files.length ? '（' + S.files.filter(function (f) { return f.on; }).length + ' 个文件，共 ' + fmt(tot) + ' 字符' + (tot > MAX_CHARS ? '，超过 3000 万字符的部分不参与训练' : '') + '）' : '';
+  $('#buildVocab').disabled = !S.files.some(function (f) { return f.on; });
+  saveSoon();
+}
+
+
+// ---- 拖放：把文件或整个文件夹拖进页面 ----
+function readEntry(entry, out) {
+  return new Promise(function (res) {
+    if (entry.isFile) entry.file(function (f) { out.push({ file: f, path: entry.fullPath.replace(/^\//, '') }); res(); }, function () { res(); });
+    else if (entry.isDirectory) {
+      var rd = entry.createReader(), all = [];
+      (function more() {
+        rd.readEntries(function (batch) {
+          if (!batch.length) Promise.all(all.map(function (e) { return readEntry(e, out); })).then(res);
+          else { all = all.concat(Array.from(batch)); more(); }
+        }, function () { res(); });
+      })();
+    } else res();
+  });
+}
+var dragDepth = 0;
+document.addEventListener('dragenter', function (e) { e.preventDefault(); dragDepth++; $('#dropHint').classList.add('on'); });
+document.addEventListener('dragleave', function () { if (--dragDepth <= 0) { dragDepth = 0; $('#dropHint').classList.remove('on'); } });
+document.addEventListener('dragover', function (e) { e.preventDefault(); });
+document.addEventListener('drop', async function (e) {
+  e.preventDefault(); dragDepth = 0; $('#dropHint').classList.remove('on');
+  var items = e.dataTransfer.items, out = [];
+  if (items && items.length && items[0].webkitGetAsEntry) {
+    var entries = Array.from(items).map(function (it) { return it.webkitGetAsEntry(); }).filter(Boolean);
+    for (var i = 0; i < entries.length; i++) await readEntry(entries[i], out);
+  }
+  if (!out.length) out = Array.from(e.dataTransfer.files);
+  document.querySelector('#nav button[data-t=corpus]').click();
+  addFiles(out);
+});
+
+// ---------------- 词表 ----------------
+function buildVocab(fixedVocab) {
+  if (S.running) pauseTrain();
+  var parts = [], total = 0, docs = [];
+  S.files.forEach(function (f) {
+    if (!f.on || total >= MAX_CHARS) return;
+    var t = f.text.slice(0, MAX_CHARS - total);
+    docs.push({ name: f.name, start: total + (parts.length ? 2 : 0) });
+    if (parts.length) total += 2;
+    parts.push(t); total += t.length;
+    docs[docs.length - 1].end = total;
+  });
+  S.corpus = parts.join('\n\n'); S.docs = docs;
+  if (!fixedVocab && S.lockedVocab) fixedVocab = S.lockedVocab;
+  var counts = new Map(), n = 0;
+  for (var ch of S.corpus) { counts.set(ch, (counts.get(ch) || 0) + 1); n++; }
+  var sorted = Array.from(counts.entries()).sort(function (a, b) { return b[1] - a[1]; });
+  var maxV = Math.max(50, +$('#maxV').value || 2000);
+  if (fixedVocab) S.vocab = fixedVocab;
+  else S.vocab = ['⍰'].concat(sorted.slice(0, maxV - 1).map(function (e) { return e[0]; }));
+  S.stoi = new Map(S.vocab.map(function (c, i) { return [c, i]; }));
+  var toks = new Int32Array(n), i = 0, covered = 0;
+  for (var c of S.corpus) { var id = S.stoi.get(c); if (id === undefined) id = 0; else covered++; toks[i++] = id; }
+  S.tokens = toks; S.valStart = Math.floor(n * 0.95);
+  if (n - S.valStart < 140) S.valStart = n; // 语料太少就不设验证集
+  // 显示
+  $('#vocabCard').style.display = '';
+  $('#vocabStats').innerHTML = [
+    ['语料总字符', fmt(n)], ['不同字符', fmt(sorted.length)], ['词表大小', S.vocab.length], ['覆盖率', (covered / n * 100).toFixed(2) + '%'],
+    ['训练 / 验证', S.valStart < n ? '95% / 5%' : '全部训练']
+  ].map(function (x) { return '<div class="stat"><div class="k">' + x[0] + '</div><div class="v" style="font-size:17px">' + x[1] + '</div></div>'; }).join('');
+  $('#topChars').innerHTML = S.vocab.slice(1, 61).map(function (c, j) { return '<span class="chip">' + esc(showCh(c)) + '<i>' + (j + 1) + '</i></span>'; }).join('');
+  // 默认观察文本
+  var firstLine = S.corpus.replace(/\n/g, '').slice(0, 18);
+  if (!$('#diaryPrompt').value || !fixedVocab) $('#diaryPrompt').value = Array.from(S.corpus).slice(0, 3).join('');
+  if (!$('#probeText').value || !fixedVocab) $('#probeText').value = firstLine;
+  if (!$('#archText').value || !fixedVocab) $('#archText').value = firstLine;
+  buildExamples();
+  if (!fixedVocab || !S.model) resetModel();
+  $('#btnTrain').disabled = false; $('#btnReset').disabled = false;
+  saveSoon();
+}
+$('#buildVocab').onclick = function () { buildVocab(); };
+
+function encode(str) {
+  var ids = [], chars = [];
+  for (var c of str) { var id = S.stoi.get(c); ids.push(id === undefined ? 0 : id); chars.push(c); }
+  return { ids: ids, chars: chars };
+}
+
+// ---------------- 模型配置 ----------------
+function applyPreset(k) {
+  var p = PRESETS[k];
+  $('#cL').value = p.L; $('#cC').value = p.C; $('#cH').value = p.H; $('#cT').value = p.T; $('#cB').value = p.B; $('#cLR').value = p.lr;
+  onCfgChange();
+}
+$('#preset').onchange = function () { applyPreset($('#preset').value); };
+['cL', 'cC', 'cH', 'cT'].forEach(function (id) { $('#' + id).onchange = onCfgChange; });
+$('#cLR').onchange = function () { S.lr = +$('#cLR').value; if (S.trainer) S.trainer.send({ cmd: 'lr', lr: S.lr }); };
+$('#cB').onchange = function () { S.B = Math.max(1, +$('#cB').value); if (S.trainer) S.trainer.send({ cmd: 'batch', B: S.B }); };
+function readCfg() {
+  var C = +$('#cC').value, H = +$('#cH').value;
+  if (C % H) { C = Math.ceil(C / H) * H; $('#cC').value = C; }
+  return { V: S.vocab ? S.vocab.length : 2000, C: C, L: +$('#cL').value, H: H, T: +$('#cT').value };
+}
+function onCfgChange() {
+  var go = function () { if (S.vocab) resetModel(); else showParamInfo(readCfg()); };
+  if (S.step > 0) dialog('修改结构会清空已训练的模型，确定吗？', go); else go();
+}
+function showParamInfo(cfg) {
+  var C = cfg.C, L = cfg.L, V = cfg.V, T = cfg.T;
+  var n = V * C + T * C + L * (12 * C * C + 13 * C) + 2 * C;
+  $('#paramInfo').innerHTML = '共 <b>' + n.toLocaleString() + '</b> 个参数（约 ' + (n * 4 / 1048576).toFixed(1) + ' MB）。作为对比：GPT-2 小号有 1.24 亿个，当今大模型有数千亿个。';
+}
+function resetModel() {
+  pauseTrain();
+  if (S.trainer) { S.trainer.kill(); S.trainer = null; }
+  S.lockedVocab = null;
+  S.cfg = readCfg(); S.B = +$('#cB').value; S.lr = +$('#cLR').value;
+  Core.seed(7); S.model = Core.createModel(S.cfg);
+  S.initialized = false; S.step = 0; S.losses = []; S.vals = []; S.ema = []; S.diary = [];
+  showParamInfo(S.cfg);
+  $('#sStep').textContent = '0'; $('#sLoss').textContent = '–'; $('#sVal').textContent = '–'; $('#sPpl').textContent = '–'; $('#sMs').textContent = '–'; $('#sSeen').textContent = '0';
+  $('#diary').innerHTML = '<div class="muted">训练开始后，这里会记下它在不同阶段续写同一开头的样子：从乱码，到会用标点，到像模像样。</div>';
+  $('#btnTrain').textContent = '▶ 开始训练';
+  qaClear(); refreshViews(); saveSoon();
+}
+$('#btnReset').onclick = function () { if (S.step === 0) resetModel(); else dialog('清空已训练的模型？', resetModel); };
+
+// ---------------- 训练器（Worker 优先，失败则主线程） ----------------
+function makeTrainerHost() {
+  var src = document.getElementById('core-src').textContent;
+  try {
+    var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+    var w = new Worker(url);
+    w.onmessage = function (e) { onTrainerMsg(e.data); };
+    w.onerror = function (e) { console.error(e); };
+    S.workerMode = '训练在后台线程（Web Worker）中运行，页面可以照常操作。';
+    return { send: function (m) { w.postMessage(m); }, kill: function () { w.terminate(); } };
+  } catch (err) {
+    var tr = makeTrainer(function (m) { setTimeout(function () { onTrainerMsg(m); }, 0); });
+    S.workerMode = '当前环境不允许后台线程，训练在主线程运行，操作时可能略卡。';
+    return { send: function (m) { tr.handle(m); }, kill: function () { tr.handle({ cmd: 'pause' }); } };
+  }
+}
+function startTrain() {
+  if (!S.tokens) return;
+  if (S.tokens.length < S.cfg.T + 2) { notify('语料太短，至少需要比上下文长度 T 更多的字'); return; }
+  if (!S.trainer) S.trainer = makeTrainerHost();
+  if (!S.initialized) {
+    S.trainer.send({ cmd: 'init', cfg: S.cfg, B: S.B, lr: S.lr, tokens: S.tokens, valStart: S.valStart, step: S.step, params: Core.exportParams(S.model), seed: 11 });
+    S.initialized = true;
+  }
+  S.trainer.send({ cmd: 'start' }); S.running = true;
+  $('#btnTrain').textContent = '⏸ 暂停'; $('#trainMode').textContent = S.workerMode;
+}
+function pauseTrain() {
+  if (!S.running) return;
+  S.running = false; if (S.trainer) S.trainer.send({ cmd: 'pause' });
+  $('#btnTrain').textContent = '▶ 继续训练';
+  saveSoon(300);
+}
+$('#btnTrain').onclick = function () { S.running ? pauseTrain() : startTrain(); };
+
+var drawPending = false;
+function onTrainerMsg(m) {
+  if (m.type === 'progress') {
+    m.losses.forEach(function (l) {
+      S.losses.push(l);
+      var prev = S.ema.length ? S.ema[S.ema.length - 1] : l;
+      S.ema.push(S.ema.length ? prev * 0.95 + l * 0.05 : l);
+    });
+    S.step = m.step; S.lastMs = m.msPerStep;
+    var e = S.ema[S.ema.length - 1];
+    $('#sStep').textContent = S.step; $('#sLoss').textContent = e.toFixed(3); $('#sPpl').textContent = Math.exp(e).toFixed(1);
+    $('#sMs').textContent = m.msPerStep >= 1000 ? (m.msPerStep / 1000).toFixed(1) + 's' : Math.round(m.msPerStep) + 'ms';
+    $('#sSeen').textContent = fmt(S.step * S.B * S.cfg.T);
+    if (!drawPending) { drawPending = true; requestAnimationFrame(function () { drawPending = false; drawLoss(); }); }
+  } else if (m.type === 'weights') {
+    Core.importParams(S.model, m.params);
+    if (m.val !== undefined) { S.vals.push([m.step, m.val]); $('#sVal').textContent = m.val.toFixed(3); }
+    addDiary(m.step); refreshViews();
+    if (!S.running || Date.now() - lastSave > 30000) { clearTimeout(saveTimer); saveTimer = null; saveSoon(100); }   // 暂停后收到的最终权重一定保存
+  }
+}
+function refreshViews() {
+  var tab = document.querySelector('#nav button.on').dataset.t;
+  if (tab === 'train') { drawLoss(); drawEmb(); drawProbe(); }
+  if (tab === 'arch') runArch();
+}
+
+// ---------------- 推理工具 ----------------
+function predict(ids, capture) {
+  var ctx = ids.slice(-S.cfg.T), cap = capture ? {} : null;
+  var lg = Core.forward(S.model, Int32Array.from(ctx), 1, ctx.length, cap, true);
+  return { ctx: ctx, cap: cap, logits: lg.d };
+}
+function probsAt(logits, temp) {
+  var a = new Float64Array(logits.length);
+  for (var i = 0; i < a.length; i++) a[i] = logits[i] / temp;
+  a[0] = -1e9; // 不生成“未知字”
+  return Core.softmaxRow(a);
+}
+function topK(p, k) {
+  var idx = []; for (var i = 0; i < p.length; i++) idx.push(i);
+  idx.sort(function (a, b) { return p[b] - p[a]; });
+  return idx.slice(0, k).map(function (i) { return { id: i, p: p[i] }; });
+}
+function sampleFrom(p, k) {
+  var top = topK(p, k), s = 0; top.forEach(function (t) { s += t.p; });
+  var r = Math.random() * s;
+  for (var i = 0; i < top.length; i++) { r -= top[i].p; if (r <= 0) return top[i].id; }
+  return top[0].id;
+}
+function generate(prompt, n, temp) {
+  var e = encode(prompt), ids = e.ids.length ? e.ids : [S.stoi.get('\n') || 1], out = '';
+  for (var i = 0; i < n; i++) {
+    var id = sampleFrom(probsAt(predict(ids).logits, temp), 20);
+    ids.push(id); out += S.vocab[id];
+  }
+  return out;
+}
+function addDiary(step) {
+  if (!S.model || !S.vocab) return;
+  var pr = $('#diaryPrompt').value || '子';
+  var txt = generate(pr, 50, 0.7);
+  var loss = S.ema.length ? S.ema[S.ema.length - 1].toFixed(2) : '';
+  S.diary.unshift({ step: step, loss: loss, text: pr + txt, pl: Array.from(pr).length });
+  if (S.diary.length > 40) S.diary.pop();
+  renderDiary();
+}
+function renderDiary() {
+  if (!S.diary.length) return;
+  $('#diary').innerHTML = S.diary.map(function (d) {
+    var cs = Array.from(d.text);
+    return '<div><b>第' + d.step + '步</b><span class="ls">损失 ' + d.loss + '</span><span class="muted">' + esc(cs.slice(0, d.pl).join('')) + '</span>' + esc(cs.slice(d.pl).join('')).replace(/\n/g, ' ↵ ') + '</div>';
+  }).join('');
+}
+
+// ---------------- 画布工具 ----------------
+function fit(c, hCss) {
+  var dpr = window.devicePixelRatio || 1, w = c.clientWidth || 600, h = hCss || +c.getAttribute('height');
+  c.style.height = h + 'px';
+  if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  var x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+  return { x: x, w: w, h: h };
+}
+function divColor(v, m) { // 蓝-白-红
+  var t = Math.max(-1, Math.min(1, v / (m || 1)));
+  if (t >= 0) return 'rgb(' + Math.round(255 - t * (255 - 182)) + ',' + Math.round(255 - t * (255 - 64)) + ',' + Math.round(255 - t * (255 - 44)) + ')';
+  t = -t; return 'rgb(' + Math.round(255 - t * (255 - 44)) + ',' + Math.round(255 - t * (255 - 90)) + ',' + Math.round(255 - t * (255 - 133)) + ')';
+}
+function seqColor(t) { t = Math.max(0, Math.min(1, t)); return 'rgb(' + Math.round(255 - t * 211) + ',' + Math.round(255 - t * 165) + ',' + Math.round(255 - t * 122) + ')'; }
+
+function drawLoss() {
+  var c = $('#lossChart'); if (!c.offsetParent) return;
+  var g = fit(c), x = g.x, W = g.w, H = g.h, pad = { l: 40, r: 14, t: 12, b: 26 };
+  x.font = '12px ' + getComputedStyle(document.body).fontFamily;
+  var V = S.cfg ? S.cfg.V : 2000, base = Math.log(V);
+  if (!S.losses.length) { x.fillStyle = '#958e82'; x.fillText('点击“开始训练”后，这里实时画出损失曲线', pad.l + 10, H / 2); return; }
+  var n = S.losses.length, ymax = Math.max(base, S.losses[0]) * 1.05;
+  var X = function (i) { return pad.l + (W - pad.l - pad.r) * i / Math.max(1, n - 1); };
+  var Y = function (v) { return pad.t + (H - pad.t - pad.b) * (1 - v / ymax); };
+  x.strokeStyle = '#ece6d8'; x.fillStyle = '#958e82'; x.lineWidth = 1;
+  var stepY = ymax > 6 ? 2 : 1;
+  for (var v = 0; v <= ymax; v += stepY) { x.beginPath(); x.moveTo(pad.l, Y(v)); x.lineTo(W - pad.r, Y(v)); x.stroke(); x.fillText(v.toFixed(0), 14, Y(v) + 4); }
+  var stepX = Math.pow(10, Math.floor(Math.log10(Math.max(10, n / 3))));
+  for (var s = 0; s <= n; s += stepX) x.fillText(String(s), X(s) - 8, H - 8);
+  x.setLineDash([5, 4]); x.strokeStyle = '#a8812e'; x.beginPath(); x.moveTo(pad.l, Y(base)); x.lineTo(W - pad.r, Y(base)); x.stroke(); x.setLineDash([]);
+  x.fillStyle = '#a8812e'; x.fillText('纯瞎猜 ln(' + V + ') = ' + base.toFixed(2), W - pad.r - 150, Y(base) - 5);
+  var stride = Math.max(1, Math.floor(n / 1500));
+  x.strokeStyle = 'rgba(182,64,44,.22)'; x.beginPath();
+  for (var i = 0; i < n; i += stride) { i ? x.lineTo(X(i), Y(S.losses[i])) : x.moveTo(X(i), Y(S.losses[i])); } x.stroke();
+  x.strokeStyle = '#b6402c'; x.lineWidth = 2; x.beginPath();
+  for (var j = 0; j < n; j += stride) { j ? x.lineTo(X(j), Y(S.ema[j])) : x.moveTo(X(j), Y(S.ema[j])); } x.stroke();
+  x.fillStyle = '#2c5a85';
+  S.vals.forEach(function (p) { var px = X(Math.min(n - 1, p[0] - 1)); x.beginPath(); x.arc(px, Y(p[1]), 3.2, 0, 7); x.fill(); });
+}
+
+function drawEmb() {
+  var c = $('#embChart'); if (!c.offsetParent || !S.model) return;
+  var g = fit(c), x = g.x, W = g.w, H = g.h, E = S.model.p.wte, C = S.cfg.C;
+  var K = Math.min(150, S.vocab.length - 1), rows = [];
+  for (var i = 1; i <= K; i++) rows.push(Array.from(E.d.subarray(i * C, i * C + C)));
+  var mean = new Array(C).fill(0);
+  rows.forEach(function (r) { r.forEach(function (v, j) { mean[j] += v / K; }); });
+  rows = rows.map(function (r) { return r.map(function (v, j) { return v - mean[j]; }); });
+  function pc(exclude) {
+    var v = new Array(C).fill(0).map(function (_, j) { return Math.sin(j * 1.7 + (exclude ? 2 : 0.3)); });
+    for (var it = 0; it < 40; it++) {
+      var nv = new Array(C).fill(0);
+      rows.forEach(function (r) { var d = 0; for (var j = 0; j < C; j++) d += r[j] * v[j]; for (var j2 = 0; j2 < C; j2++) nv[j2] += d * r[j2]; });
+      if (exclude) { var d2 = 0; for (var j3 = 0; j3 < C; j3++) d2 += nv[j3] * exclude[j3]; for (var j4 = 0; j4 < C; j4++) nv[j4] -= d2 * exclude[j4]; }
+      var nn = Math.sqrt(nv.reduce(function (a, b) { return a + b * b; }, 0)) || 1; v = nv.map(function (a) { return a / nn; });
+    }
+    return v;
+  }
+  var p1 = pc(null), p2 = pc(p1);
+  var pts = rows.map(function (r) { var a = 0, b = 0; for (var j = 0; j < C; j++) { a += r[j] * p1[j]; b += r[j] * p2[j]; } return [a, b]; });
+  var mx = 1e-9; pts.forEach(function (p) { mx = Math.max(mx, Math.abs(p[0]), Math.abs(p[1])); });
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  pts.forEach(function (p, i) {
+    var ch = S.vocab[i + 1], code = ch.charCodeAt(0);
+    var col = (code >= 0x4e00 && code <= 0x9fff) ? '#1f1d1a' : /[A-Za-z]/.test(ch) ? '#2c5a85' : '#b6402c';
+    x.fillStyle = col; x.font = (i < 30 ? 17 : 13) + 'px ' + getComputedStyle(document.body).getPropertyValue('--serif');
+    x.fillText(showCh(ch), W / 2 + p[0] / mx * (W / 2 - 16), H / 2 + p[1] / mx * (H / 2 - 14));
+  });
+  x.textAlign = 'left'; x.font = '11px sans-serif';
+  [['汉字', '#1f1d1a'], ['拉丁字母', '#2c5a85'], ['标点/空白/数字', '#b6402c']].forEach(function (l, i) { x.fillStyle = l[1]; x.fillText('■ ' + l[0], 6 + i * 70, H - 8); });
+}
+
+function heatCanvas(data, rows, cols, opts) {
+  opts = opts || {};
+  var cw = opts.cw || Math.max(3, Math.min(14, Math.floor(560 / cols))), ch = opts.ch || Math.max(8, Math.min(18, Math.floor(420 / rows)));
+  var lw = opts.rowLabels ? 22 : 0, th = opts.colLabels ? 20 : 0;
+  var c = document.createElement('canvas'), dpr = window.devicePixelRatio || 1;
+  var W = lw + cols * cw, H = th + rows * ch;
+  c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; c.style.display = 'block';
+  var x = c.getContext('2d'); x.scale(dpr, dpr);
+  var m = opts.max;
+  if (m === undefined) { m = 1e-9; for (var i = 0; i < rows * cols; i++) m = Math.max(m, Math.abs(data[i])); }
+  for (var r = 0; r < rows; r++) for (var k = 0; k < cols; k++) {
+    var v = data[r * cols + k];
+    x.fillStyle = opts.seq ? (opts.mask && k > r ? '#f4f1ea' : seqColor(v / m)) : divColor(v, m);
+    x.fillRect(lw + k * cw, th + r * ch, cw - (cw > 6 ? 1 : 0), ch - (ch > 8 ? 1 : 0));
+  }
+  x.fillStyle = '#5b564d'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  var fs = Math.min(13, ch - 2); x.font = fs + 'px serif';
+  if (opts.rowLabels) opts.rowLabels.forEach(function (l, r) { x.fillText(showCh(l), lw / 2, th + r * ch + ch / 2); });
+  if (opts.colLabels) { x.font = Math.min(13, cw - 1) + 'px serif'; opts.colLabels.forEach(function (l, k) { x.fillText(showCh(l), lw + k * cw + cw / 2, th / 2); }); }
+  return c;
+}
+
+function drawProbe() {
+  var box = $('#probeAtt'); if (!box.offsetParent || !S.model) return;
+  var e = encode($('#probeText').value || '子曰'), ids = e.ids.slice(0, S.cfg.T), chars = e.chars.slice(0, S.cfg.T);
+  var cap = {}; Core.forward(S.model, Int32Array.from(ids), 1, ids.length, cap, true);
+  var T = ids.length, H = S.cfg.H, cell = Math.max(3, Math.min(10, Math.floor(130 / T)));
+  box.innerHTML = '';
+  cap.layers.forEach(function (ly, l) {
+    var wrap = document.createElement('div');
+    wrap.innerHTML = '<div class="muted" style="font-size:12px;margin-bottom:3px">第 ' + (l + 1) + ' 层</div>';
+    var rowd = document.createElement('div'); rowd.className = 'row'; rowd.style.gap = '6px'; rowd.style.alignItems = 'flex-start';
+    for (var h = 0; h < H; h++) {
+      var d = ly.att.subarray(h * T * T, (h + 1) * T * T);
+      var cv = heatCanvas(d, T, T, { seq: true, mask: true, max: 1, cw: cell, ch: cell, rowLabels: null });
+      var hd = document.createElement('div'); hd.innerHTML = '<div class="muted" style="font:10px var(--mono)">头' + (h + 1) + '</div>'; hd.appendChild(cv);
+      rowd.appendChild(hd);
+    }
+    wrap.appendChild(rowd); box.appendChild(wrap);
+  });
+}
+$('#probeText').onchange = drawProbe;
+
+// ---------------- 结构页 ----------------
+var ARCH_INFO = {
+  tok: ['分词：文字 → 编号', '模型不认识文字，只认识数字。每个字按词表换成一个编号；词表外的字一律变成 ⍰（编号 0）。'],
+  emb: ['词嵌入 + 位置嵌入', '每个编号去“嵌入表”里查出一行 C 维向量，再加上表示“第几个位置”的位置向量。从这里起，一句话就是一个 T×C 的数字矩阵（每行一个字，每列一个特征维度）。红为正、蓝为负。'],
+  ln1: ['层归一化 LayerNorm', '把每个字的向量调到均值 0、方差 1 左右（再乘上可学习的缩放），让后续计算稳定。'],
+  att: ['多头因果自注意力', '每个字算出三样东西：查询 Q（我在找什么）、键 K（我能提供什么）、值 V（我的内容）。用 Q·K 衡量相关度，softmax 成权重，再按权重把前面各字的 V 加权汇总过来。“因果”指只能看自己和前面的字（右上角被遮住），因为预测时后文还不存在。多个头并行，各自学一种“看法”。'],
+  res1: ['残差相加（注意力之后）', '把注意力带回来的信息“加”到原向量上，而不是替换它。这条贯穿全模型的“残差流”像一条传送带，每层只往上添加修改。'],
+  ln2: ['层归一化 LayerNorm', '进入前馈网络前再归一化一次。'],
+  mlp: ['前馈网络 MLP', '每个字各自独立地经过“放大到 4C 维 → GELU 非线性 → 压回 C 维”。注意力负责在字与字之间搬运信息，MLP 负责在每个字内部加工信息，被认为是存放“知识”和搭配规律的主要地方。图中是 4C 维的中间激活，可以看到大量接近 0 的位置——每个字只激活少数“神经元”。'],
+  res2: ['残差相加（MLP 之后）', '把 MLP 的加工结果加回残差流，交给下一层。'],
+  out: ['输出：每个位置都在预测下一个字', '最后再归一化一次，与嵌入表做点积（共享同一张表），得到对词表中每个字的打分，softmax 后就是概率。下表列出每个位置上模型猜的前 5 个字，和原句里真正的下一个字——这正是预训练时的考题。']
+};
+function blk(key, label, pc, cls) { return '<div class="blk ' + (cls || '') + (S.archSel === key ? ' on' : '') + '" data-k="' + key + '"><span>' + label + '</span><span class="pc">' + pc + '</span></div>'; }
+function arr(t) { return '<div class="arr">↓' + (t ? ' ' + t : '') + '</div>'; }
+function renderArchDiagram() {
+  var c = S.cfg, C = c.C, h = '';
+  h += blk('tok', '输入文字 → 编号', '', 'io') + arr();
+  h += blk('emb', '词嵌入 + 位置嵌入', fmt(c.V * C + c.T * C), '') + arr('[T × ' + C + ']');
+  for (var l = 0; l < c.L; l++) {
+    h += '<div class="layer"><div class="lt">第 ' + (l + 1) + ' 层 Transformer 块</div>';
+    h += blk('ln1_' + l, 'LayerNorm', fmt(2 * C)) + arr();
+    h += blk('att_' + l, '多头自注意力（' + c.H + ' 头）', fmt(4 * C * C + 4 * C), 'att') + arr();
+    h += blk('res1_' + l, '<span class="plus">⊕</span> 残差相加', '') + arr();
+    h += blk('ln2_' + l, 'LayerNorm', fmt(2 * C)) + arr();
+    h += blk('mlp_' + l, '前馈网络 ' + C + '→' + 4 * C + '→' + C, fmt(8 * C * C + 5 * C), 'mlp') + arr();
+    h += blk('res2_' + l, '<span class="plus">⊕</span> 残差相加', '');
+    h += '</div>' + arr();
+  }
+  h += blk('out', 'LayerNorm → 输出层 → 概率', fmt(2 * C) + '（共享嵌入）', 'io');
+  var d = $('#archDiagram'); d.innerHTML = h;
+  d.querySelectorAll('.blk').forEach(function (b) { b.onclick = function () { S.archSel = b.dataset.k; renderArchDiagram(); renderArchDetail(); }; });
+}
+function runArch() {
+  if (!S.model) { $('#archDiagram').innerHTML = '<p class="muted">请先在“语料”页构建词表。</p>'; return; }
+  var e = encode($('#archText').value || '子曰'), ids = e.ids.slice(0, S.cfg.T), chars = e.chars.slice(0, S.cfg.T);
+  var cap = {}; var lg = Core.forward(S.model, Int32Array.from(ids), 1, ids.length, cap, false);
+  S.archCap = { cap: cap, ids: ids, chars: chars, logits: lg };
+  renderArchDiagram(); renderArchDetail();
+}
+$('#archRun').onclick = runArch;
+$('#archText').onchange = runArch;
+function renderArchDetail() {
+  var A = S.archCap; if (!A) return;
+  var k = S.archSel, base = k.split('_')[0], l = +(k.split('_')[1] || 0), info = ARCH_INFO[base];
+  var T = A.ids.length, C = S.cfg.C, box = $('#archDetail');
+  $('#archTitle').textContent = info[0] + (k.indexOf('_') > 0 ? '（第 ' + (l + 1) + ' 层）' : '');
+  $('#archDesc').textContent = info[1];
+  box.innerHTML = '';
+  var shape = function (r, c) { var p = document.createElement('p'); p.className = 'note'; p.innerHTML = '输出形状：<b>[' + r + ' × ' + c + ']</b>　（' + r + ' 个字 × ' + c + ' 维）'; box.appendChild(p); };
+  var heat = function (t, cols) { var w = document.createElement('div'); w.className = 'heatwrap'; w.appendChild(heatCanvas(t.d, T, cols, { rowLabels: A.chars })); box.appendChild(w); };
+  if (base === 'tok') {
+    box.innerHTML = '<div class="chips">' + A.chars.map(function (c, i) { return '<span class="chip' + (A.ids[i] === 0 ? ' unk' : '') + '">' + esc(showCh(c)) + '<i>' + A.ids[i] + '</i></span>'; }).join('') + '</div>';
+    if (A.ids.indexOf(0) >= 0) box.innerHTML += '<p class="note">红框的字不在词表里，模型只能把它当成“未知”。</p>';
+    return;
+  }
+  var ly = A.cap.layers[l];
+  if (base === 'emb') { shape(T, C); heat(A.cap.embed, C); }
+  else if (base === 'ln1') { shape(T, C); heat(ly.ln1, C); }
+  else if (base === 'ln2') { shape(T, C); heat(ly.ln2, C); }
+  else if (base === 'res1') { shape(T, C); heat(ly.resid1, C); }
+  else if (base === 'res2') { shape(T, C); heat(ly.resid2, C); }
+  else if (base === 'mlp') { shape(T, 4 * C); heat(ly.mlpAct, 4 * C); }
+  else if (base === 'att') {
+    var H = S.cfg.H, wrap = document.createElement('div'); wrap.className = 'row'; wrap.style.alignItems = 'flex-start'; wrap.style.gap = '14px';
+    var cell = Math.max(8, Math.min(20, Math.floor(300 / T)));
+    for (var h = 0; h < H; h++) {
+      var d = document.createElement('div');
+      d.innerHTML = '<div class="muted" style="font-size:12px">头 ' + (h + 1) + '　<span style="font-size:11px">行：当前字　列：被看的字</span></div>';
+      d.appendChild(heatCanvas(ly.att.subarray(h * T * T, (h + 1) * T * T), T, T, { seq: true, mask: true, max: 1, cw: cell, ch: cell, rowLabels: A.chars, colLabels: A.chars }));
+      wrap.appendChild(d);
+    }
+    box.appendChild(wrap);
+    var p = document.createElement('p'); p.className = 'note'; p.textContent = 'Q、K、V 由同一个 ' + C + '×' + 3 * C + ' 的矩阵一次算出，每个头分得 ' + C / H + ' 维。汇总后再经一个 ' + C + '×' + C + ' 的矩阵把各头结果融合。'; box.appendChild(p);
+  } else if (base === 'out') {
+    var V = S.cfg.V, rows = '';
+    for (var i = 0; i < T; i++) {
+      var pr = probsAt(A.logits.d.subarray(i * V, (i + 1) * V), 1), tp = topK(pr, 5);
+      var truth = i + 1 < T ? A.chars[i + 1] : '（待预测）';
+      var hit = i + 1 < T && tp[0] && S.vocab[tp[0].id] === truth;
+      rows += '<tr><td style="font:16px var(--serif)">' + esc(A.chars.slice(Math.max(0, i - 5), i + 1).join('')) + '</td><td>' + tp.map(function (t) { return '<span class="lc" style="font:15px var(--serif);margin-right:6px">' + esc(showCh(S.vocab[t.id])) + '<i style="font:10px var(--mono);color:var(--ink3);font-style:normal">' + Math.round(t.p * 100) + '%</i></span>'; }).join('') + '</td><td style="font:16px var(--serif);color:' + (hit ? '#2c7a3f' : 'var(--red)') + '">' + esc(showCh(truth)) + (i + 1 < T ? (hit ? ' ✓' : '') : '') + '</td></tr>';
+    }
+    box.innerHTML = '<div class="heatwrap" style="max-height:520px"><table><thead><tr><th>上文（末 6 字）</th><th>模型猜下一个字（前 5）</th><th>真正的下一个字</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+}
+
+// ---------------- 问答页 ----------------
+function buildExamples() {
+  var ex = [], seen = {};
+  var add = function (s) { if (s && !seen[s] && S.corpus.indexOf(s) >= 0) { seen[s] = 1; ex.push(s); } };
+  ['子曰：', '道可道，', '床前明月光，', 'Shall I compare thee', 'To be, or not', '宝玉', '却说', 'It is a truth'].forEach(add);
+  // 从语料中各文件开头取几个
+  S.docs.slice(0, 6).forEach(function (d) { add(S.corpus.slice(d.start, d.start + 4).replace(/\n/g, '')); });
+  $('#qaExamples').innerHTML = '<span class="muted" style="font-size:12px">试试：</span>' + ex.slice(0, 8).map(function (s) { return '<button class="btn">' + esc(s) + '</button>'; }).join('');
+  $('#qaExamples').querySelectorAll('button').forEach(function (b) { b.onclick = function () { $('#qaPrompt').value = b.textContent; qaClear(); }; });
+  if (ex.length && S.corpus.indexOf($('#qaPrompt').value) < 0) $('#qaPrompt').value = ex[0];
+}
+$('#qaTemp').oninput = function () { $('#tempV').textContent = (+$('#qaTemp').value).toFixed(2); };
+function qaClear() { S.qa = { ids: [], chars: [], promptLen: 0, steps: [], view: -1 }; renderQA(); }
+$('#qaClear').onclick = qaClear;
+$('#qaPrompt').oninput = function () { if (S.qa.steps.length === 0) renderQA(); };
+function ensurePrompt() {
+  if (S.qa.promptLen) return true;
+  var e = encode($('#qaPrompt').value);
+  if (!e.ids.length) { notify('请先输入开头'); return false; }
+  S.qa.ids = e.ids; S.qa.chars = e.chars; S.qa.promptLen = e.ids.length; return true;
+}
+function qaStep(forced) {
+  if (!S.model) { notify('请先在“语料”页构建词表'); return; }
+  if (!ensurePrompt()) return;
+  var temp = +$('#qaTemp').value, k = Math.max(1, +$('#qaTopk').value || 12);
+  var r = predict(S.qa.ids, true), p = probsAt(r.logits, temp), T = r.ctx.length, H = S.cfg.H;
+  var id = forced !== undefined ? forced : sampleFrom(p, k);
+  var att = r.cap.layers.map(function (ly) {
+    var rows = []; for (var h = 0; h < H; h++) rows.push(Array.from(ly.att.subarray(h * T * T + (T - 1) * T, h * T * T + T * T))); return rows;
+  });
+  var lens = [{ name: '嵌入层（还没经过任何一层）', p: Core.logitLens(S.model, r.cap.embed.d.slice((T - 1) * S.cfg.C, T * S.cfg.C)) }];
+  r.cap.layers.forEach(function (ly, l) {
+    lens.push({ name: '第 ' + (l + 1) + ' 层之后' + (l === S.cfg.L - 1 ? '（＝最终输出）' : ''), p: Core.logitLens(S.model, ly.resid2.d.slice((T - 1) * S.cfg.C, T * S.cfg.C)) });
+  });
+  var before = S.qa.chars.join('');
+  var ch = S.vocab[id];
+  S.qa.ids.push(id); S.qa.chars.push(ch);
+  var st = {
+    ctxChars: S.qa.chars.slice(Math.max(0, S.qa.chars.length - 1 - T), S.qa.chars.length - 1), ctxUnk: r.ctx.map(function (x) { return x === 0; }),
+    att: att, lens: lens.map(function (L) { return { name: L.name, top: topK(L.p, 5) }; }),
+    top: topK(p, 15), chosen: id, forced: forced !== undefined, temp: temp, k: k,
+    ngram: ngramStats(before), src: traceSource(before + ch, before.length)
+  };
+  S.qa.steps.push(st); S.qa.view = S.qa.steps.length - 1;
+  renderQA();
+}
+$('#qaStep').onclick = function () { qaStep(); };
+$('#qaRun').onclick = function () {
+  var n = 0, btn = $('#qaRun'); btn.disabled = true;
+  (function go() { qaStep(); n++; if (n < 30 && S.model) setTimeout(go, 30); else btn.disabled = false; })();
+};
+function rollbackTo(stepIdx) {
+  var keep = S.qa.promptLen + stepIdx;
+  S.qa.ids = S.qa.ids.slice(0, keep); S.qa.chars = S.qa.chars.slice(0, keep); S.qa.steps = S.qa.steps.slice(0, stepIdx);
+}
+
+function ngramStats(before) {
+  if (!S.corpus || !before) return null;
+  var cs = Array.from(before), best = null;
+  for (var k = 1; k <= Math.min(12, cs.length); k++) {
+    var ctx = cs.slice(-k).join(''); if (S.corpus.indexOf(ctx) < 0) break; best = ctx;
+  }
+  if (!best) return null;
+  var counts = {}, total = 0, pos = S.corpus.indexOf(best), scans = 0;
+  while (pos >= 0 && scans < 20000) {
+    var nx = S.corpus.codePointAt(pos + best.length);
+    if (nx !== undefined) { var c = String.fromCodePoint(nx); counts[c] = (counts[c] || 0) + 1; total++; }
+    pos = S.corpus.indexOf(best, pos + 1); scans++;
+  }
+  var arr2 = Object.keys(counts).map(function (c) { return [c, counts[c]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 8);
+  return { ctx: best, total: total, capped: scans >= 20000, top: arr2 };
+}
+function docAt(pos) { for (var i = 0; i < S.docs.length; i++) if (pos >= S.docs[i].start && pos < S.docs[i].end) return S.docs[i]; return null; }
+function traceSource(text, genFrom) {
+  if (!S.corpus) return null;
+  var cs = Array.from(text), best = 0, bpos = -1;
+  for (var k = 1; k <= Math.min(60, cs.length); k++) {
+    var p = S.corpus.indexOf(cs.slice(-k).join('')); if (p < 0) break; best = k; bpos = p;
+  }
+  if (bpos < 0) return { len: 0 };
+  var m = cs.slice(-best).join(''), d = docAt(bpos), a = Math.max(d ? d.start : 0, bpos - 30), b = Math.min(d ? d.end : S.corpus.length, bpos + m.length + 30);
+  var count = 0, q = S.corpus.indexOf(m); while (q >= 0 && count < 50) { count++; q = S.corpus.indexOf(m, q + 1); }
+  return { len: best, match: m, doc: d ? d.name : '', pre: S.corpus.slice(a, bpos), post: S.corpus.slice(bpos + m.length, b), count: count };
+}
+
+function renderQA() {
+  var strip = $('#qaStrip'), q = S.qa;
+  if (!q.promptLen) {
+    var e = S.stoi ? encode($('#qaPrompt').value) : { ids: [], chars: Array.from($('#qaPrompt').value) };
+    strip.innerHTML = e.chars.map(function (c, i) { return '<span class="tk p' + (S.stoi && e.ids[i] === 0 ? ' unk' : '') + '">' + esc(showCh(c)) + '</span>'; }).join('');
+  } else {
+    strip.innerHTML = q.chars.map(function (c, i) {
+      if (i < q.promptLen) return '<span class="tk p' + (q.ids[i] === 0 ? ' unk' : '') + '">' + esc(showCh(c)) + '</span>';
+      var si = i - q.promptLen; return '<span class="tk g' + (si === q.view ? ' sel' : '') + '" data-s="' + si + '">' + esc(showCh(c)) + '</span>';
+    }).join('');
+    strip.querySelectorAll('.tk.g').forEach(function (t) { t.onclick = function () { S.qa.view = +t.dataset.s; renderQA(); }; });
+  }
+  var st = q.steps[q.view];
+  $('#qaEmpty').style.display = st ? 'none' : ''; $('#qaPanels').style.display = st ? '' : 'none';
+  if (!st) return;
+  var chosenCh = S.vocab[st.chosen];
+  $('#qaNextA').textContent = showCh(chosenCh);
+  // ① 注意力
+  var L = S.cfg.L, H = S.cfg.H, T = st.ctxChars.length, avg = new Array(T).fill(0), html = '';
+  var rowHtml = function (lb, w) {
+    var m = Math.max.apply(null, w) || 1;
+    return '<div class="ar"><span class="lb">' + lb + '</span><span class="ts">' + st.ctxChars.map(function (c, i) {
+      var a = w[i] / m;
+      return '<span title="' + (w[i] * 100).toFixed(1) + '%" style="background:' + seqColor(a * 0.9) + ';color:' + (a > 0.55 ? '#fff' : '#1f1d1a') + (st.ctxUnk[i] ? ';outline:1px solid #b6402c' : '') + '">' + esc(showCh(c)) + '</span>';
+    }).join('') + '</span><span class="nx">→ ' + esc(showCh(chosenCh)) + '</span></div>';
+  };
+  for (var l = 0; l < L; l++) for (var h = 0; h < H; h++) {
+    var w = st.att[l][h]; w.forEach(function (v, i) { avg[i] += v / (L * H); });
+    html += rowHtml('L' + (l + 1) + '·头' + (h + 1), w);
+  }
+  html += '<div style="border-top:1px solid var(--line);margin-top:4px;padding-top:4px">' + rowHtml('平均', avg) + '</div>';
+  $('#qaAtt').innerHTML = html;
+  // ② 逻辑透镜
+  $('#qaLens').innerHTML = '<thead><tr><th>阶段</th><th>此时最可能的 5 个字</th></tr></thead><tbody>' + st.lens.map(function (r) {
+    return '<tr><td class="muted" style="font-size:12px">' + r.name + '</td><td>' + r.top.map(function (t) {
+      return '<span class="lc"' + (t.id === st.chosen ? ' style="color:var(--red);font-weight:600"' : '') + '>' + esc(showCh(S.vocab[t.id])) + '<i>' + (t.p * 100).toFixed(t.p < 0.1 ? 1 : 0) + '%</i></span>';
+    }).join('') + '</td></tr>';
+  }).join('') + '</tbody>';
+  // ③ 概率
+  var chosenP = 0; st.top.forEach(function (t) { if (t.id === st.chosen) chosenP = t.p; });
+  $('#qaPickNote').innerHTML = (st.forced ? '这一步由你指定了 “<b>' + esc(showCh(chosenCh)) + '</b>”。' : '按温度 ' + st.temp.toFixed(2) + '、只在前 ' + st.k + ' 名中按概率抽签，抽中了 “<b style="color:var(--red)">' + esc(showCh(chosenCh)) + '</b>”' + (chosenP ? '（概率 ' + (chosenP * 100).toFixed(1) + '%）' : '') + '。') + '点任一候选字可改选。';
+  var maxP = st.top[0].p;
+  $('#qaBars').innerHTML = st.top.map(function (t) {
+    return '<div class="b' + (t.id === st.chosen ? ' ch' : '') + '" data-id="' + t.id + '"><span class="c">' + esc(showCh(S.vocab[t.id])) + '</span><span class="t"><div style="width:' + (t.p / maxP * 100).toFixed(1) + '%"></div></span><span class="p">' + (t.p * 100).toFixed(1) + '%</span></div>';
+  }).join('');
+  $('#qaBars').querySelectorAll('.b').forEach(function (b) {
+    b.onclick = function () { var v = S.qa.view; rollbackTo(v); qaStep(+b.dataset.id); };
+  });
+  // ④ 语料对照
+  var ng = st.ngram;
+  if (!S.corpus) $('#qaNgram').innerHTML = '<p class="muted">未载入语料，无法对照。</p>';
+  else if (!ng) $('#qaNgram').innerHTML = '<p class="muted">上文的最后一个字在语料中从未出现过。</p>';
+  else {
+    var mxc = ng.top.length ? ng.top[0][1] : 1;
+    $('#qaNgram').innerHTML = '<p class="note" style="margin:0 0 6px">在语料里找到上文末尾的 “<b>' + esc(ng.ctx.replace(/\n/g, '↵')) + '</b>” 共 ' + ng.total + (ng.capped ? '+' : '') + ' 处，其后紧跟的字：</p><div class="bars">' + ng.top.map(function (t) {
+      return '<div class="b' + (t[0] === chosenCh ? ' ch' : '') + '" style="cursor:default"><span class="c">' + esc(showCh(t[0])) + '</span><span class="t"><div style="width:' + (t[1] / mxc * 100) + '%;background:#a8812e"></div></span><span class="p">' + t[1] + ' 次</span></div>';
+    }).join('') + '</div><p class="note">把这里和 ③ 比一比：模型的概率分布常常与语料统计相似，但它不是在查表——它把成千上万段这样的规律压缩进了参数，所以也能对语料里从未出现过的上文给出“像样”的猜测。</p>';
+  }
+  var sr = st.src;
+  if (!S.corpus) $('#qaSrc').innerHTML = '';
+  else if (!sr || !sr.len) $('#qaSrc').innerHTML = '<p class="muted">刚生成的字在语料中没有出现。</p>';
+  else {
+    var verdict = sr.len >= 12 ? '重合长达 ' + sr.len + ' 字——这一段基本是在<b>背诵原文</b>（语料少或训练久时常见）。' : sr.len >= 5 ? '重合 ' + sr.len + ' 字：沿用了原文中的常见搭配，在此之前则是它自己的拼接。' : '只重合 ' + sr.len + ' 字：这是模型按学到的规律<b>自己组合</b>出来的，原著里并没有这段话。';
+    $('#qaSrc').innerHTML = '<div class="src">' + esc(sr.pre) + '<mark>' + esc(sr.match) + '</mark>' + esc(sr.post) + '</div><p class="note">出自《' + esc(sr.doc) + '》' + (sr.count > 1 ? '等 ' + sr.count + (sr.count >= 50 ? '+' : '') + ' 处' : '') + '。' + verdict + '</p>';
+  }
+}
+
+// ---------------- 自动保存（只存在本浏览器，按账号分库；课程到期或结束课程时由网站清空）----------------
+var saveTimer = null, lastSave = 0, restoring = false;
+function setSaveState(t) { var el = $('#saveState'); if (el) el.textContent = t; }
+function snapshot() {
+  return {
+    v: 1,
+    files: S.files.map(function (f) { return { name: f.name, text: f.text, enc: f.enc, on: f.on, mix: f.mix }; }),
+    maxV: +$('#maxV').value, preset: $('#preset').value,
+    built: !!S.vocab, vocab: S.vocab, cfg: S.cfg, B: S.B, lr: S.lr,
+    step: S.step, params: (S.model && S.vocab) ? Core.exportParams(S.model) : null,
+    losses: S.losses, vals: S.vals, diary: S.diary,
+    prompts: { diary: $('#diaryPrompt').value, probe: $('#probeText').value, arch: $('#archText').value }
+  };
+}
+function saveNow() {
+  clearTimeout(saveTimer); saveTimer = null;
+  if (restoring || !NALRT.enabled) return;
+  lastSave = Date.now();
+  NALRT.put('transformer', snapshot()).then(function () {
+    setSaveState('训练进度已自动保存在本浏览器（' + new Date().toLocaleTimeString('zh-CN', { hour12: false }) + '）。');
+  }).catch(function (e) {
+    setSaveState('自动保存失败：' + (e && e.name === 'QuotaExceededError' ? '浏览器存储空间不足，可减少语料后再试。' : (e && e.message || e)));
+  });
+}
+function saveSoon(ms) { if (restoring || saveTimer) return; saveTimer = setTimeout(saveNow, ms || 1500); }
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && (saveTimer || S.running)) saveNow(); });
+
+async function restore() {
+  if (!NALRT.enabled) { setSaveState('本浏览器不支持本地保存：关闭页面后训练进度不会保留。'); return; }
+  var d = null;
+  try { d = await NALRT.get('transformer'); } catch (e) { return; }
+  if (!d || d.v !== 1) { setSaveState('训练进度会自动保存在本浏览器。'); return; }
+  restoring = true;
+  try {
+    S.files = d.files || []; renderFiles();
+    if (d.maxV) $('#maxV').value = d.maxV;
+    if (d.preset) $('#preset').value = d.preset;
+    if (d.cfg) { $('#cL').value = d.cfg.L; $('#cC').value = d.cfg.C; $('#cH').value = d.cfg.H; $('#cT').value = d.cfg.T; }
+    if (d.B) $('#cB').value = d.B;
+    if (d.lr) $('#cLR').value = d.lr;
+    if (d.built && d.vocab && S.files.some(function (f) { return f.on; })) {
+      buildVocab(d.vocab);                       // 沿用保存时的词表，按保存时的结构新建模型
+      if (d.params) Core.importParams(S.model, d.params);
+      S.lockedVocab = d.vocab;
+      S.step = d.step || 0; S.losses = d.losses || []; S.vals = d.vals || []; S.diary = d.diary || [];
+      S.ema = []; S.losses.forEach(function (l) { var pv = S.ema.length ? S.ema[S.ema.length - 1] : l; S.ema.push(S.ema.length ? pv * 0.95 + l * 0.05 : l); });
+      S.initialized = false;
+      if (d.prompts) { $('#diaryPrompt').value = d.prompts.diary || ''; $('#probeText').value = d.prompts.probe || ''; $('#archText').value = d.prompts.arch || ''; }
+      renderDiary();
+      $('#sStep').textContent = S.step;
+      if (S.ema.length) { var e = S.ema[S.ema.length - 1]; $('#sLoss').textContent = e.toFixed(3); $('#sPpl').textContent = Math.exp(e).toFixed(1); }
+      if (S.vals.length) $('#sVal').textContent = S.vals[S.vals.length - 1][1].toFixed(3);
+      $('#sSeen').textContent = fmt(S.step * S.B * S.cfg.T);
+      if (S.step > 0) $('#btnTrain').textContent = '▶ 继续训练';
+    }
+    setSaveState('已恢复上次保存的训练进度' + (S.step ? '（第 ' + S.step + ' 步）' : '') + '。之后会继续自动保存。');
+  } catch (err) {
+    console.error(err); setSaveState('上次保存的进度无法恢复，已从头开始。');
+  } finally { restoring = false; }
+  qaClear(); refreshViews();
+}
+
+// ---------------- 启动 ----------------
+applyPreset('m');
+window.addEventListener('resize', function () { refreshViews(); });
+window.__lab = S;
+restore().then(function () {
+  var t = NALRT.cfg.tab, b = t && document.querySelector('#nav button[data-t="' + t + '"]');
+  if (b) b.click();
+});
+})();
+
+</script>
+</body>
+</html>

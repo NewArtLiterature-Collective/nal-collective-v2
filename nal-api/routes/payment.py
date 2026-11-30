@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Request, HTTPException
 from fastapi.responses import JSONResponse
 from services.payment_service import PaymentService
-from services.user_service import UserService, supabase_admin
+from services.user_service import UserService, supabase_admin, lab_active
 from core.config import settings
 import stripe
 import os
@@ -51,6 +51,22 @@ async def create_checkout_session_route(request: Request):
                     status_code=400,
                     content={"detail": f"您还有 {total} 次可用资源（含高级额度），请耗尽后再购买资源加油包。"}
                 )
+
+        # 🧪 AI 实验室课程：须登录（以登录令牌认定买家，不信任请求体里的 user_id）；有效期内不能重复购买
+        if plan == "lab":
+            auth = request.headers.get("authorization") or ""
+            if not auth.startswith("Bearer "):
+                return JSONResponse(status_code=401, content={"detail": "请先登录后再购买。"})
+            try:
+                ures = supabase_admin.auth.get_user(auth.split(" ", 1)[1])
+                buyer = ures.user if ures else None
+            except Exception:
+                buyer = None
+            if not buyer:
+                return JSONResponse(status_code=401, content={"detail": "登录已失效，请重新登录。"})
+            if lab_active(buyer.app_metadata or {}):
+                return JSONResponse(status_code=400, content={"detail": "您的 AI 实验室课程仍在有效期内，到期后才能再次购买。"})
+            user_id, user_email = buyer.id, buyer.email
 
         # 🚨 参赛报名：必须有开放中的当前赛事，并把赛事 ID 写进订单
         contest_id = None
@@ -137,7 +153,7 @@ async def stripe_webhook(request: Request):
                     
                 else:
                     # =======================================================
-                    # 其他商品 (addon / pro)：继续走原有升级流水线
+                    # 其他商品 (addon / pro / lab)：继续走原有升级流水线
                     # =======================================================
                     UserService.upgrade_user_to_pro(
                         user_id, plan, payment_intent=session_dict.get('payment_intent'))
@@ -173,6 +189,9 @@ async def stripe_webhook(request: Request):
             if user_id and plan == 'pro':
                 result = UserService.revoke_pro_for_refund(user_id, pi)
                 print(f"↩️ Pro 退款处理结果: {result}")
+            elif user_id and plan == 'lab':
+                result = UserService.revoke_lab_for_refund(user_id, pi)
+                print(f"↩️ AI 实验室课程退款处理结果: {result}")
             else:
                 print("↩️ 非 Pro 订单退款（如重复扣款），不自动撤销权益，请人工确认。")
         except Exception:
