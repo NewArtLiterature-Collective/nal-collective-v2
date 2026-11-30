@@ -490,22 +490,22 @@ var Core = (function () {
   }
 
   // 因果多头自注意力。qkv[N,3C]，N = B*T。返回 [out, probs]，probs[B,H,T,T]
-  function attention(qkv, B, T, H) {
+  function attention(qkv, B, T, H, bidir, lens) {
     var C = qkv.c / 3, hs = C / H, sc = 1 / Math.sqrt(hs), C3 = 3 * C;
     var out = new Tensor(B * T, C), P = new Arr(B * H * T * T), q = qkv.d;
     for (var b = 0; b < B; b++) for (var h = 0; h < H; h++) {
       var pb = (b * H + h) * T * T;
       for (var i = 0; i < T; i++) {
-        var qo = (b * T + i) * C3 + h * hs, mx = -1e30, row = pb + i * T;
-        for (var j = 0; j <= i; j++) {
+        var qo = (b * T + i) * C3 + h * hs, mx = -1e30, row = pb + i * T, jm = bidir ? (lens ? lens[b] : T) - 1 : i;
+        for (var j = 0; j <= jm; j++) {
           var ko = (b * T + j) * C3 + C + h * hs, s = 0;
           for (var d = 0; d < hs; d++) s += q[qo + d] * q[ko + d];
           s *= sc; P[row + j] = s; if (s > mx) mx = s;
         }
         var sum = 0;
-        for (var j2 = 0; j2 <= i; j2++) { var e = Math.exp(P[row + j2] - mx); P[row + j2] = e; sum += e; }
+        for (var j2 = 0; j2 <= jm; j2++) { var e = Math.exp(P[row + j2] - mx); P[row + j2] = e; sum += e; }
         var oo = (b * T + i) * C + h * hs;
-        for (var j3 = 0; j3 <= i; j3++) {
+        for (var j3 = 0; j3 <= jm; j3++) {
           var p = P[row + j3] / sum; P[row + j3] = p;
           var vo = (b * T + j3) * C3 + 2 * C + h * hs;
           for (var d2 = 0; d2 < hs; d2++) out.d[oo + d2] += p * q[vo + d2];
@@ -517,13 +517,13 @@ var Core = (function () {
       for (var b = 0; b < B; b++) for (var h = 0; h < H; h++) {
         var pb = (b * H + h) * T * T;
         for (var i = 0; i < T; i++) {
-          var row = pb + i * T, oo = (b * T + i) * C + h * hs, qo = (b * T + i) * C3 + h * hs, dot = 0;
-          for (var j = 0; j <= i; j++) {
+          var row = pb + i * T, oo = (b * T + i) * C + h * hs, qo = (b * T + i) * C3 + h * hs, dot = 0, jm = bidir ? (lens ? lens[b] : T) - 1 : i;
+          for (var j = 0; j <= jm; j++) {
             var vo = (b * T + j) * C3 + 2 * C + h * hs, s = 0, p = P[row + j];
             for (var d = 0; d < hs; d++) { s += dO[oo + d] * q[vo + d]; g[vo + d] += p * dO[oo + d]; }
             dp[j] = s; dot += p * s;
           }
-          for (var j2 = 0; j2 <= i; j2++) {
+          for (var j2 = 0; j2 <= jm; j2++) {
             var ds = P[row + j2] * (dp[j2] - dot) * sc;
             var ko = (b * T + j2) * C3 + C + h * hs;
             for (var d2 = 0; d2 < hs; d2++) { g[qo + d2] += ds * q[ko + d2]; g[ko + d2] += ds * q[qo + d2]; }
@@ -534,7 +534,8 @@ var Core = (function () {
     return [out, P];
   }
 
-  function crossEntropy(logits, targets) {
+  function crossEntropy(logits, targets, w) {
+    if (w === undefined) w = 1;
     var N = logits.r, V = logits.c, probs = new Arr(N * V), loss = 0;
     for (var i = 0; i < N; i++) {
       var o = i * V, mx = -1e30, s = 0;
@@ -547,12 +548,73 @@ var Core = (function () {
       var g = logits.zg();
       for (var i = 0; i < N; i++) {
         var o = i * V;
-        for (var v = 0; v < V; v++) g[o + v] += probs[o + v] / N;
-        g[o + targets[i]] -= 1 / N;
+        for (var v = 0; v < V; v++) g[o + v] += w * probs[o + v] / N;
+        g[o + targets[i]] -= w / N;
       }
     });
     return loss / N;
   }
+
+
+  // ---- 视觉 / 图文对齐需要的算子 ----
+  // 图块嵌入 + [CLS] + 遮挡标记 + 位置：e[B*NP,C] → [B*(NP+1),C]
+  function buildTokens(e, cls, mtok, pos, mask, B, NP) {
+    var C = e.c, T = NP + 1, y = new Tensor(B * T, C);
+    for (var b = 0; b < B; b++) for (var t = 0; t < T; t++) {
+      var yo = (b * T + t) * C, po = t * C, src = null, so = 0;
+      if (t === 0) src = cls.d; else if (mask && mask[b * NP + t - 1]) src = mtok.d; else { src = e.d; so = (b * NP + t - 1) * C; }
+      for (var c = 0; c < C; c++) y.d[yo + c] = src[so + c] + pos.d[po + c];
+    }
+    rec(function () {
+      if (!y.g) return; var ge = e.zg(), gc = cls.zg(), gm = mtok.zg(), gp = pos.zg();
+      for (var b = 0; b < B; b++) for (var t = 0; t < T; t++) {
+        var yo = (b * T + t) * C, po = t * C, dst, so = 0;
+        if (t === 0) dst = gc; else if (mask && mask[b * NP + t - 1]) dst = gm; else { dst = ge; so = (b * NP + t - 1) * C; }
+        for (var c = 0; c < C; c++) { var g = y.g[yo + c]; dst[so + c] += g; gp[po + c] += g; }
+      }
+    });
+    return y;
+  }
+  function gatherRows(x, idx) {
+    var C = x.c, y = new Tensor(idx.length, C);
+    for (var i = 0; i < idx.length; i++) y.d.set(x.d.subarray(idx[i] * C, idx[i] * C + C), i * C);
+    rec(function () {
+      if (!y.g) return; var g = x.zg();
+      for (var i = 0; i < idx.length; i++) for (var c = 0; c < C; c++) g[idx[i] * C + c] += y.g[i * C + c];
+    });
+    return y;
+  }
+  function l2norm(x) {
+    var N = x.r, C = x.c, y = new Tensor(N, C), nr = new Arr(N);
+    for (var i = 0; i < N; i++) {
+      var s = 0; for (var c = 0; c < C; c++) s += x.d[i * C + c] * x.d[i * C + c];
+      var n = Math.sqrt(s) + 1e-8; nr[i] = n;
+      for (var c2 = 0; c2 < C; c2++) y.d[i * C + c2] = x.d[i * C + c2] / n;
+    }
+    rec(function () {
+      if (!y.g) return; var g = x.zg();
+      for (var i = 0; i < N; i++) {
+        var d = 0; for (var c = 0; c < C; c++) d += y.g[i * C + c] * y.d[i * C + c];
+        for (var c2 = 0; c2 < C; c2++) g[i * C + c2] += (y.g[i * C + c2] - y.d[i * C + c2] * d) / nr[i];
+      }
+    });
+    return y;
+  }
+  function scale(x, s) {
+    var y = new Tensor(x.r, x.c); for (var i = 0; i < y.d.length; i++) y.d[i] = x.d[i] * s;
+    rec(function () { if (!y.g) return; var g = x.zg(); for (var i = 0; i < y.d.length; i++) g[i] += y.g[i] * s; });
+    return y;
+  }
+  function mse(pred, target, w) {
+    if (w === undefined) w = 1; var n = pred.d.length, l = 0;
+    for (var i = 0; i < n; i++) { var d = pred.d[i] - target[i]; l += d * d; }
+    rec(function () { var g = pred.zg(); for (var i = 0; i < n; i++) g[i] += w * 2 * (pred.d[i] - target[i]) / n; });
+    return l / n;
+  }
+  function runBackward(fn) { // fn 内的前向全部记录，然后反向
+    tape = []; var out = fn(); for (var i = tape.length - 1; i >= 0; i--) tape[i](); tape = null; return out;
+  }
+  function noGrad(fn) { var old = tape; tape = null; var out = fn(); tape = old; return out; }
 
   function softmaxRow(a) {
     var mx = -1e30, s = 0, out = new Float64Array(a.length);
@@ -665,7 +727,10 @@ var Core = (function () {
   return {
     setArr: setArr, seed: seed, rand: rand, Tensor: Tensor, createModel: createModel, paramCount: paramCount,
     forward: forward, logitLens: logitLens, lossOn: lossOn, lossAndGrad: lossAndGrad, Adam: Adam,
-    getBatch: getBatch, softmaxRow: softmaxRow, exportParams: exportParams, importParams: importParams,
+    getBatch: getBatch, softmaxRow: softmaxRow,
+    ops: { embed: embed, linear: linear, matmulT: matmulT, add: add, layernorm: layernorm, gelu: gelu, attention: attention,
+      crossEntropy: crossEntropy, buildTokens: buildTokens, gatherRows: gatherRows, l2norm: l2norm, scale: scale, mse: mse },
+    randT: randT, constT: constT, runBackward: runBackward, noGrad: noGrad, exportParams: exportParams, importParams: importParams,
     _tape: function (v) { tape = v; }
   };
 })();
@@ -714,6 +779,7 @@ function makeTrainer(post) {
 if (typeof WorkerGlobalScope !== 'undefined' && typeof self !== 'undefined' && self instanceof WorkerGlobalScope) {
   var __tr = makeTrainer(function (m) { postMessage(m); });
   onmessage = function (e) { __tr.handle(e.data); };
+  postMessage({ type: 'ready' });
 }
 
 </script>
@@ -969,20 +1035,40 @@ function resetModel() {
 $('#btnReset').onclick = function () { if (S.step === 0) resetModel(); else dialog('清空已训练的模型？', resetModel); };
 
 // ---------------- 训练器（Worker 优先，失败则主线程） ----------------
-function makeTrainerHost() {
-  var src = document.getElementById('core-src').textContent;
-  try {
-    var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
-    var w = new Worker(url);
-    w.onmessage = function (e) { onTrainerMsg(e.data); };
-    w.onerror = function (e) { console.error(e); };
-    S.workerMode = '训练在后台线程（Web Worker）中运行，页面可以照常操作。';
-    return { send: function (m) { w.postMessage(m); }, kill: function () { w.terminate(); } };
-  } catch (err) {
-    var tr = makeTrainer(function (m) { setTimeout(function () { onTrainerMsg(m); }, 0); });
-    S.workerMode = '当前环境不允许后台线程，训练在主线程运行，操作时可能略卡。';
-    return { send: function (m) { tr.handle(m); }, kill: function () { tr.handle({ cmd: 'pause' }); } };
+
+// ---- 训练线程：优先用页面自带的 worker 文件，其次 blob，最后退回主线程 ----
+function makeWorkerHost(srcText, onMsg, makeLocal, setMode) {
+  var queue = [], ready = false, local = null, w = null, urls = [], timer = null;
+  if (/^https?:$/.test(location.protocol)) urls.push('trainer-worker.js');
+  try { urls.push(URL.createObjectURL(new Blob([srcText], { type: 'text/javascript' }))); } catch (e) {}
+  function toLocal() {
+    if (local) return; clearTimeout(timer);
+    try { if (w) w.terminate(); } catch (e) {} w = null;
+    local = makeLocal(function (m) { setTimeout(function () { onMsg(m); }, 0); });
+    setMode('当前环境不允许后台线程，训练改在主线程运行，操作时可能略卡。');
+    var q = queue; queue = []; q.forEach(function (m) { local.handle(m); });
   }
+  function attempt(i) {
+    if (i >= urls.length) { toLocal(); return; }
+    var wk;
+    try { wk = new Worker(urls[i]); } catch (e) { attempt(i + 1); return; }
+    w = wk; clearTimeout(timer);
+    wk.onmessage = function (e) {
+      if (e.data && e.data.type === 'ready') { if (ready || w !== wk) return; ready = true; clearTimeout(timer); setMode('训练在后台线程中运行，页面可以照常操作。'); var q = queue; queue = []; q.forEach(function (m) { wk.postMessage(m); }); return; }
+      if (w === wk) onMsg(e.data);
+    };
+    wk.onerror = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); if (!ready && w === wk) { try { wk.terminate(); } catch (e) {} w = null; attempt(i + 1); } };
+    timer = setTimeout(function () { if (!ready && w === wk) { try { wk.terminate(); } catch (e) {} w = null; attempt(i + 1); } }, 2500);
+  }
+  attempt(0);
+  return {
+    send: function (m) { if (local) local.handle(m); else if (ready && w) w.postMessage(m); else queue.push(m); },
+    kill: function () { clearTimeout(timer); if (local) local.handle({ cmd: 'pause' }); try { if (w) w.terminate(); } catch (e) {} }
+  };
+}
+function makeTrainerHost() {
+  return makeWorkerHost(document.getElementById('core-src').textContent, onTrainerMsg, makeTrainer,
+    function (t) { S.workerMode = t; var el = document.getElementById('trainMode'); if (el && S.running) el.textContent = t; });
 }
 function startTrain() {
   if (!S.tokens) return;
@@ -1021,7 +1107,7 @@ function onTrainerMsg(m) {
     Core.importParams(S.model, m.params);
     if (m.val !== undefined) { S.vals.push([m.step, m.val]); $('#sVal').textContent = m.val.toFixed(3); }
     addDiary(m.step); refreshViews();
-    if (!S.running || Date.now() - lastSave > 30000) { clearTimeout(saveTimer); saveTimer = null; saveSoon(100); }   // 暂停后收到的最终权重一定保存
+    if (Date.now() - lastSave > 30000) saveSoon(100);
   }
 }
 function refreshViews() {
