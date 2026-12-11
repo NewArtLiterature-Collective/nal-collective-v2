@@ -1,6 +1,6 @@
 # nal-api/routes/lab.py
 # ============================================================================
-# AI 实验室课程（2026-11-30，主编确认）
+# AI 实验室课程（2026-11-30，主编确认；2026-12-10 新增第三个实验室：小模型调教实验室）
 #   · 单独收费：¥50，有效期 1 个月，只针对注册用户；不含在 Pro 内；到期后才能再买
 #   · 只提供线上版：程序与教材不放在公开地址，登录且在有效期内才发给浏览器（no-store）
 #   · 训练数据只存在用户自己的浏览器里（按账号分库），课程到期或"结束课程"时由网站清空
@@ -8,7 +8,7 @@
 #   · 识别资源（Tesseract）按访问地选择存储：中国大陆 IP → 阿里云 OSS；其他 → Cloudflare R2
 #
 #   GET /api/v1/lab/status            登录用户：课程状态 + 资源地址（未登录也可调用，只返回资源地址）
-#   GET /api/v1/lab/page/{name}       有效期内：实验室程序（transformer / picturebook）
+#   GET /api/v1/lab/page/{name}       有效期内：实验室程序（transformer / picturebook / tuning）
 #   GET /api/v1/lab/course/{name}     有效期内：配套教材（Markdown）
 # ============================================================================
 
@@ -25,7 +25,7 @@ from services.user_service import supabase_admin, UserService, lab_expiry, lab_a
 router = APIRouter()
 
 LAB_DIR = Path(__file__).resolve().parent.parent / "labs"
-PAGES = {"transformer": "transformer-lab.html", "picturebook": "picturebook-lab.html"}
+PAGES = {"transformer": "transformer-lab.html", "picturebook": "picturebook-lab.html", "tuning": "tuning-lab.html"}
 COURSES = {"text": "text.md", "picturebook": "picturebook.md"}
 NO_STORE = {"Cache-Control": "no-store, max-age=0", "X-Robots-Tag": "noindex"}
 

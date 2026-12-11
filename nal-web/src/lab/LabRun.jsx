@@ -36,7 +36,7 @@ export default function LabRun() {
 
   const endCourse = async () => {
     if (!st?.uid) return;
-    if (!window.confirm('结束课程会清空本浏览器里保存的全部训练数据（两个实验室），不可恢复。课程有效期不受影响。确定吗？')) return;
+    if (!window.confirm('结束课程会清空本浏览器里保存的全部训练数据（所有实验室），不可恢复。课程有效期不受影响。确定吗？')) return;
     setDoc('');                                    // 先关闭实验室，释放它占用的存储
     setTimeout(async () => {
       const ok = await deleteLabData(st.uid);

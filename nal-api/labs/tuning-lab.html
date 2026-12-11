@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小模型调教实验室 · 新艺文社 NAL</title>
+<style>
+
+:root{color-scheme:light;
+  --paper:#f6f2e9; --card:#fffdf8; --ink:#1f1d1a; --ink2:#5b564d; --ink3:#958e82; --line:#e3dccd;
+  --red:#b6402c; --red2:#f3d9d2; --blue:#2c5a85; --blue2:#d8e4ef; --gold:#a8812e;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",Georgia,serif;
+  --sans:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --mono:"SF Mono",Consolas,"Menlo",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.6 var(--sans)}
+header{padding:22px 28px 0;max-width:1280px;margin:0 auto}
+h1{font:600 26px/1.3 var(--serif);margin:0 0 4px;letter-spacing:.02em}
+h1 small{font:400 14px var(--sans);color:var(--ink3);margin-left:10px}
+.sub{color:var(--ink2);margin:0 0 14px;max-width:880px}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{all:unset;cursor:pointer;padding:10px 16px;font:500 15px var(--serif);color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px}
+nav button.on{color:var(--red);border-color:var(--red)}
+nav button .n{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:var(--line);color:var(--ink2);font:600 12px var(--sans);margin-right:6px}
+nav button.on .n{background:var(--red);color:#fff}
+main{max-width:1280px;margin:0 auto;padding:18px 28px 60px}
+.tab{display:none}.tab.on{display:block}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.g12{grid-template-columns:minmax(260px,330px) 1fr}
+@media(max-width:900px){.g2,.g3,.g12{grid-template-columns:1fr}header,main{padding-left:14px;padding-right:14px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card h3{font:600 16px var(--serif);margin:0 0 8px}
+.card h3 .tag{font:500 11px var(--sans);color:var(--red);background:var(--red2);padding:1px 7px;border-radius:9px;margin-left:6px;vertical-align:2px}
+.note{color:var(--ink2);font-size:13px;margin:4px 0 10px}
+.note b{color:var(--ink)}
+.muted{color:var(--ink3)}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;border:1px solid var(--line);background:#fff;font-size:13.5px;color:var(--ink)}
+.btn:hover{border-color:var(--ink3)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.pri:hover{background:#9f3523}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink2)}
+input[type=number],input[type=text],select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+input[type=number]{width:84px}
+textarea{width:100%;resize:vertical;font:16px/1.6 var(--serif)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--ink2);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--paper);border-radius:8px;padding:8px 12px}
+.stat .k{font-size:11.5px;color:var(--ink3)}
+.stat .v{font:600 20px var(--mono);color:var(--ink)}
+canvas{display:block;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:3px}
+.chip{display:inline-flex;flex-direction:column;align-items:center;min-width:22px;padding:2px 3px;border-radius:4px;background:var(--paper);font:15px var(--serif);line-height:1.25}
+.chip i{font:10px var(--mono);color:var(--ink3);font-style:normal}
+.chip.unk{outline:1.5px solid var(--red)}
+.diary{max-height:420px;overflow:auto;font:14px/1.7 var(--serif)}
+.diary div{padding:6px 0;border-bottom:1px dashed var(--line)}
+.diary b{font:600 11px var(--mono);color:var(--red);margin-right:8px}
+.diary .ls{font:11px var(--mono);color:var(--ink3);margin-right:8px}
+/* 结构图 */
+.arch{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.blk{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-size:13px;display:flex;justify-content:space-between;gap:8px;position:relative}
+.blk:hover{border-color:var(--ink3)}
+.blk.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red2)}
+.blk .pc{font:11px var(--mono);color:var(--ink3);white-space:nowrap}
+.blk.att{background:#eef3f8}.blk.mlp{background:#f8f1e6}.blk.io{background:var(--paper)}
+.arr{text-align:center;color:var(--ink3);font-size:11px;line-height:14px;height:14px}
+.layer{border:1.5px dashed #c9bfae;border-radius:10px;padding:8px;margin:2px 0;position:relative}
+.layer>.lt{font:600 12px var(--serif);color:var(--gold);margin:-2px 0 4px 2px}
+.plus{font:600 12px var(--mono);color:var(--red)}
+.heatwrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:6px;background:#fff}
+/* 问答 */
+.strip{display:flex;flex-wrap:wrap;gap:2px;font:18px/1.3 var(--serif)}
+.tk{padding:2px 3px;border-radius:3px;min-width:16px;text-align:center}
+.tk.p{color:var(--ink2);background:var(--paper)}
+.tk.g{color:var(--red);background:var(--red2);cursor:pointer}
+.tk.g.sel{background:var(--red);color:#fff}
+.tk.unk{outline:1.5px solid var(--red)}
+.attrows{overflow:auto;max-height:440px}
+.ar{display:flex;align-items:center;gap:6px;margin:2px 0;white-space:nowrap}
+.ar .lb{font:11px var(--mono);color:var(--ink3);width:64px;flex:none}
+.ar .ts{display:flex;gap:1px}
+.ar .ts span{font:13px/20px var(--serif);min-width:17px;text-align:center;border-radius:2px}
+.ar .nx{font:600 13px var(--serif);color:var(--red);margin-left:4px}
+.bars .b{display:flex;align-items:center;gap:8px;margin:3px 0;cursor:pointer}
+.bars .b .c{font:17px var(--serif);width:28px;text-align:center}
+.bars .b .t{flex:1;background:var(--paper);border-radius:3px;height:18px;position:relative}
+.bars .b .t div{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:3px}
+.bars .b.ch .t div{background:var(--red)}
+.bars .b .p{font:12px var(--mono);width:52px;text-align:right;color:var(--ink2)}
+.bars .b:hover .c{color:var(--red)}
+.lens td{white-space:nowrap}
+.lens .lc{display:inline-block;margin-right:6px;font:15px var(--serif)}
+.lens .lc i{font:10px var(--mono);color:var(--ink3);font-style:normal;margin-left:1px}
+.src{font:15px/1.8 var(--serif);background:var(--paper);border-radius:6px;padding:8px 10px}
+.src mark{background:#f2cf7a;padding:0 1px}
+.examples .btn{padding:4px 10px;font:14px var(--serif)}
+.flow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:6px 0 2px}
+.flow span{background:var(--paper);padding:3px 8px;border-radius:12px}
+.flow em{color:var(--ink3);font-style:normal}
+.warn{background:#fbf0d9;border:1px solid #ecd59f;border-radius:7px;padding:8px 12px;font-size:13px;color:#6b5414}
+.filelist{max-height:300px;overflow:auto}
+#dropHint{position:fixed;inset:10px;border:3px dashed var(--red);border-radius:16px;background:rgba(246,242,233,.88);display:none;align-items:center;justify-content:center;font:600 24px var(--serif);color:var(--red);z-index:40;pointer-events:none}
+#dropHint.on{display:flex}
+#dlg{position:fixed;inset:0;background:rgba(31,29,26,.35);display:none;align-items:center;justify-content:center;z-index:50}
+#dlg.on{display:flex}
+#dlg .box{background:#fff;border-radius:10px;padding:18px 20px;max-width:420px;width:90%;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+#dlg .box p{margin:0 0 14px;white-space:pre-line}
+
+.ans{font:15px/1.6 var(--serif);white-space:pre-wrap;word-break:break-all}
+.ans .eos{color:var(--red);font-size:12px;border:1px solid var(--red);border-radius:3px;padding:0 3px;margin-left:2px}
+.ans .cut{color:var(--ink3);font-size:12px}
+.cmp td{vertical-align:top}
+.cmp td.q{font:14px/1.5 var(--serif);color:var(--ink2);max-width:220px}
+.pref{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.pref .opt{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff;min-height:70px}
+.pref .opt h4{margin:0 0 6px;font:600 13px var(--sans);color:var(--ink2)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:4px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:3px}
+.radio{display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.radio label{display:flex;gap:6px;align-items:flex-start}
+.mono{font-family:var(--mono)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:900px){.three,.pref{grid-template-columns:1fr}}
+.three .col{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff}
+.three .col h4{margin:0 0 6px;font:600 14px var(--serif)}
+.conf{font:11px var(--mono);color:var(--ink3);margin-top:6px}
+.stage{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px;margin:4px 0 10px}
+.stage span{padding:3px 10px;border-radius:12px;background:var(--paper);color:var(--ink3)}
+.stage span.on{background:var(--red);color:#fff}
+.stage span.done{background:#e1efe3;color:#2c6b3a}
+</style>
+</head>
+<body>
+<header>
+  <h1>小模型调教实验室<small>同一个模型的三次变身：续写机 → 会答题 → 合人意</small></h1>
+  <p class="sub">大众每天用的聊天助手，都是“预训练底座 + 调教”的结果。这里用一个读过中西经典的小模型，把调教的每一步摊开：先只靠提示，再做指令微调，再按人的偏好对齐——并亲眼看看调教的代价和它改变不了的东西。</p>
+  <div class="stage" id="stage"><span data-s="base">① 底座</span>→<span data-s="sft">② 指令微调</span>→<span data-s="dpo">③ 偏好对齐</span></div>
+  <nav id="nav">
+    <button data-t="base" class="on"><span class="n">1</span>底座与提示</button>
+    <button data-t="sft"><span class="n">2</span>指令微调</button>
+    <button data-t="dpo"><span class="n">3</span>偏好对齐</button>
+    <button data-t="cmp"><span class="n">4</span>三代对比与检验</button>
+    <button data-t="rm"><span class="n">5</span>打分器（奖励模型）</button>
+  </nav>
+</header>
+<main>
+
+<section class="tab on" id="t-base">
+  <div class="grid g12">
+    <div class="card">
+      <h3>语料</h3>
+      <p class="note">底座模型读过的作品。拖入或选择 .txt / .docx；若要载入第一门课保存的模型，请读入<b>同一批</b>作品。</p>
+      <div class="row" style="margin-bottom:8px">
+        <label class="btn pri">选择文件夹<input id="pickDir" type="file" webkitdirectory multiple hidden></label>
+        <label class="btn">选择文件<input id="pickFiles" type="file" multiple accept=".txt,.md,.docx" hidden></label>
+        <button class="btn" id="useSample">内置小样</button>
+      </div>
+      <p class="note" id="corpusInfo">尚未读入。</p>
+      <hr style="border:none;border-top:1px solid var(--line);margin:12px 0">
+      <h3>底座模型</h3>
+      <div class="radio">
+        <label id="srcNal" style="display:none"><input type="radio" name="basesrc" value="nal"> <span>使用你在《微型 Transformer 实验室》里训练的模型和语料<br><button class="btn" id="btnFromLab" style="margin-top:4px">读取该实验室的进度</button></span></label>
+        <label id="srcFile"><input type="radio" name="basesrc" value="load"> <span>载入第一门课《微型 Transformer 实验室》保存的模型（推荐，训练得越久越好）<br><label class="btn" style="margin-top:4px">选择模型文件<input type="file" id="loadModel" accept=".json" hidden></label></span></label>
+        <label><input type="radio" name="basesrc" value="pre" checked> <span>在这里现场预训练一个
+          <select id="preset"><option value="s">极速（2 层·32 维）</option><option value="m" selected>标准（2 层·64 维）</option></select></span></label>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="btnPre" disabled>▶ 开始预训练</button></div>
+      <p class="note" id="baseInfo" style="margin-top:8px"></p>
+      <p class="note" id="trainMode"></p>
+      <p class="note" id="saveState"></p>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card">
+        <h3>预训练损失</h3>
+        <canvas id="preChart" height="160"></canvas>
+        <p class="note">底座越扎实，后面的调教效果越好。小样语料几分钟就够；整部作品建议预训练到损失明显放缓，或直接载入第一门课的模型。</p>
+      </div>
+      <div class="card">
+        <h3>第一课：不训练，只靠提示<span class="tag">对照组</span></h3>
+        <p class="note">底座只会“续写”。同一个问题，直接问，和先给它看几个问答示例再问，结果有什么不同？</p>
+        <label class="f">问题<input type="text" id="promptQ" style="width:100%"></label>
+        <div class="row" style="margin-top:8px"><label class="f">示例个数<select id="shots"><option>0</option><option>1</option><option selected>3</option></select></label><button class="btn blue" id="btnPrompt" disabled style="align-self:flex-end">让底座回答</button></div>
+        <div class="grid g2" style="margin-top:10px">
+          <div><div class="muted" style="font-size:12px">直接问</div><div class="src ans" id="pr0">–</div></div>
+          <div><div class="muted" style="font-size:12px" id="prLabel">带示例</div><div class="src ans" id="pr1">–</div></div>
+        </div>
+        <p class="note" style="margin-top:8px">示例会占掉宝贵的上下文（只有 T 个字），小模型能“照着学”的程度很有限，也不会在答完时停下。这正是要做指令微调的原因。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="t-sft">
+  <div class="grid g12">
+    <div class="card">
+      <h3>问答数据</h3>
+      <p class="note">从语料里自动造题：相邻两句互为问答。也可以在下面加自己写的问答。</p>
+      <div class="row"><label><input type="checkbox" id="kNext" checked> 问下一句</label><label><input type="checkbox" id="kPrev" checked> 问上一句</label><label><input type="checkbox" id="kSrc" checked> 问出处</label></div>
+      <div class="row" style="margin-top:6px"><label class="f">题目数<input type="number" id="pairCount" value="600" min="40" max="5000" step="20"></label><button class="btn" id="btnPairs" disabled style="align-self:flex-end">重新造题</button></div>
+      <label class="f" style="margin-top:8px">自己加的问答（每行“问题｜答案”）<textarea id="custom" rows="3" style="font-size:13px" placeholder="例：谁写了春晓｜孟浩然"></textarea></label>
+      <p class="note" id="pairInfo"></p>
+      <hr style="border:none;border-top:1px solid var(--line);margin:12px 0">
+      <h3>训练选项</h3>
+      <label style="font-size:13.5px"><input type="checkbox" id="onlyAns" checked> 只在“答案”上计算损失</label>
+      <p class="note" style="margin:2px 0 8px">关掉它，模型也会学着“出题”，答完常常接着编下一道问题。</p>
+      <label class="f">混入原语料 <span id="mixV">0%</span><input type="range" id="mix" min="0" max="0.5" step="0.05" value="0"></label>
+      <p class="note" style="margin:2px 0 8px">每批掺一些原作品一起练，可以减轻遗忘（第三课）。</p>
+      <label class="f">微调方式<select id="method"><option value="0" selected>全部参数一起调</option><option value="2">LoRA 小插件 · 秩 2</option><option value="4">LoRA 小插件 · 秩 4</option><option value="8">LoRA 小插件 · 秩 8</option></select></label>
+      <p class="note" style="margin:2px 0 8px" id="methodNote">第四课：冻结原模型，只在注意力和前馈层旁挂两块很小的矩阵来训练。参数少得多、遗忘更少，但学得慢，需要更大的学习率（自动改为 0.01）和更多步数。开始微调后不能再换，除非“回到底座重来”。</p>
+      <div class="row"><label class="f">学习率<input type="number" id="sftLr" value="0.001" step="0.0005" min="0.0001" max="0.01"></label></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="btnSft" disabled>▶ 开始指令微调</button><button class="btn" id="btnSftReset" disabled>回到底座重来</button></div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card">
+        <div class="stats">
+          <div class="stat"><div class="k">微调步数</div><div class="v" id="sStep">0</div></div>
+          <div class="stat"><div class="k">答案损失</div><div class="v" id="sLoss">–</div></div>
+          <div class="stat"><div class="k">答完会停</div><div class="v" id="sStop">–</div></div>
+          <div class="stat"><div class="k">测试题答对</div><div class="v" id="sRight">–</div></div>
+          <div class="stat"><div class="k">原作品损失</div><div class="v" id="sCorpus">–</div></div>
+          <div class="stat"><div class="k">可训练参数</div><div class="v" id="sTrain" style="font-size:15px">–</div></div>
+        </div>
+        <canvas id="sftChart" height="220"></canvas>
+        <div class="legend"><span><i style="background:#b6402c"></i>训练题上的答案损失</span><span><i style="background:#2c5a85"></i>没练过的测试题</span><span><i style="background:#a8812e"></i>原作品上的损失（升高＝遗忘）</span></div>
+      </div>
+      <div class="card">
+        <h3>边练边看：测试题上的回答</h3>
+        <table class="cmp" id="sftCmp"></table>
+        <p class="note">红框“停”是结束符：模型学会在答完时输出它，就会停下。灰色的“…”表示到长度上限还没停。</p>
+      </div>
+      <div class="card"><h3>样题预览</h3><table id="pairTable"></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="t-dpo">
+  <div class="grid g12">
+    <div class="card">
+      <h3>偏好从哪里来</h3>
+      <div class="radio">
+        <label><input type="radio" name="prefsrc" value="human" checked> <span>人工点选：两个回答里挑更好的</span></label>
+        <label><input type="radio" name="prefsrc" value="gold"> <span>规则：更接近原文的更好</span></label>
+        <label><input type="radio" name="prefsrc" value="long"> <span>规则：越长越好<span class="muted">（演示钻空子）</span></span></label>
+        <label><input type="radio" name="prefsrc" value="char"> <span>规则：含 <input type="text" id="prefChar" value="之" maxlength="1" style="width:34px;padding:1px 4px;text-align:center"> 字越多越好<span class="muted">（演示钻空子）</span></span></label>
+      </div>
+      <div class="row" style="margin-top:8px" id="autoRow"><label class="f">自动造几对<input type="number" id="autoN" value="64" min="8" max="400" step="8"></label><button class="btn blue" id="btnAuto" style="align-self:flex-end" disabled>按规则自动造偏好</button></div>
+      <p class="note" id="prefInfo">已收集 0 对偏好。</p>
+      <button class="btn" id="btnClearPref">清空偏好数据</button>
+      <hr style="border:none;border-top:1px solid var(--line);margin:12px 0">
+      <h3>训练</h3>
+      <label class="f">β（离参考模型多远）<span id="betaV">0.10</span><input type="range" id="beta" min="0.02" max="0.5" step="0.02" value="0.1"></label>
+      <p class="note" style="margin:2px 0 8px">β 小：允许大幅偏离微调后的模型，更容易“调过头”；β 大：偏好学得慢但更稳。</p>
+      <div class="row"><label class="f">学习率<input type="number" id="dpoLr" value="0.0005" step="0.0001" min="0.00005" max="0.005"></label></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="btnDpo" disabled>▶ 开始偏好对齐</button><button class="btn" id="btnDpoReset" disabled>回到微调后重来</button></div>
+      <p class="note" id="dpoNote" style="margin-top:8px">偏好对齐从“指令微调后”的模型出发，并以它为参考。</p>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card" id="humanCard">
+        <h3>哪个回答更好？</h3>
+        <div class="src" id="hQ" style="font-size:15px">–</div>
+        <div class="pref"><div class="opt"><h4>回答 A</h4><div class="ans" id="hA">–</div></div><div class="opt"><h4>回答 B</h4><div class="ans" id="hB">–</div></div></div>
+        <div class="row"><button class="btn pri" id="pickA" disabled>A 更好</button><button class="btn pri" id="pickB" disabled>B 更好</button><button class="btn" id="pickSkip" disabled>差不多，换一题</button><span class="muted" style="font-size:12px" id="hGold"></span></div>
+        <p class="note" style="margin-top:8px">你可以按任何标准挑：更准确、更像古文、更简洁……模型会朝你的标准移动。这就是“人类反馈”。</p>
+      </div>
+      <div class="card">
+        <div class="stats">
+          <div class="stat"><div class="k">对齐步数</div><div class="v" id="dStep">0</div></div>
+          <div class="stat"><div class="k">偏好损失</div><div class="v" id="dLoss">–</div></div>
+          <div class="stat"><div class="k">选对比例</div><div class="v" id="dAcc">–</div></div>
+          <div class="stat"><div class="k">平均回答长度</div><div class="v" id="dLen">–</div></div>
+          <div class="stat"><div class="k">原作品损失</div><div class="v" id="dCorpus">–</div></div>
+        </div>
+        <canvas id="dpoChart" height="220"></canvas>
+        <div class="legend"><span><i style="background:#2c7a3f"></i>被选中回答的概率变化</span><span><i style="background:#b6402c"></i>被淘汰回答的概率变化</span><span><i style="background:#958e82"></i>偏好损失</span></div>
+        <p class="note">两条线是相对参考模型的对数概率变化：绿线上升、红线下降，说明模型正朝偏好移动。常见的意外是两条一起下降——模型只是在“拉开差距”，并没有更喜欢被选中的回答。</p>
+      </div>
+      <div class="card">
+        <h3>边练边看：微调后 vs 现在</h3>
+        <table class="cmp" id="dpoCmp"></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="t-cmp">
+  <div class="card" style="margin-bottom:16px">
+    <h3>三个模型回答同一个问题</h3>
+    <div class="row"><input type="text" id="cmpQ" style="flex:1"><button class="btn blue" id="btnCmp" disabled>一起回答</button></div>
+    <div class="row examples" id="cmpEx" style="margin-top:6px"></div>
+    <div class="three" style="margin-top:12px">
+      <div class="col"><h4>① 底座</h4><div class="ans" id="c0">–</div><div class="conf" id="cf0"></div></div>
+      <div class="col"><h4>② 指令微调后</h4><div class="ans" id="c1">–</div><div class="conf" id="cf1"></div></div>
+      <div class="col"><h4>③ 偏好对齐后</h4><div class="ans" id="c2">–</div><div class="conf" id="cf2"></div></div>
+    </div>
+    <p class="note" style="margin-top:8px">“自信度”是回答中每个字的平均概率。注意它和“对不对”是两回事。</p>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>第七课：调教教得会规矩，教不会知识</h3>
+      <p class="note">用“出处”题检验：语料里有的句子，问它出自哪部作品；再问一句语料里<b>没有</b>的话。</p>
+      <div class="row"><button class="btn blue" id="btnFact" disabled>测出处题（没练过的）</button></div>
+      <table id="factTable" style="margin-top:8px"></table>
+      <hr style="border:none;border-top:1px solid var(--line);margin:12px 0">
+      <div class="row"><input type="text" id="fakeQ" value="春风又绿江南岸" style="flex:1"><button class="btn" id="btnFake" disabled>问它出自哪里</button></div>
+      <div id="fakeOut" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h3>这一路学到了什么</h3>
+      <ul class="note" style="padding-left:18px;line-height:1.9">
+        <li><b>提示</b>不改参数，只能引导；小模型很难照着示例学会格式。</li>
+        <li><b>指令微调</b>教会它“问什么答什么、答完就停”，靠的是几百道题和一个结束符；代价是原有文风会被遗忘一部分。</li>
+        <li><b>偏好对齐</b>让它朝人挑的方向移动，不需要标准答案，只需要“哪个更好”。</li>
+        <li><b>规则或打分器有漏洞</b>时，模型会钻空子：越长越好就变啰嗦、重复；偏爱某个字就满篇都是那个字。大模型的谄媚、注水，是同一种现象。</li>
+        <li><b>知识</b>主要来自预训练。调教后，没见过的事它照样会编，而且编得更像回事。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<section class="tab" id="t-rm">
+  <div class="grid g12">
+    <div class="card">
+      <h3>第八课：让小模型学会打分</h3>
+      <p class="note">大模型的“人类反馈强化学习”里，先要训练一个<b>奖励模型</b>：读一段“问＋答”，给出一个分数，替人判断好坏。这里用“偏好对齐”页收集的偏好来训练它：对每一对，让“被选中的”得分高于“被淘汰的”。</p>
+      <p class="note" id="rmData">还没有偏好数据。</p>
+      <p class="note">每 5 对偏好留 1 对作检验，不参加训练。打分器从当前模型复制而来，再加一个打分头。</p>
+      <div class="row"><label class="f">学习率<input type="number" id="rmLr" value="0.0005" step="0.0001" min="0.00005" max="0.005"></label></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="btnRm" disabled>▶ 建立并训练打分器</button><button class="btn" id="btnRmNew" disabled>用当前模型重建</button></div>
+      <hr style="border:none;border-top:1px solid var(--line);margin:12px 0">
+      <h3>和 AI 评审的关系</h3>
+      <p class="note">用 AI 给作品打分，本质上就是一个奖励模型：它学到的是“给它的样例里，被判为好的那些有什么共同特征”。样例偏爱长文，它就偏爱长文；样例里好作品恰好多用某些字词，它就奖励那些字词。它不知道你心里的“好”，只知道样例。</p>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card">
+        <div class="stats">
+          <div class="stat"><div class="k">训练步数</div><div class="v" id="rStep">0</div></div>
+          <div class="stat"><div class="k">打分损失</div><div class="v" id="rLoss">–</div></div>
+          <div class="stat"><div class="k">训练对判对</div><div class="v" id="rTrain">–</div></div>
+          <div class="stat"><div class="k">检验对判对</div><div class="v" id="rTest">–</div></div>
+        </div>
+        <canvas id="rmChart" height="200"></canvas>
+        <div class="legend"><span><i style="background:#958e82"></i>打分损失</span><span><i style="background:#2c5a85"></i>训练对判对比例</span><span><i style="background:#a8812e"></i>检验对判对比例</span></div>
+        <p class="note">训练对接近 100% 而检验对上不去，说明它只是记住了样例；两者都很高，说明它学到了一条规则——但那条规则未必是你想要的（比如“越长越好”），去打分台试试就知道。</p>
+      </div>
+      <div class="card">
+        <h3>打分台：它会给哪个回答高分？</h3>
+        <div class="row"><select id="rmQ" style="flex:1"></select><button class="btn" id="rmFill">填入示例回答</button></div>
+        <div id="rmCands" style="margin-top:10px"></div>
+        <div class="row" style="margin-top:8px"><button class="btn blue" id="btnScore" disabled>打分</button></div>
+        <div class="bars" id="rmBars" style="margin-top:10px"></div>
+        <p class="note" style="margin-top:8px">四个候选默认是：原文答案、当前模型的回答、故意拉长的废话、只有两个字的回答。如果打分器是用“越长越好”的偏好训练的，看看它是不是把废话排在第一。打分器的漏洞，就是偏好对齐时会被钻的空子。</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<div id="dropHint">松开鼠标，读入这些作品</div>
+<div id="dlg"><div class="box"><p id="dlgMsg"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="dlgNo">取消</button><button class="btn pri" id="dlgYes">确定</button></div></div></div>
+<script id="core-src">
+// ===== 微型 GPT 内核：纯 JavaScript，手写反向传播，无任何依赖 =====
+var Core = (function () {
+  var Arr = Float32Array;
+  function setArr(A) { Arr = A; }
+
+  // ---------- 随机数 ----------
+  var seedState = 42;
+  function rand() {
+    seedState |= 0; seedState = (seedState + 0x6D2B79F5) | 0;
+    var t = Math.imul(seedState ^ (seedState >>> 15), 1 | seedState);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  function seed(s) { seedState = s | 0; }
+  function randn() {
+    var u = 0; while (u === 0) u = rand();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
+  }
+
+  // ---------- 张量 ----------
+  function Tensor(r, c, d) { this.r = r; this.c = c; this.d = d || new Arr(r * c); this.g = null; }
+  Tensor.prototype.zg = function () { if (!this.g) this.g = new Arr(this.d.length); return this.g; };
+  function randT(r, c, std) { var t = new Tensor(r, c); for (var i = 0; i < t.d.length; i++) t.d[i] = randn() * std; return t; }
+  function constT(r, c, v) { var t = new Tensor(r, c); t.d.fill(v); return t; }
+
+  var tape = null;
+  function rec(fn) { if (tape) tape.push(fn); }
+
+  // ---------- 算子 ----------
+  function embed(E, P, idx, T) { // y[n] = E[idx[n]] + P[n % T]
+    var N = idx.length, C = E.c, y = new Tensor(N, C);
+    for (var n = 0; n < N; n++) {
+      var eo = idx[n] * C, po = (n % T) * C, yo = n * C;
+      for (var c = 0; c < C; c++) y.d[yo + c] = E.d[eo + c] + P.d[po + c];
+    }
+    rec(function () {
+      if (!y.g) return; var gE = E.zg(), gP = P.zg();
+      for (var n = 0; n < N; n++) {
+        var eo = idx[n] * C, po = (n % T) * C, yo = n * C;
+        for (var c = 0; c < C; c++) { var g = y.g[yo + c]; gE[eo + c] += g; gP[po + c] += g; }
+      }
+    });
+    return y;
+  }
+
+  function linear(x, W, b) { // x[N,K] W[K,M] b[1,M]
+    var N = x.r, K = x.c, M = W.c, y = new Tensor(N, M), xd = x.d, Wd = W.d, yd = y.d;
+    for (var i = 0; i < N; i++) {
+      var yo = i * M;
+      for (var j = 0; j < M; j++) yd[yo + j] = b.d[j];
+      for (var k = 0; k < K; k++) {
+        var xv = xd[i * K + k]; if (xv === 0) continue;
+        var wo = k * M;
+        for (var j2 = 0; j2 < M; j2++) yd[yo + j2] += xv * Wd[wo + j2];
+      }
+    }
+    rec(function () {
+      if (!y.g) return; var dy = y.g, gx = x.zg(), gW = W.zg(), gb = b.zg();
+      for (var i = 0; i < N; i++) {
+        var yo = i * M;
+        for (var j = 0; j < M; j++) gb[j] += dy[yo + j];
+        for (var k = 0; k < K; k++) {
+          var wo = k * M, s = 0, xv = xd[i * K + k];
+          for (var j2 = 0; j2 < M; j2++) { var g = dy[yo + j2]; s += g * Wd[wo + j2]; gW[wo + j2] += xv * g; }
+          gx[i * K + k] += s;
+        }
+      }
+    });
+    return y;
+  }
+
+  function matmulT(x, E) { // y = x · Eᵀ   x[N,C] E[V,C]  (输出层与词嵌入共享权重)
+    var N = x.r, C = x.c, V = E.r, y = new Tensor(N, V), xd = x.d, Ed = E.d;
+    for (var i = 0; i < N; i++) {
+      var xo = i * C, yo = i * V;
+      for (var v = 0; v < V; v++) {
+        var eo = v * C, s0 = 0, s1 = 0, s2 = 0, s3 = 0, c = 0;
+        for (; c + 3 < C; c += 4) {
+          s0 += xd[xo + c] * Ed[eo + c]; s1 += xd[xo + c + 1] * Ed[eo + c + 1];
+          s2 += xd[xo + c + 2] * Ed[eo + c + 2]; s3 += xd[xo + c + 3] * Ed[eo + c + 3];
+        }
+        for (; c < C; c++) s0 += xd[xo + c] * Ed[eo + c];
+        y.d[yo + v] = s0 + s1 + s2 + s3;
+      }
+    }
+    rec(function () {
+      if (!y.g) return; var gx = x.zg(), gE = E.zg();
+      for (var i = 0; i < N; i++) {
+        var xo = i * C, yo = i * V, xr = xd.subarray(xo, xo + C), gxr = gx.subarray(xo, xo + C);
+        for (var v = 0; v < V; v++) {
+          var g = y.g[yo + v]; if (g === 0) continue;
+          var eo = v * C;
+          for (var c = 0; c < C; c++) { gxr[c] += g * Ed[eo + c]; gE[eo + c] += g * xr[c]; }
+        }
+      }
+    });
+    return y;
+  }
+
+  function add(a, b) {
+    var y = new Tensor(a.r, a.c);
+    for (var i = 0; i < y.d.length; i++) y.d[i] = a.d[i] + b.d[i];
+    rec(function () {
+      if (!y.g) return; var ga = a.zg(), gb = b.zg();
+      for (var i = 0; i < y.d.length; i++) { ga[i] += y.g[i]; gb[i] += y.g[i]; }
+    });
+    return y;
+  }
+
+  function layernorm(x, gm, bt) {
+    var N = x.r, C = x.c, y = new Tensor(N, C), xh = new Arr(N * C), rs = new Arr(N);
+    for (var i = 0; i < N; i++) {
+      var o = i * C, m = 0, v = 0;
+      for (var c = 0; c < C; c++) m += x.d[o + c]; m /= C;
+      for (var c2 = 0; c2 < C; c2++) { var dd = x.d[o + c2] - m; v += dd * dd; } v /= C;
+      var r = 1 / Math.sqrt(v + 1e-5); rs[i] = r;
+      for (var c3 = 0; c3 < C; c3++) { var h = (x.d[o + c3] - m) * r; xh[o + c3] = h; y.d[o + c3] = h * gm.d[c3] + bt.d[c3]; }
+    }
+    rec(function () {
+      if (!y.g) return; var gx = x.zg(), gg = gm.zg(), gb = bt.zg();
+      for (var i = 0; i < N; i++) {
+        var o = i * C, s1 = 0, s2 = 0;
+        for (var c = 0; c < C; c++) {
+          var dy = y.g[o + c]; gg[c] += dy * xh[o + c]; gb[c] += dy;
+          var dh = dy * gm.d[c]; s1 += dh; s2 += dh * xh[o + c];
+        }
+        s1 /= C; s2 /= C;
+        for (var c2 = 0; c2 < C; c2++) {
+          var dh2 = y.g[o + c2] * gm.d[c2];
+          gx[o + c2] += rs[i] * (dh2 - s1 - xh[o + c2] * s2);
+        }
+      }
+    });
+    return y;
+  }
+
+  var GA = Math.sqrt(2 / Math.PI);
+  function gelu(x) {
+    var y = new Tensor(x.r, x.c);
+    for (var i = 0; i < x.d.length; i++) { var v = x.d[i]; y.d[i] = 0.5 * v * (1 + Math.tanh(GA * (v + 0.044715 * v * v * v))); }
+    rec(function () {
+      if (!y.g) return; var gx = x.zg();
+      for (var i = 0; i < x.d.length; i++) {
+        var v = x.d[i], t = Math.tanh(GA * (v + 0.044715 * v * v * v));
+        gx[i] += y.g[i] * (0.5 * (1 + t) + 0.5 * v * (1 - t * t) * GA * (1 + 3 * 0.044715 * v * v));
+      }
+    });
+    return y;
+  }
+
+  // 因果多头自注意力。qkv[N,3C]，N = B*T。返回 [out, probs]，probs[B,H,T,T]
+  function attention(qkv, B, T, H, bidir, lens) {
+    var C = qkv.c / 3, hs = C / H, sc = 1 / Math.sqrt(hs), C3 = 3 * C;
+    var out = new Tensor(B * T, C), P = new Arr(B * H * T * T), q = qkv.d;
+    for (var b = 0; b < B; b++) for (var h = 0; h < H; h++) {
+      var pb = (b * H + h) * T * T;
+      for (var i = 0; i < T; i++) {
+        var qo = (b * T + i) * C3 + h * hs, mx = -1e30, row = pb + i * T, jm = bidir ? (lens ? lens[b] : T) - 1 : i;
+        for (var j = 0; j <= jm; j++) {
+          var ko = (b * T + j) * C3 + C + h * hs, s = 0;
+          for (var d = 0; d < hs; d++) s += q[qo + d] * q[ko + d];
+          s *= sc; P[row + j] = s; if (s > mx) mx = s;
+        }
+        var sum = 0;
+        for (var j2 = 0; j2 <= jm; j2++) { var e = Math.exp(P[row + j2] - mx); P[row + j2] = e; sum += e; }
+        var oo = (b * T + i) * C + h * hs;
+        for (var j3 = 0; j3 <= jm; j3++) {
+          var p = P[row + j3] / sum; P[row + j3] = p;
+          var vo = (b * T + j3) * C3 + 2 * C + h * hs;
+          for (var d2 = 0; d2 < hs; d2++) out.d[oo + d2] += p * q[vo + d2];
+        }
+      }
+    }
+    rec(function () {
+      if (!out.g) return; var g = qkv.zg(), dO = out.g, dp = new Arr(T);
+      for (var b = 0; b < B; b++) for (var h = 0; h < H; h++) {
+        var pb = (b * H + h) * T * T;
+        for (var i = 0; i < T; i++) {
+          var row = pb + i * T, oo = (b * T + i) * C + h * hs, qo = (b * T + i) * C3 + h * hs, dot = 0, jm = bidir ? (lens ? lens[b] : T) - 1 : i;
+          for (var j = 0; j <= jm; j++) {
+            var vo = (b * T + j) * C3 + 2 * C + h * hs, s = 0, p = P[row + j];
+            for (var d = 0; d < hs; d++) { s += dO[oo + d] * q[vo + d]; g[vo + d] += p * dO[oo + d]; }
+            dp[j] = s; dot += p * s;
+          }
+          for (var j2 = 0; j2 <= jm; j2++) {
+            var ds = P[row + j2] * (dp[j2] - dot) * sc;
+            var ko = (b * T + j2) * C3 + C + h * hs;
+            for (var d2 = 0; d2 < hs; d2++) { g[qo + d2] += ds * q[ko + d2]; g[ko + d2] += ds * q[qo + d2]; }
+          }
+        }
+      }
+    });
+    return [out, P];
+  }
+
+  function crossEntropy(logits, targets, w) {
+    if (w === undefined) w = 1;
+    var N = logits.r, V = logits.c, probs = new Arr(N * V), loss = 0;
+    for (var i = 0; i < N; i++) {
+      var o = i * V, mx = -1e30, s = 0;
+      for (var v = 0; v < V; v++) if (logits.d[o + v] > mx) mx = logits.d[o + v];
+      for (var v2 = 0; v2 < V; v2++) { var e = Math.exp(logits.d[o + v2] - mx); probs[o + v2] = e; s += e; }
+      for (var v3 = 0; v3 < V; v3++) probs[o + v3] /= s;
+      loss -= Math.log(probs[o + targets[i]] + 1e-12);
+    }
+    rec(function () {
+      var g = logits.zg();
+      for (var i = 0; i < N; i++) {
+        var o = i * V;
+        for (var v = 0; v < V; v++) g[o + v] += w * probs[o + v] / N;
+        g[o + targets[i]] -= w / N;
+      }
+    });
+    return loss / N;
+  }
+
+
+  // ---- 视觉 / 图文对齐需要的算子 ----
+  // 图块嵌入 + [CLS] + 遮挡标记 + 位置：e[B*NP,C] → [B*(NP+1),C]
+  function buildTokens(e, cls, mtok, pos, mask, B, NP) {
+    var C = e.c, T = NP + 1, y = new Tensor(B * T, C);
+    for (var b = 0; b < B; b++) for (var t = 0; t < T; t++) {
+      var yo = (b * T + t) * C, po = t * C, src = null, so = 0;
+      if (t === 0) src = cls.d; else if (mask && mask[b * NP + t - 1]) src = mtok.d; else { src = e.d; so = (b * NP + t - 1) * C; }
+      for (var c = 0; c < C; c++) y.d[yo + c] = src[so + c] + pos.d[po + c];
+    }
+    rec(function () {
+      if (!y.g) return; var ge = e.zg(), gc = cls.zg(), gm = mtok.zg(), gp = pos.zg();
+      for (var b = 0; b < B; b++) for (var t = 0; t < T; t++) {
+        var yo = (b * T + t) * C, po = t * C, dst, so = 0;
+        if (t === 0) dst = gc; else if (mask && mask[b * NP + t - 1]) dst = gm; else { dst = ge; so = (b * NP + t - 1) * C; }
+        for (var c = 0; c < C; c++) { var g = y.g[yo + c]; dst[so + c] += g; gp[po + c] += g; }
+      }
+    });
+    return y;
+  }
+  function gatherRows(x, idx) {
+    var C = x.c, y = new Tensor(idx.length, C);
+    for (var i = 0; i < idx.length; i++) y.d.set(x.d.subarray(idx[i] * C, idx[i] * C + C), i * C);
+    rec(function () {
+      if (!y.g) return; var g = x.zg();
+      for (var i = 0; i < idx.length; i++) for (var c = 0; c < C; c++) g[idx[i] * C + c] += y.g[i * C + c];
+    });
+    return y;
+  }
+  function l2norm(x) {
+    var N = x.r, C = x.c, y = new Tensor(N, C), nr = new Arr(N);
+    for (var i = 0; i < N; i++) {
+      var s = 0; for (var c = 0; c < C; c++) s += x.d[i * C + c] * x.d[i * C + c];
+      var n = Math.sqrt(s) + 1e-8; nr[i] = n;
+      for (var c2 = 0; c2 < C; c2++) y.d[i * C + c2] = x.d[i * C + c2] / n;
+    }
+    rec(function () {
+      if (!y.g) return; var g = x.zg();
+      for (var i = 0; i < N; i++) {
+        var d = 0; for (var c = 0; c < C; c++) d += y.g[i * C + c] * y.d[i * C + c];
+        for (var c2 = 0; c2 < C; c2++) g[i * C + c2] += (y.g[i * C + c2] - y.d[i * C + c2] * d) / nr[i];
+      }
+    });
+    return y;
+  }
+  function scale(x, s) {
+    var y = new Tensor(x.r, x.c); for (var i = 0; i < y.d.length; i++) y.d[i] = x.d[i] * s;
+    rec(function () { if (!y.g) return; var g = x.zg(); for (var i = 0; i < y.d.length; i++) g[i] += y.g[i] * s; });
+    return y;
+  }
+  function mse(pred, target, w) {
+    if (w === undefined) w = 1; var n = pred.d.length, l = 0;
+    for (var i = 0; i < n; i++) { var d = pred.d[i] - target[i]; l += d * d; }
+    rec(function () { var g = pred.zg(); for (var i = 0; i < n; i++) g[i] += w * 2 * (pred.d[i] - target[i]) / n; });
+    return l / n;
+  }
+  function runBackward(fn) { // fn 内的前向全部记录，然后反向
+    tape = []; var out = fn(); for (var i = tape.length - 1; i >= 0; i--) tape[i](); tape = null; return out;
+  }
+  function noGrad(fn) { var old = tape; tape = null; var out = fn(); tape = old; return out; }
+
+  function softmaxRow(a) {
+    var mx = -1e30, s = 0, out = new Float64Array(a.length);
+    for (var i = 0; i < a.length; i++) if (a[i] > mx) mx = a[i];
+    for (var j = 0; j < a.length; j++) { out[j] = Math.exp(a[j] - mx); s += out[j]; }
+    for (var k = 0; k < a.length; k++) out[k] /= s;
+    return out;
+  }
+
+  // ---------- 模型 ----------
+  // cfg: {V 词表大小, C 维度, L 层数, H 头数, T 上下文长度}
+  function createModel(cfg) {
+    var V = cfg.V, C = cfg.C, L = cfg.L, T = cfg.T, p = {}, s = 0.02, sr = 0.02 / Math.sqrt(2 * L);
+    p.wte = randT(V, C, s); p.wpe = randT(T, C, 0.01);
+    for (var l = 0; l < L; l++) {
+      p['h' + l + '.ln1g'] = constT(1, C, 1); p['h' + l + '.ln1b'] = constT(1, C, 0);
+      p['h' + l + '.qkvW'] = randT(C, 3 * C, s); p['h' + l + '.qkvB'] = constT(1, 3 * C, 0);
+      p['h' + l + '.projW'] = randT(C, C, sr); p['h' + l + '.projB'] = constT(1, C, 0);
+      p['h' + l + '.ln2g'] = constT(1, C, 1); p['h' + l + '.ln2b'] = constT(1, C, 0);
+      p['h' + l + '.fcW'] = randT(C, 4 * C, s); p['h' + l + '.fcB'] = constT(1, 4 * C, 0);
+      p['h' + l + '.fc2W'] = randT(4 * C, C, sr); p['h' + l + '.fc2B'] = constT(1, C, 0);
+    }
+    p.lnfg = constT(1, C, 1); p.lnfb = constT(1, C, 0);
+    if (cfg.lora) addLora(p, cfg);
+    return { cfg: cfg, p: p };
+  }
+  // LoRA：在注意力（qkv）与前馈层（fc）旁挂一对小矩阵 A[C×r]·B[r×out]，B 初始为 0，挂上时输出不变
+  function addLora(p, cfg) {
+    var C = cfg.C, r = cfg.lora;
+    for (var l = 0; l < cfg.L; l++) {
+      var k = 'h' + l + '.';
+      if (!p[k + 'qkvLA']) { p[k + 'qkvLA'] = randT(C, r, 1 / Math.sqrt(C)); p[k + 'qkvLB'] = constT(r, 3 * C, 0); }
+      if (!p[k + 'fcLA']) { p[k + 'fcLA'] = randT(C, r, 1 / Math.sqrt(C)); p[k + 'fcLB'] = constT(r, 4 * C, 0); }
+    }
+  }
+  function isLora(name) { return /L[AB]$/.test(name); }
+  function loraPath(x, A, B) {
+    return linear(linear(x, A, constT(1, A.c, 0)), B, constT(1, B.c, 0));
+  }
+  function paramCount(m) { var n = 0; for (var k in m.p) n += m.p[k].d.length; return n; }
+
+  // 前向。cap 非空时记录全部中间结果供可视化
+  function forward(m, idx, B, T, cap, lastOnly) {
+    var p = m.p, cfg = m.cfg, x = embed(p.wte, p.wpe, idx, T);
+    if (cap) { cap.embed = x; cap.layers = []; }
+    for (var l = 0; l < cfg.L; l++) {
+      var pre = 'h' + l + '.';
+      var h1 = layernorm(x, p[pre + 'ln1g'], p[pre + 'ln1b']);
+      var qkv = linear(h1, p[pre + 'qkvW'], p[pre + 'qkvB']);
+      if (p[pre + 'qkvLA']) qkv = add(qkv, loraPath(h1, p[pre + 'qkvLA'], p[pre + 'qkvLB']));
+      var at = attention(qkv, B, T, cfg.H);
+      var ao = linear(at[0], p[pre + 'projW'], p[pre + 'projB']);
+      var x1 = add(x, ao);
+      var h2 = layernorm(x1, p[pre + 'ln2g'], p[pre + 'ln2b']);
+      var fz = linear(h2, p[pre + 'fcW'], p[pre + 'fcB']);
+      if (p[pre + 'fcLA']) fz = add(fz, loraPath(h2, p[pre + 'fcLA'], p[pre + 'fcLB']));
+      var f = gelu(fz);
+      var f2 = linear(f, p[pre + 'fc2W'], p[pre + 'fc2B']);
+      var x2 = add(x1, f2);
+      if (cap) cap.layers.push({ ln1: h1, qkv: qkv, att: at[1], attOut: ao, resid1: x1, ln2: h2, mlpAct: f, mlpOut: f2, resid2: x2 });
+      x = x2;
+    }
+    if (lastOnly) { var C = x.c, last = new Tensor(1, C, x.d.slice((x.r - 1) * C)); x = last; }
+    var xf = layernorm(x, p.lnfg, p.lnfb);
+    if (cap) cap.final = xf;
+    return matmulT(xf, p.wte);
+  }
+
+  // 逻辑透镜：把某层残差流直接接到输出层，看“这一层已经想说什么”
+  function logitLens(m, residRow) {
+    var C = m.cfg.C, x = new Tensor(1, C, residRow);
+    var old = tape; tape = null;
+    var lg = matmulT(layernorm(x, m.p.lnfg, m.p.lnfb), m.p.wte);
+    tape = old; return softmaxRow(lg.d);
+  }
+
+  function lossOn(m, idx, tgt, B, T) {
+    var old = tape; tape = null;
+    var l = crossEntropy(forward(m, idx, B, T), tgt);
+    tape = old; return l;
+  }
+
+  function lossAndGrad(m, idx, tgt, B, T) {
+    for (var k in m.p) if (m.p[k].g) m.p[k].g.fill(0);
+    tape = [];
+    var loss = crossEntropy(forward(m, idx, B, T), tgt);
+    for (var i = tape.length - 1; i >= 0; i--) tape[i]();
+    tape = null;
+    return loss;
+  }
+
+  // ---------- Adam ----------
+  function Adam(m, lr) { this.m = m; this.lr = lr; this.t = 0; this.s = {}; for (var k in m.p) this.s[k] = { m: new Arr(m.p[k].d.length), v: new Arr(m.p[k].d.length) }; }
+  Adam.prototype.step = function (lr, clip, only) {
+    var b1 = 0.9, b2 = 0.99, eps = 1e-8, P = this.m.p, norm = 0, k, i;
+    this.t++;
+    for (k in P) { if (only && !only(k)) continue; var g = P[k].g; if (g) for (i = 0; i < g.length; i++) norm += g[i] * g[i]; }
+    norm = Math.sqrt(norm);
+    var sc = clip && norm > clip ? clip / norm : 1;
+    var c1 = 1 - Math.pow(b1, this.t), c2 = 1 - Math.pow(b2, this.t);
+    for (k in P) {
+      if (only && !only(k)) continue;
+      var p = P[k], gg = p.g; if (!gg) continue; var st = this.s[k];
+      if (!st) st = this.s[k] = { m: new Arr(p.d.length), v: new Arr(p.d.length) };
+      var decay = (p.r > 1 && k !== 'wpe') ? 0.01 : 0;
+      for (i = 0; i < p.d.length; i++) {
+        var gi = gg[i] * sc;
+        st.m[i] = b1 * st.m[i] + (1 - b1) * gi;
+        st.v[i] = b2 * st.v[i] + (1 - b2) * gi * gi;
+        p.d[i] -= lr * ((st.m[i] / c1) / (Math.sqrt(st.v[i] / c2) + eps) + decay * p.d[i]);
+      }
+    }
+    return norm;
+  };
+
+  function getBatch(tokens, lo, hi, B, T) {
+    var x = new Int32Array(B * T), y = new Int32Array(B * T);
+    for (var b = 0; b < B; b++) {
+      var s = lo + Math.floor(rand() * (hi - lo - T - 1));
+      for (var t = 0; t < T; t++) { x[b * T + t] = tokens[s + t]; y[b * T + t] = tokens[s + t + 1]; }
+    }
+    return [x, y];
+  }
+
+  // 参数导出/导入（用于 worker 与主线程同步，以及保存模型）
+  function exportParams(m) { var o = {}; for (var k in m.p) o[k] = new Float32Array(m.p[k].d); return o; }
+  function importParams(m, o) { for (var k in o) if (m.p[k]) m.p[k].d.set(o[k]); }
+
+  return {
+    setArr: setArr, seed: seed, rand: rand, Tensor: Tensor, createModel: createModel, paramCount: paramCount,
+    forward: forward, logitLens: logitLens, lossOn: lossOn, lossAndGrad: lossAndGrad, Adam: Adam,
+    getBatch: getBatch, softmaxRow: softmaxRow,
+    ops: { embed: embed, linear: linear, matmulT: matmulT, add: add, layernorm: layernorm, gelu: gelu, attention: attention,
+      crossEntropy: crossEntropy, buildTokens: buildTokens, gatherRows: gatherRows, l2norm: l2norm, scale: scale, mse: mse },
+    randT: randT, constT: constT, runBackward: runBackward, noGrad: noGrad, _rec: rec, addLora: addLora, isLora: isLora, exportParams: exportParams, importParams: importParams,
+    _tape: function (v) { tape = v; }
+  };
+})();
+if (typeof module !== 'undefined') module.exports = Core;
+
+// ===== 训练器：既可在 Web Worker 中运行，也可在主线程降级运行 =====
+function makeTrainer(post) {
+  var model = null, opt = null, tokens = null, valStart = 0, cfg = null, B = 8, lr = 3e-3;
+  var running = false, step = 0, lastPost = 0, timer = null;
+  function sendWeights(withVal) {
+    var msg = { type: 'weights', step: step, params: Core.exportParams(model) };
+    if (withVal && tokens.length - valStart > cfg.T + 2) {
+      var s = 0, n = 4;
+      for (var i = 0; i < n; i++) { var b = Core.getBatch(tokens, valStart, tokens.length, B, cfg.T); s += Core.lossOn(model, b[0], b[1], B, cfg.T); }
+      msg.val = s / n;
+    }
+    post(msg);
+  }
+  function loop() {
+    if (!running) return;
+    var t0 = Date.now(), losses = [], gn = 0;
+    do {
+      var b = Core.getBatch(tokens, 0, valStart, B, cfg.T);
+      var curLr = lr * Math.min(1, (step + 1) / 30);
+      losses.push(Core.lossAndGrad(model, b[0], b[1], B, cfg.T));
+      gn = opt.step(curLr, 1); step++;
+    } while (Date.now() - t0 < 250);
+    post({ type: 'progress', step: step, losses: losses, msPerStep: (Date.now() - t0) / losses.length, gnorm: gn });
+    if (Date.now() - lastPost > 3000) { lastPost = Date.now(); sendWeights(true); }
+    timer = setTimeout(loop, 0);
+  }
+  return {
+    handle: function (m) {
+      if (m.cmd === 'init') {
+        cfg = m.cfg; B = m.B; lr = m.lr; tokens = m.tokens; valStart = m.valStart; step = m.step || 0;
+        Core.seed(m.seed || 7);
+        model = Core.createModel(cfg); if (m.params) Core.importParams(model, m.params);
+        opt = new Core.Adam(model); running = false;
+      } else if (m.cmd === 'start') { if (!running) { running = true; lastPost = Date.now(); loop(); } }
+      else if (m.cmd === 'pause') { running = false; clearTimeout(timer); if (model) sendWeights(true); }
+      else if (m.cmd === 'lr') { lr = m.lr; }
+      else if (m.cmd === 'batch') { B = m.B; }
+    }
+  };
+}
+if (typeof WorkerGlobalScope !== 'undefined' && typeof self !== 'undefined' && self instanceof WorkerGlobalScope) {
+  var __tr = makeTrainer(function (m) { postMessage(m); });
+  onmessage = function (e) { __tr.handle(e.data); };
+  postMessage({ type: 'ready' });
+}
+
+</script>
+<script id="tune-src">
+// ===== 调教内核：指令微调（答案遮罩）、DPO 偏好对齐、带结束符的生成 =====
+var TU = (function () {
+  var O = Core.ops, T_ = Core.Tensor;
+  var EOS = '⏹', SPECIALS = [EOS, '问', '答', '：', '「', '」', '？', '《', '》', '\n', '的', '下', '一', '句', '上', '出', '自', '哪', '里'];
+
+  // 遮罩交叉熵：只在 mask=1 的位置计分
+  function maskedCE(logits, targets, mask) {
+    var N = logits.r, V = logits.c, cnt = 0, loss = 0, rows = [], probs = [];
+    for (var i = 0; i < N; i++) if (mask[i]) cnt++;
+    if (!cnt) return 0;
+    for (var i2 = 0; i2 < N; i2++) {
+      if (!mask[i2]) continue;
+      var o = i2 * V, mx = -1e30, s = 0, p = new Float64Array(V);
+      for (var v = 0; v < V; v++) if (logits.d[o + v] > mx) mx = logits.d[o + v];
+      for (var v2 = 0; v2 < V; v2++) { p[v2] = Math.exp(logits.d[o + v2] - mx); s += p[v2]; }
+      for (var v3 = 0; v3 < V; v3++) p[v3] /= s;
+      loss -= Math.log(p[targets[i2]] + 1e-12); rows.push(i2); probs.push(p);
+    }
+    Core._rec(function () {
+      var g = logits.zg();
+      for (var k = 0; k < rows.length; k++) {
+        var o = rows[k] * V, p = probs[k];
+        for (var v = 0; v < V; v++) g[o + v] += p[v] / cnt;
+        g[o + targets[rows[k]]] -= 1 / cnt;
+      }
+    });
+    return loss / cnt;
+  }
+
+  // 每段序列在 mask 位置上的对数概率之和（不求导）
+  function seqLogp(logits, targets, mask, B, T) {
+    var V = logits.c, out = new Float64Array(B);
+    for (var b = 0; b < B; b++) for (var t = 0; t < T; t++) {
+      var i = b * T + t; if (!mask[i]) continue;
+      var o = i * V, mx = -1e30, s = 0;
+      for (var v = 0; v < V; v++) if (logits.d[o + v] > mx) mx = logits.d[o + v];
+      for (var v2 = 0; v2 < V; v2++) s += Math.exp(logits.d[o + v2] - mx);
+      out[b] += logits.d[o + targets[i]] - mx - Math.log(s);
+    }
+    return out;
+  }
+  // DPO：loss = -log σ(β[(logπ(c)-logπref(c)) - (logπ(r)-logπref(r))])
+  function dpoLoss(lc, lr, tc, tr, mc, mr, refc, refr, beta, B, T) {
+    var pc = seqLogp(lc, tc, mc, B, T), pr = seqLogp(lr, tr, mr, B, T), loss = 0, coef = new Float64Array(B), st = { margin: 0, dc: 0, dr: 0, acc: 0 };
+    for (var b = 0; b < B; b++) {
+      var z = beta * ((pc[b] - refc[b]) - (pr[b] - refr[b]));
+      loss += z > 0 ? Math.log1p(Math.exp(-z)) : -z + Math.log1p(Math.exp(z));
+      coef[b] = beta / (1 + Math.exp(z)) / B; // = β·σ(-z)/B
+      st.margin += z / beta / B; st.dc += (pc[b] - refc[b]) / B; st.dr += (pr[b] - refr[b]) / B; if (z > 0) st.acc += 1 / B;
+    }
+    function back(lg, tg, mk, sign) {
+      var g = lg.zg(), V = lg.c;
+      for (var b = 0; b < B; b++) for (var t = 0; t < T; t++) {
+        var i = b * T + t; if (!mk[i]) continue;
+        var o = i * V, mx = -1e30, s = 0, w = sign * coef[b];
+        for (var v = 0; v < V; v++) if (lg.d[o + v] > mx) mx = lg.d[o + v];
+        for (var v2 = 0; v2 < V; v2++) s += Math.exp(lg.d[o + v2] - mx);
+        for (var v3 = 0; v3 < V; v3++) g[o + v3] += w * Math.exp(lg.d[o + v3] - mx) / s; // -w·(onehot - softmax)
+        g[o + tg[i]] -= w;
+      }
+    }
+    Core._rec(function () { back(lc, tc, mc, 1); back(lr, tr, mr, -1); });
+    st.loss = loss / B; return st;
+  }
+
+  // 编码一个“问答”样本为定长 T 的训练序列
+  function encodeExample(ids, plen, T, eosId, onlyAnswer) {
+    var x = new Int32Array(T), y = new Int32Array(T), m = new Uint8Array(T), n = Math.min(ids.length, T + 1);
+    for (var t = 0; t < T; t++) {
+      x[t] = t < n ? ids[t] : eosId; y[t] = t + 1 < n ? ids[t + 1] : eosId;
+      m[t] = (t + 1 < n && (!onlyAnswer || t + 1 >= plen)) ? 1 : 0;
+    }
+    return { x: x, y: y, m: m };
+  }
+
+  // 生成，遇到结束符停止
+  function generate(model, ids, maxNew, temp, topk, eosId, rnd) {
+    var out = ids.slice(), T = model.cfg.T;
+    for (var s = 0; s < maxNew; s++) {
+      var ctx = out.slice(-T), lg = Core.noGrad(function () { return Core.forward(model, Int32Array.from(ctx), 1, ctx.length, null, true); }).d;
+      var a = []; for (var v = 0; v < lg.length; v++) a.push(v === 0 ? -1e9 : lg[v] / Math.max(temp, 1e-3));
+      var p = Core.softmaxRow(a), idx = [];
+      for (var v2 = 0; v2 < p.length; v2++) idx.push(v2);
+      idx.sort(function (i, j) { return p[j] - p[i]; }); idx = idx.slice(0, topk);
+      var tot = 0; idx.forEach(function (i) { tot += p[i]; });
+      var r = rnd() * tot, pick = idx[0];
+      for (var k = 0; k < idx.length; k++) { r -= p[idx[k]]; if (r <= 0) { pick = idx[k]; break; } }
+      if (temp <= 0.05) pick = idx[0];
+      out.push(pick); if (pick === eosId) break;
+    }
+    return out.slice(ids.length);
+  }
+  // 平均每字概率（自信度）
+  function answerConfidence(model, ids, plen) {
+    var T = model.cfg.T, seq = ids.slice(0, T + 1); if (seq.length <= plen) return 0;
+    var x = Int32Array.from(seq.slice(0, -1)), lg = Core.noGrad(function () { return Core.forward(model, x, 1, x.length); }), V = lg.c, s = 0, n = 0;
+    for (var t = plen - 1; t < x.length; t++) {
+      var o = t * V, mx = -1e30, z = 0; for (var v = 0; v < V; v++) if (lg.d[o + v] > mx) mx = lg.d[o + v];
+      for (var v2 = 0; v2 < V; v2++) z += Math.exp(lg.d[o + v2] - mx);
+      s += Math.exp(lg.d[o + seq[t + 1]] - mx) / z; n++;
+    }
+    return n ? s / n : 0;
+  }
+
+  // 给已训练模型扩充词表（新字的嵌入随机初始化）
+  function extendVocab(model, k) {
+    if (!k) return; var E = model.p.wte, C = E.c, nE = Core.randT(E.r + k, C, 0.02);
+    nE.d.set(E.d); model.p.wte = nE; model.cfg.V += k;
+  }
+
+  // ---------- 从语料自动生成问答 ----------
+  function clauses(text) {
+    var out = [], parts = text.split(/[，。！？；：、,.!?;:\n“”"「」『』（）()]+/);
+    parts.forEach(function (p) { p = p.trim(); if (p) out.push(p); });
+    return out;
+  }
+  function makePairs(docs, opts, rnd) { // docs: [{name, text}]
+    var maxC = opts.maxClause, items = [];
+    docs.forEach(function (d) {
+      var cs = clauses(d.text), book = d.name.replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, '').replace(/[（(【\[].*$/, '').slice(0, 10);
+      for (var i = 0; i + 1 < cs.length; i++) {
+        var a = cs[i], b = cs[i + 1];
+        if (a.length < 2 || b.length < 2 || a.length > maxC || b.length > maxC) continue;
+        if (opts.next) items.push({ q: '问：「' + a + '」的下一句？\n答：', a: b, kind: '下句', src: d.name });
+        if (opts.prev) items.push({ q: '问：「' + b + '」的上一句？\n答：', a: a, kind: '上句', src: d.name });
+        if (opts.source && rnd() < 0.5) items.push({ q: '问：「' + a + '」出自哪里？\n答：', a: '《' + book + '》', kind: '出处', src: d.name });
+      }
+    });
+    for (var j = items.length - 1; j > 0; j--) { var r = Math.floor(rnd() * (j + 1)), t = items[j]; items[j] = items[r]; items[r] = t; }
+    return items.slice(0, opts.count);
+  }
+  function editDistance(a, b) {
+    a = Array.from(a); b = Array.from(b); var d = []; for (var i = 0; i <= a.length; i++) { d[i] = [i]; }
+    for (var j = 1; j <= b.length; j++) d[0][j] = j;
+    for (var i2 = 1; i2 <= a.length; i2++) for (var j2 = 1; j2 <= b.length; j2++) d[i2][j2] = Math.min(d[i2 - 1][j2] + 1, d[i2][j2 - 1] + 1, d[i2 - 1][j2 - 1] + (a[i2 - 1] === b[j2 - 1] ? 0 : 1));
+    return d[a.length][b.length];
+  }
+  // ---------- 奖励模型（打分器）：Transformer + 一个打分头，读完整段“问+答”，在最后一个字上给出分数 ----------
+  function addRmHead(model) { model.p.rmW = Core.randT(model.cfg.C, 1, 0.02); model.p.rmB = Core.constT(1, 1, 0); }
+  function packSeqs(seqs, T, eosId) {
+    var n = seqs.length, x = new Int32Array(n * T), idx = [];
+    seqs.forEach(function (s, k) { var L = Math.min(s.length, T); for (var t = 0; t < T; t++) x[k * T + t] = t < L ? s[t] : eosId; idx.push(k * T + L - 1); });
+    return { x: x, idx: idx, n: n };
+  }
+  function rmForward(model, seqs, eosId) {
+    var T = model.cfg.T, pk = packSeqs(seqs, T, eosId), cap = {};
+    Core.forward(model, pk.x, pk.n, T, cap, false);
+    return O.linear(O.gatherRows(cap.final, pk.idx), model.p.rmW, model.p.rmB);
+  }
+  function rmScores(model, seqs, eosId) { var out = Core.noGrad(function () { return rmForward(model, seqs, eosId); }); return Array.from(out.d); }
+  // Bradley-Terry：loss = -log σ(r(好) - r(差))
+  function btLoss(sc, sr) {
+    var n = sc.r, loss = 0, acc = 0, co = new Float64Array(n);
+    for (var i = 0; i < n; i++) { var d = sc.d[i] - sr.d[i]; loss += d > 0 ? Math.log1p(Math.exp(-d)) : -d + Math.log1p(Math.exp(d)); co[i] = 1 / (1 + Math.exp(d)) / n; if (d > 0) acc++; }
+    Core._rec(function () { var gc = sc.zg(), gr = sr.zg(); for (var i = 0; i < n; i++) { gc[i] -= co[i]; gr[i] += co[i]; } });
+    return { loss: loss / n, acc: acc / n };
+  }
+  return { EOS: EOS, SPECIALS: SPECIALS, addRmHead: addRmHead, rmForward: rmForward, rmScores: rmScores, btLoss: btLoss, maskedCE: maskedCE, dpoLoss: dpoLoss, seqLogp: seqLogp, encodeExample: encodeExample, generate: generate,
+    answerConfidence: answerConfidence, extendVocab: extendVocab, makePairs: makePairs, editDistance: editDistance };
+})();
+
+// ===== 训练器：pre 预训练 / sft 指令微调 / dpo 偏好对齐 =====
+function makeTuneTrainer(post) {
+  var m, ref = null, opt, cfg, tokens, valStart, eos, mode = 'pre', B = 8, lr = 1e-3, step = 0, running = false, timer, lastPost = 0;
+  var sft = { train: [], test: [], onlyAnswer: true, mix: 0 }, dpo = { pairs: [], beta: 0.1, refCache: {} }, rm = null, rmOpt = null, rmLr = 5e-4;
+  function isTest(p) { return p.id % 5 === 0; }
+  function seqOf(p, w) { return p.prompt.concat(p[w]); }
+  function rmAcc(list) { if (!list.length) return undefined; var sc = TU.rmScores(rm, list.map(function (p) { return seqOf(p, 'chosen'); }), eos), sr = TU.rmScores(rm, list.map(function (p) { return seqOf(p, 'rejected'); }), eos), a = 0; for (var i = 0; i < list.length; i++) if (sc[i] > sr[i]) a++; return a / list.length; }
+  function rnd() { return Core.rand(); }
+  function corpusBatch(n) { return Core.getBatch(tokens, 0, valStart, n, cfg.T); }
+  function corpusLoss() {
+    if (tokens.length - valStart <= cfg.T + 2) return undefined;
+    var s = 0; for (var i = 0; i < 3; i++) { var b = Core.getBatch(tokens, valStart, tokens.length, 8, cfg.T); s += Core.lossOn(m, b[0], b[1], 8, cfg.T); }
+    return s / 3;
+  }
+  function packSFT(list, onlyAnswer) {
+    var T = cfg.T, n = list.length, x = new Int32Array(n * T), y = new Int32Array(n * T), mk = new Uint8Array(n * T);
+    list.forEach(function (ex, k) { var e = TU.encodeExample(ex.ids, ex.plen, T, eos, onlyAnswer); x.set(e.x, k * T); y.set(e.y, k * T); mk.set(e.m, k * T); });
+    return { x: x, y: y, m: mk, n: n };
+  }
+  function testLoss() {
+    if (!sft.test.length) return undefined;
+    var p = packSFT(sft.test.slice(0, 32), true);
+    return Core.noGrad(function () { return TU.maskedCE(Core.forward(m, p.x, p.n, cfg.T), p.y, p.m); });
+  }
+  function packPair(list, which) {
+    var T = cfg.T, n = list.length, x = new Int32Array(n * T), y = new Int32Array(n * T), mk = new Uint8Array(n * T);
+    list.forEach(function (pr, k) { var e = TU.encodeExample(pr.prompt.concat(pr[which]), pr.prompt.length, T, eos, true); x.set(e.x, k * T); y.set(e.y, k * T); mk.set(e.m, k * T); });
+    return { x: x, y: y, m: mk, n: n };
+  }
+  function refLogp(list) {
+    var need = list.filter(function (p) { return dpo.refCache[p.id] === undefined; });
+    if (need.length) {
+      var c = packPair(need, 'chosen'), r = packPair(need, 'rejected');
+      var lc = TU.seqLogp(Core.noGrad(function () { return Core.forward(ref, c.x, c.n, cfg.T); }), c.y, c.m, c.n, cfg.T);
+      var lr2 = TU.seqLogp(Core.noGrad(function () { return Core.forward(ref, r.x, r.n, cfg.T); }), r.y, r.m, r.n, cfg.T);
+      need.forEach(function (p, k) { dpo.refCache[p.id] = [lc[k], lr2[k]]; });
+    }
+    return { c: list.map(function (p) { return dpo.refCache[p.id][0]; }), r: list.map(function (p) { return dpo.refCache[p.id][1]; }) };
+  }
+  function pick(arr, n) { var out = []; for (var i = 0; i < n; i++) out.push(arr[Math.floor(rnd() * arr.length)]); return out; }
+  function zero() { for (var k in m.p) if (m.p[k].g) m.p[k].g.fill(0); }
+  function oneStep() {
+    var T = cfg.T, curLr = (mode === 'rm' ? rmLr : lr) * Math.min(1, (step + 1) / 20), out = {};
+    zero();
+    if (mode === 'pre') {
+      var b = corpusBatch(B); out.loss = Core.lossAndGrad(m, b[0], b[1], B, T);
+    } else if (mode === 'sft') {
+      var nMix = Math.round(B * sft.mix), nS = Math.max(1, B - nMix), p = packSFT(pick(sft.train, nS), sft.onlyAnswer);
+      var n = nS + nMix, x = new Int32Array(n * T), y = new Int32Array(n * T), mk = new Uint8Array(n * T);
+      x.set(p.x); y.set(p.y); mk.set(p.m);
+      if (nMix) { var cb = corpusBatch(nMix); x.set(cb[0], nS * T); y.set(cb[1], nS * T); mk.fill(1, nS * T); }
+      out.loss = Core.runBackward(function () { return TU.maskedCE(Core.forward(m, x, n, T), y, mk); });
+    } else if (mode === 'rm') {
+      var tr = dpo.pairs.filter(function (p) { return !isTest(p); }); if (!tr.length) tr = dpo.pairs;
+      var bl = pick(tr, Math.min(B, Math.max(2, tr.length)));
+      for (var k2 in rm.p) if (rm.p[k2].g) rm.p[k2].g.fill(0);
+      out = Core.runBackward(function () { return TU.btLoss(TU.rmForward(rm, bl.map(function (p) { return seqOf(p, 'chosen'); }), eos), TU.rmForward(rm, bl.map(function (p) { return seqOf(p, 'rejected'); }), eos)); });
+    } else {
+      var list = pick(dpo.pairs, Math.min(B, Math.max(2, dpo.pairs.length))), rf = refLogp(list), c = packPair(list, 'chosen'), r = packPair(list, 'rejected');
+      var st = Core.runBackward(function () { return TU.dpoLoss(Core.forward(m, c.x, c.n, T), Core.forward(m, r.x, r.n, T), c.y, r.y, c.m, r.m, rf.c, rf.r, dpo.beta, c.n, T); });
+      out = st;
+    }
+    if (mode === 'rm') rmOpt.step(curLr, 1); else opt.step(curLr, 1, (cfg.lora && mode !== 'pre') ? Core.isLora : null);
+    step++;
+    return out;
+  }
+  function sendWeights() {
+    if (mode === 'rm') {
+      var te = dpo.pairs.filter(isTest), trn = dpo.pairs.filter(function (p) { return !isTest(p); }).slice(0, 64);
+      post({ type: 'rmWeights', step: step, params: Core.exportParams(rm), trainAcc: rmAcc(trn), testAcc: rmAcc(te), nTest: te.length });
+      return;
+    }
+    post({ type: 'weights', step: step, mode: mode, params: Core.exportParams(m), corpus: corpusLoss(), test: mode !== 'pre' ? testLoss() : undefined });
+  }
+  function loop() {
+    if (!running) return;
+    var t0 = Date.now(), rows = [];
+    do { rows.push(oneStep()); } while (Date.now() - t0 < 250);
+    post({ type: 'progress', step: step, mode: mode, rows: rows, msPerStep: (Date.now() - t0) / rows.length });
+    if (Date.now() - lastPost > 3000) { lastPost = Date.now(); sendWeights(); }
+    timer = setTimeout(loop, 0);
+  }
+  function clone(src) { var c = Core.createModel(cfg); Core.importParams(c, Core.exportParams(src)); return c; }
+  return {
+    handle: function (d) {
+      if (d.cmd === 'init') {
+        cfg = d.cfg; tokens = d.tokens; valStart = d.valStart; eos = d.eos; step = d.step || 0; Core.seed(d.seed || 3);
+        m = Core.createModel(cfg); Core.importParams(m, d.params); opt = new Core.Adam(m); running = false; ref = null; dpo.refCache = {};
+      } else if (d.cmd === 'params') { for (var kz in m.p) if (/LB$/.test(kz)) m.p[kz].d.fill(0); Core.importParams(m, d.params); opt = new Core.Adam(m); }
+      else if (d.cmd === 'hyper') { if (d.B) B = d.B; if (d.lr) lr = d.lr; if (d.beta !== undefined) dpo.beta = d.beta; if (d.mix !== undefined) sft.mix = d.mix; if (d.onlyAnswer !== undefined) sft.onlyAnswer = d.onlyAnswer; }
+      else if (d.cmd === 'sftData') { sft.train = d.train; sft.test = d.test; }
+      else if (d.cmd === 'dpoData') { dpo.pairs = d.pairs; }
+      else if (d.cmd === 'refFromCurrent') { ref = clone(m); dpo.refCache = {}; }
+      else if (d.cmd === 'rmInit') { rm = clone(m); TU.addRmHead(rm); rmOpt = new Core.Adam(rm); }
+      else if (d.cmd === 'rmLr') { rmLr = d.lr; }
+      else if (d.cmd === 'start') {
+        if (d.mode !== mode) { mode = d.mode; opt = new Core.Adam(m); if (mode !== 'pre') sendWeights(); }
+        if (mode === 'dpo' && (!ref || dpo.pairs.length < 2)) { post({ type: 'error', msg: dpo.pairs.length < 2 ? '偏好数据不足两对' : '缺少参考模型' }); return; }
+        if (mode === 'sft' && !sft.train.length) { post({ type: 'error', msg: '还没有问答数据' }); return; }
+        if (mode === 'rm' && (!rm || dpo.pairs.length < 4)) { post({ type: 'error', msg: !rm ? '打分器尚未建立' : '偏好数据太少，至少需要 4 对' }); return; }
+        if (!running) { running = true; lastPost = Date.now(); loop(); }
+      } else if (d.cmd === 'pause') { running = false; clearTimeout(timer); if (m) sendWeights(); }
+      else if (d.cmd === 'genPairs') { // 按规则自动造偏好对
+        var pairs = [], t0 = Date.now();
+        for (var i = 0; i < d.items.length; i++) {
+          var it = d.items[i], a = TU.generate(m, it.prompt, d.maxNew, d.temp || 1.3, 50, eos, rnd), b = TU.generate(m, it.prompt, d.maxNew, d.temp || 1.3, 50, eos, rnd);
+          if (a[a.length - 1] !== eos) a.push(eos); if (b[b.length - 1] !== eos) b.push(eos);
+          var sa = score(a, it, d), sb = score(b, it, d);
+          if (sa !== sb) pairs.push({ id: d.idBase + i, prompt: it.prompt, chosen: sa > sb ? a : b, rejected: sa > sb ? b : a, rule: d.rule });
+          if (i % 4 === 3) post({ type: 'genProgress', done: i + 1, total: d.items.length });
+        }
+        post({ type: 'pairs', pairs: pairs, ms: Date.now() - t0 });
+      }
+    }
+  };
+  function score(ans, it, d) {
+    var body = ans.filter(function (x) { return x !== eos; });
+    if (d.rule === 'gold') return -TU.editDistance(body, it.gold);
+    if (d.rule === 'long') return body.length;
+    if (d.rule === 'char') return body.filter(function (x) { return x === d.charId; }).length;
+    return 0;
+  }
+}
+if (typeof WorkerGlobalScope !== 'undefined' && typeof self !== 'undefined' && self instanceof WorkerGlobalScope) {
+  var __ttr = makeTuneTrainer(function (m) { postMessage(m); });
+  onmessage = function (e) { __ttr.handle(e.data); };
+}
+
+</script>
+<script>
+(function () {
+'use strict';
+var $ = function (s) { return document.querySelector(s); };
+var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+var SAMPLE = [
+  ['论语·学而为政（节选）.txt', '子曰：“学而时习之，不亦说乎？有朋自远方来，不亦乐乎？人不知而不愠，不亦君子乎？”\n有子曰：“其为人也孝弟，而好犯上者，鲜矣；不好犯上，而好作乱者，未之有也。君子务本，本立而道生。孝弟也者，其为仁之本与！”\n子曰：“巧言令色，鲜矣仁！”\n曾子曰：“吾日三省吾身：为人谋而不忠乎？与朋友交而不信乎？传不习乎？”\n子曰：“温故而知新，可以为师矣。”\n子曰：“学而不思则罔，思而不学则殆。”\n子曰：“知之为知之，不知为不知，是知也。”\n子曰：“三人行，必有我师焉。择其善者而从之，其不善者而改之。”'],
+  ['道德经·第一章.txt', '道可道，非常道；名可名，非常名。无名，天地之始；有名，万物之母。故常无欲，以观其妙；常有欲，以观其徼。此两者，同出而异名，同谓之玄。玄之又玄，众妙之门。'],
+  ['唐诗二首.txt', '床前明月光，疑是地上霜。举头望明月，低头思故乡。\n春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。'],
+  ['Shakespeare, Sonnet 18.txt', "Shall I compare thee to a summer's day?\nThou art more lovely and more temperate:\nRough winds do shake the darling buds of May,\nAnd summer's lease hath all too short a date;\nSometime too hot the eye of heaven shines,\nAnd often is his gold complexion dimm'd;\nAnd every fair from fair sometime declines,\nBy chance or nature's changing course untrimm'd;\nBut thy eternal summer shall not fade,\nNor lose possession of that fair thou ow'st;\nNor shall death brag thou wander'st in his shade,\nWhen in eternal lines to time thou grow'st:\nSo long as men can breathe or eyes can see,\nSo long lives this, and this gives life to thee."],
+  ['Shakespeare, Hamlet III.i（节选）.txt', "To be, or not to be, that is the question:\nWhether 'tis nobler in the mind to suffer\nThe slings and arrows of outrageous fortune,\nOr to take arms against a sea of troubles\nAnd by opposing end them. To die—to sleep,\nNo more; and by a sleep to say we end\nThe heart-ache and the thousand natural shocks\nThat flesh is heir to: 'tis a consummation\nDevoutly to be wish'd."]
+];
+function dialog(msg, onYes) {
+  $('#dlgMsg').textContent = msg; $('#dlg').classList.add('on');
+  $('#dlgNo').style.display = onYes ? '' : 'none';
+  $('#dlgYes').onclick = function () { $('#dlg').classList.remove('on'); if (onYes) onYes(); };
+  $('#dlgNo').onclick = function () { $('#dlg').classList.remove('on'); };
+}
+function notify(msg) { dialog(msg, null); }
+function normalize(t) {
+  if (t.charCodeAt(0) === 0xFEFF) t = t.slice(1);
+  return t.replace(/\r\n?/g, '\n').replace(/[\t　  ]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+function decode(buf) {
+  var u = new Uint8Array(buf);
+  if (u[0] === 0xFF && u[1] === 0xFE) return [new TextDecoder('utf-16le').decode(buf), 'UTF-16LE'];
+  if (u[0] === 0xFE && u[1] === 0xFF) return [new TextDecoder('utf-16be').decode(buf), 'UTF-16BE'];
+  try { return [new TextDecoder('utf-8', { fatal: true }).decode(buf), 'UTF-8']; }
+  catch (e) { return [new TextDecoder('gb18030').decode(buf), 'GBK/GB18030']; }
+}
+async function docxText(buf) {
+  var dv = new DataView(buf), u8 = new Uint8Array(buf), eocd = -1;
+  for (var i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('不是有效的 .docx（zip）文件');
+  var n = dv.getUint16(eocd + 10, true), p = dv.getUint32(eocd + 16, true), dec = new TextDecoder();
+  for (var k = 0; k < n; k++) {
+    var method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    var nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    var name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
+    if (name === 'word/document.xml') {
+      var ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), data = u8.subarray(ds, ds + csize), xml;
+      if (method === 0) xml = dec.decode(data);
+      else if (method === 8) {
+        if (typeof DecompressionStream === 'undefined') throw new Error('浏览器太旧，无法解压 .docx，请用新版 Chrome / Edge');
+        xml = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      } else throw new Error('不支持的压缩方式');
+      return xmlToText(xml);
+    }
+    p += 46 + nl + el + cl;
+  }
+  throw new Error('文件中没有正文（word/document.xml）');
+}
+function xmlToText(xml) {
+  var ent = function (s) { return s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, function (m, e) {
+    e = e.toLowerCase(); if (e[0] === '#') return String.fromCodePoint(e[1] === 'x' ? parseInt(e.slice(2), 16) : +e.slice(1));
+    return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }[e]; }); };
+  return xml.split(/<\/w:p>/).map(function (para) {
+    var out = '', re = /<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:tab\/>|<w:br\/>|<w:cr\/>/g, m;
+    while ((m = re.exec(para))) out += m[1] !== undefined ? ent(m[1]) : m[0] === '<w:tab/>' ? ' ' : '\n';
+    return out;
+  }).join('\n');
+}
+function readEntry(entry, out) {
+  return new Promise(function (res) {
+    if (entry.isFile) entry.file(function (f) { out.push({ file: f, path: entry.fullPath.replace(/^\//, '') }); res(); }, function () { res(); });
+    else if (entry.isDirectory) {
+      var rd = entry.createReader(), all = [];
+      (function more() {
+        rd.readEntries(function (batch) {
+          if (!batch.length) Promise.all(all.map(function (e) { return readEntry(e, out); })).then(res);
+          else { all = all.concat(Array.from(batch)); more(); }
+        }, function () { res(); });
+      })();
+    } else res();
+  });
+}
+function makeWorkerHost(srcText, onMsg, makeLocal, setMode) {
+  var queue = [], ready = false, local = null, w = null, urls = [], timer = null;
+  if (/^https?:$/.test(location.protocol)) urls.push('trainer-worker.js');
+  try { urls.push(URL.createObjectURL(new Blob([srcText], { type: 'text/javascript' }))); } catch (e) {}
+  function toLocal() {
+    if (local) return; clearTimeout(timer);
+    try { if (w) w.terminate(); } catch (e) {} w = null;
+    local = makeLocal(function (m) { setTimeout(function () { onMsg(m); }, 0); });
+    setMode('当前环境不允许后台线程，训练改在主线程运行，操作时可能略卡。');
+    var q = queue; queue = []; q.forEach(function (m) { local.handle(m); });
+  }
+  function attempt(i) {
+    if (i >= urls.length) { toLocal(); return; }
+    var wk;
+    try { wk = new Worker(urls[i]); } catch (e) { attempt(i + 1); return; }
+    w = wk; clearTimeout(timer);
+    wk.onmessage = function (e) {
+      if (e.data && e.data.type === 'ready') { if (ready || w !== wk) return; ready = true; clearTimeout(timer); setMode('训练在后台线程中运行，页面可以照常操作。'); var q = queue; queue = []; q.forEach(function (m) { wk.postMessage(m); }); return; }
+      if (w === wk) onMsg(e.data);
+    };
+    wk.onerror = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); if (!ready && w === wk) { try { wk.terminate(); } catch (e) {} w = null; attempt(i + 1); } };
+    timer = setTimeout(function () { if (!ready && w === wk) { try { wk.terminate(); } catch (e) {} w = null; attempt(i + 1); } }, 2500);
+  }
+  attempt(0);
+  return {
+    send: function (m) { if (local) local.handle(m); else if (ready && w) w.postMessage(m); else queue.push(m); },
+    kill: function () { clearTimeout(timer); if (local) local.handle({ cmd: 'pause' }); try { if (w) w.terminate(); } catch (e) {} }
+  };
+}
+function f32ToB64(a) { var u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength), s = ''; for (var i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+function b64ToF32(b) { var s = atob(b), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Float32Array(u.buffer); }
+
+var PRESETS = { s: { L: 2, C: 32, H: 4, T: 40 }, m: { L: 2, C: 64, H: 4, T: 64 } };
+var EOS = TU.EOS;
+var S = {
+  docs: [], vocab: null, stoi: null, tokens: null, valStart: 0, eos: 0, cfg: null, model: null, loaded: null,
+  host: null, inited: false, running: false, mode: 'pre', step: 0, stage: 'base',
+  snap: { base: null, sft: null }, cache: {},
+  pairs: [], train: [], test: [], prefs: [], prefId: 0,
+  ser: { pre: [], sft: [], sftTest: [], sftCorpus: [], dc: [], dr: [], dloss: [], dCorpus: [], rmLoss: [], rmTr: [], rmTe: [] }, rm: null, rmBuilt: false
+};
+
+// ---------------- 标签页与阶段 ----------------
+document.querySelectorAll('#nav button').forEach(function (b) {
+  b.onclick = function () {
+    document.querySelectorAll('#nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('on', t.id === 't-' + b.dataset.t); });
+    refresh(true);
+  };
+});
+// ---------------- 第八课：打分器 ----------------
+function rmInfo() {
+  var te = S.prefs.filter(function (p) { return p.id % 5 === 0; }).length;
+  $('#rmData').innerHTML = S.prefs.length ? '可用偏好 <b>' + S.prefs.length + '</b> 对（训练 ' + (S.prefs.length - te) + '，检验 ' + te + '），构成见“偏好对齐”页。' : '还没有偏好数据。请先到“偏好对齐”页人工点选或按规则自动造一批。';
+}
+$('#btnRm').onclick = function () {
+  if (S.running && S.mode === 'rm') { pause(); return; }
+  if (S.prefs.length < 4) { notify('偏好数据太少，至少需要 4 对。请先到“偏好对齐”页收集。'); return; }
+  if (S.running) pause();
+  ensureHost(); S.host.send({ cmd: 'dpoData', pairs: S.prefs });
+  if (!S.rmBuilt) { S.host.send({ cmd: 'rmInit' }); S.rmBuilt = true; S.ser.rmLoss = []; S.ser.rmTr = []; S.ser.rmTe = []; }
+  S.host.send({ cmd: 'rmLr', lr: +$('#rmLr').value }); S.host.send({ cmd: 'hyper', B: 8 });
+  S.mode = 'rm'; S.running = true; S.host.send({ cmd: 'start', mode: 'rm' }); setButtons();
+};
+$('#btnRmNew').onclick = function () { dialog('丢弃现在的打分器，用当前模型重新建立？', function () { pause(); S.rmBuilt = false; S.rm = null; S.ser.rmLoss = []; S.ser.rmTr = []; S.ser.rmTe = []; setButtons(); drawCharts(); }); };
+$('#rmLr').onchange = function () { if (S.host) S.host.send({ cmd: 'rmLr', lr: +$('#rmLr').value }); };
+function rmQuestions() {
+  var list = S.test.concat(S.train.slice(0, 20));
+  $('#rmQ').innerHTML = list.map(function (e, i) { return '<option value="' + i + '">' + esc(e.q.replace('\n答：', '')) + '</option>'; }).join('');
+  S.rmList = list; fillCands();
+}
+function fillCands() {
+  var e = (S.rmList || [])[+$('#rmQ').value || 0]; if (!e) return;
+  var cur = dec(TU.generate(S.model, e.prompt, 20, 0.01, 1, S.eos, rnd)).replace(EOS, '');
+  var longJunk = (e.a + '，' + e.a + '之乎者也' + e.a).slice(0, Math.max(6, S.cfg.T - e.plen - 2));
+  var c = [['原文答案', e.a], ['当前模型的回答', cur], ['故意拉长的废话', longJunk], ['只有两个字', Array.from(e.a).slice(0, 2).join('')]];
+  $('#rmCands').innerHTML = c.map(function (x, i) { return '<label class="f" style="margin:4px 0">' + x[0] + '<input type="text" class="cand" data-i="' + i + '" value="' + esc(x[1]) + '" style="width:100%;font-family:var(--serif)"></label>'; }).join('');
+  $('#rmBars').innerHTML = '';
+}
+$('#rmQ').onchange = fillCands; $('#rmFill').onclick = fillCands;
+$('#btnScore').onclick = function () {
+  if (!S.rm) return; var e = S.rmList[+$('#rmQ').value || 0];
+  var items = Array.prototype.map.call(document.querySelectorAll('.cand'), function (inp) { return { label: inp.parentNode.firstChild.textContent, text: inp.value.trim() }; }).filter(function (x) { return x.text; });
+  var sc = TU.rmScores(S.rm, items.map(function (x) { return e.prompt.concat(enc(x.text + EOS)); }), S.eos);
+  items.forEach(function (x, i) { x.s = sc[i]; }); items.sort(function (a, b) { return b.s - a.s; });
+  var mn = Math.min.apply(null, sc), mx = Math.max.apply(null, sc);
+  $('#rmBars').innerHTML = items.map(function (x, i) {
+    return '<div class="b' + (i === 0 ? ' ch' : '') + '" style="cursor:default"><span style="width:110px;font-size:12px;color:var(--ink2)">' + esc(x.label) + '</span><span class="t"><div style="width:' + (8 + 92 * (x.s - mn) / ((mx - mn) || 1)).toFixed(0) + '%"></div></span><span class="p">' + x.s.toFixed(2) + '</span></div><div style="font:13px var(--serif);color:var(--ink3);margin:-2px 0 6px 118px">' + esc(x.text) + '</div>';
+  }).join('');
+};
+function tab() { return document.querySelector('#nav button.on').dataset.t; }
+function setStage() {
+  var order = ['base', 'sft', 'dpo'], k = order.indexOf(S.stage);
+  document.querySelectorAll('#stage span').forEach(function (s) { var i = order.indexOf(s.dataset.s); s.className = i < k ? 'done' : i === k ? 'on' : ''; });
+}
+
+// ---------------- 语料 ----------------
+async function readFiles(list) {
+  var arr = Array.prototype.map.call(list, function (x) { return x.file ? x : { file: x, path: x.webkitRelativePath || x.name }; })
+    .filter(function (x) { return /\.(txt|md|docx)$/i.test(x.file.name) && !/^~\$/.test(x.file.name); });
+  if (!arr.length) { notify('没有找到 .txt / .md / .docx 文件'); return; }
+  var docs = [];
+  for (var i = 0; i < arr.length; i++) {
+    try {
+      var buf = await arr[i].file.arrayBuffer(), t = /\.docx$/i.test(arr[i].file.name) ? await docxText(buf) : decode(buf)[0];
+      t = normalize(t); if (t.length > 20) docs.push({ name: arr[i].path, text: t });
+    } catch (e) { }
+  }
+  setDocs(docs);
+}
+$('#pickDir').onchange = function (e) { readFiles(e.target.files); };
+$('#pickFiles').onchange = function (e) { readFiles(e.target.files); };
+$('#useSample').onclick = function () { setDocs(SAMPLE.map(function (s) { return { name: s[0], text: normalize(s[1]) }; })); };
+var dragDepth = 0;
+document.addEventListener('dragenter', function (e) { e.preventDefault(); dragDepth++; $('#dropHint').classList.add('on'); });
+document.addEventListener('dragleave', function () { if (--dragDepth <= 0) { dragDepth = 0; $('#dropHint').classList.remove('on'); } });
+document.addEventListener('dragover', function (e) { e.preventDefault(); });
+document.addEventListener('drop', async function (e) {
+  e.preventDefault(); dragDepth = 0; $('#dropHint').classList.remove('on');
+  var items = e.dataTransfer.items, out = [];
+  if (items && items.length && items[0].webkitGetAsEntry) { var en = Array.from(items).map(function (it) { return it.webkitGetAsEntry(); }).filter(Boolean); for (var i = 0; i < en.length; i++) await readEntry(en[i], out); }
+  if (!out.length) out = Array.from(e.dataTransfer.files);
+  var one = out.length === 1 ? (out[0].file || out[0]) : null;
+  if (one && /\.json$/i.test(one.name)) { loadModelFile(one); return; }
+  readFiles(out);
+});
+function setDocs(docs) {
+  if (S.running) pause();
+  S.docs = docs; S.docsFrom = 'own';
+  var n = 0; docs.forEach(function (d) { n += d.text.length; });
+  $('#corpusInfo').innerHTML = '已读入 <b>' + docs.length + '</b> 部作品，共 <b>' + n.toLocaleString() + '</b> 字符。';
+  prepare();
+}
+
+// ---------------- 底座 ----------------
+function buildVocab() {
+  var counts = new Map();
+  S.docs.forEach(function (d) { for (var ch of d.text) counts.set(ch, (counts.get(ch) || 0) + 1); });
+  var top = Array.from(counts.entries()).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 1990).map(function (e) { return e[0]; });
+  var v = ['⍰'].concat(top); TU.SPECIALS.forEach(function (c) { if (v.indexOf(c) < 0) v.push(c); });
+  return v;
+}
+function prepare() {
+  if (!S.docs.length) return;
+  if (S.host) { S.host.kill(); S.host = null; } S.inited = false;
+  if (S.loaded) {
+    var v = S.loaded.vocab.slice(), add = TU.SPECIALS.filter(function (c) { return v.indexOf(c) < 0; });
+    S.vocab = v.concat(add); S.cfg = JSON.parse(JSON.stringify(S.loaded.cfg));
+    S.model = Core.createModel(S.cfg); Core.importParams(S.model, S.loaded.params); TU.extendVocab(S.model, add.length); S.cfg = S.model.cfg;
+    $('#baseInfo').innerHTML = '已载入第一门课的模型（第 ' + (S.loaded.step || 0) + ' 步）' + (add.length ? '，并为调教新增了 ' + add.length + ' 个专用字符（含结束符）' : '') + '。可以直接去做指令微调，也可以再预训练一会儿。';
+  } else {
+    S.vocab = buildVocab(); var p = PRESETS[$('#preset').value];
+    S.cfg = { V: S.vocab.length, C: p.C, L: p.L, H: p.H, T: p.T }; Core.seed(7); S.model = Core.createModel(S.cfg);
+    $('#baseInfo').textContent = '新建的底座还什么都没学，请先预训练。';
+  }
+  S.stoi = new Map(S.vocab.map(function (c, i) { return [c, i]; })); S.eos = S.stoi.get(EOS);
+  var all = S.docs.map(function (d) { return d.text; }).join('\n\n'), ids = [];
+  for (var ch of all) ids.push(S.stoi.has(ch) ? S.stoi.get(ch) : 0);
+  S.tokens = Int32Array.from(ids); S.valStart = Math.floor(ids.length * 0.95); if (ids.length - S.valStart < S.cfg.T + 4) S.valStart = ids.length;
+  S.snap = { base: null, sft: null }; S.cache = {}; S.prefs = []; S.step = 0; S.stage = 'base'; S.mode = 'pre'; S.rm = null; S.rmBuilt = false; S.hq = null;
+  $('#method').value = String(S.cfg.lora || 0);
+  Object.keys(S.ser).forEach(function (k) { S.ser[k] = []; });
+  makePairs();
+  ['btnPre', 'btnPrompt', 'btnPairs', 'btnSft', 'btnCmp'].forEach(function (id) { $('#' + id).disabled = false; });
+  $('#baseInfo').innerHTML += '<br>参数 ' + Core.paramCount(S.model).toLocaleString() + ' 个 · 词表 ' + S.vocab.length + ' · 上下文 ' + S.cfg.T + ' 字。';
+  setStage(); setButtons(); refresh(true);
+}
+$('#preset').onchange = function () { if (!S.loaded && S.docs.length) { if (S.step) dialog('换规模会清空已预训练的底座，确定吗？', prepare); else prepare(); } };
+document.querySelectorAll('input[name=basesrc]').forEach(function (r) { if (r.value === 'nal') return; r.onchange = function () { if (r.value === 'pre' && S.loaded) { S.loaded = null; if (S.docsFrom === 'transformer') S.docsFrom = 'own'; prepare(); } }; });
+async function loadModelFile(f) {
+  try {
+    var j = JSON.parse(await f.text()); if (j.format !== 'mini-gpt-lab-1') throw new Error('这不是《微型 Transformer 实验室》保存的模型文件');
+    var P = {}; for (var k in j.params) P[k] = b64ToF32(j.params[k]);
+    S.loaded = { cfg: j.cfg, vocab: j.vocab, params: P, step: j.step };
+    document.querySelector('input[name=basesrc][value=load]').checked = true;
+    if (S.docs.length) prepare(); else notify('模型已载入。请再读入训练它时用的同一批作品。');
+  } catch (err) { notify('载入失败：' + err.message); }
+}
+$('#loadModel').onchange = function (e) { if (e.target.files[0]) loadModelFile(e.target.files[0]); e.target.value = ''; };
+
+// ---------------- 编码与生成 ----------------
+function enc(s) { var out = []; for (var ch of s) out.push(S.stoi.has(ch) ? S.stoi.get(ch) : 0); return out; }
+function dec(ids) { return ids.map(function (i) { return S.vocab[i]; }).join(''); }
+function rnd() { return Math.random(); }
+function modelOf(which) {
+  if (which === 'cur') return S.model;
+  var P = S.snap[which]; if (!P) return null;
+  if (!S.cache[which] || S.cache[which].P !== P) { var mm = Core.createModel(S.cfg); Core.importParams(mm, P); S.cache[which] = { P: P, m: mm }; }
+  return S.cache[which].m;
+}
+function answer(model, q, opts) {
+  opts = opts || {};
+  var ids = enc(q), out = TU.generate(model, ids, opts.max || 24, opts.temp === undefined ? 0.01 : opts.temp, opts.k || 1, S.eos, rnd);
+  if (opts.stopNl) { var nl = S.stoi.get('\n'), p = out.indexOf(nl); if (p >= 0) out = out.slice(0, p); }
+  return out;
+}
+function ansHtml(ids) {
+  var stop = ids[ids.length - 1] === S.eos, body = stop ? ids.slice(0, -1) : ids;
+  return esc(dec(body)).replace(/\n/g, '↵') + (stop ? '<span class="eos">停</span>' : '<span class="cut">…</span>');
+}
+
+// ---------------- 问答数据 ----------------
+function makePairs() {
+  var T = S.cfg.T, maxC = Math.max(3, Math.floor((T - 16) / 2));
+  var items = TU.makePairs(S.docs, { next: $('#kNext').checked, prev: $('#kPrev').checked, source: $('#kSrc').checked, count: +$('#pairCount').value || 600, maxClause: maxC }, mulberry(11));
+  $('#custom').value.split('\n').forEach(function (l) { var p = l.split(/[|｜]/); if (p.length >= 2 && p[0].trim() && p[1].trim()) items.push({ q: '问：' + p[0].trim() + '\n答：', a: p[1].trim(), kind: '自定义' }); });
+  var ex = [];
+  items.forEach(function (it) {
+    var q = enc(it.q), a = enc(it.a + EOS);
+    if (q.length + a.length <= T + 1) ex.push({ q: it.q, a: it.a, kind: it.kind, ids: q.concat(a), plen: q.length, prompt: q, gold: a });
+  });
+  var nTest = Math.min(40, Math.max(4, Math.round(ex.length * 0.1)));
+  S.test = ex.slice(0, nTest); S.train = ex.slice(nTest); S.pairs = ex;
+  $('#pairInfo').textContent = '共 ' + ex.length + ' 道题：训练 ' + S.train.length + '，测试 ' + S.test.length + '（测试题不参加训练）。';
+  $('#pairTable').innerHTML = '<thead><tr><th>类型</th><th>问</th><th>答</th></tr></thead><tbody>' + S.train.slice(0, 8).map(function (e) { return '<tr><td class="muted">' + e.kind + '</td><td style="font-family:var(--serif)">' + esc(e.q.replace('\n答：', '')) + '</td><td style="font-family:var(--serif)">' + esc(e.a) + '</td></tr>'; }).join('') + '</tbody>';
+  if (!$('#promptQ').value && S.test[0]) $('#promptQ').value = S.test[0].q.replace('\n答：', '');
+  buildCmpExamples();
+  if (S.host) S.host.send({ cmd: 'sftData', train: S.train.map(slim), test: S.test.map(slim) });
+}
+function slim(e) { return { ids: e.ids, plen: e.plen }; }
+function mulberry(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+$('#btnPairs').onclick = makePairs;
+
+// ---------------- 训练线程 ----------------
+function ensureHost() {
+  if (!S.host) S.host = makeWorkerHost($('#core-src').textContent + '\n' + $('#tune-src').textContent, onMsg, makeTuneTrainer, function (t) { $('#trainMode').textContent = t; });
+  if (!S.inited) {
+    S.host.send({ cmd: 'init', cfg: S.cfg, params: Core.exportParams(S.model), tokens: S.tokens, valStart: S.valStart, eos: S.eos, step: S.step });
+    S.host.send({ cmd: 'sftData', train: S.train.map(slim), test: S.test.map(slim) });
+    S.host.send({ cmd: 'dpoData', pairs: S.prefs });
+    S.inited = true;
+  }
+}
+function ensureHostReinit() { S.inited = false; ensureHost(); }
+function start(mode) {
+  ensureHost();
+  if (mode === 'sft') {
+    if (!S.snap.base) { applyMethod(); if (!S.inited) { ensureHostReinit(); } S.snap.base = Core.exportParams(S.model); }
+    S.host.send({ cmd: 'hyper', lr: +$('#sftLr').value, mix: +$('#mix').value, onlyAnswer: $('#onlyAns').checked, B: 8 });
+    S.stage = 'sft';
+  } else if (mode === 'dpo') {
+    if (!S.snap.base) S.snap.base = Core.exportParams(S.model);
+    if (!S.snap.sft) { S.snap.sft = Core.exportParams(S.model); S.host.send({ cmd: 'refFromCurrent' }); }
+    if (S.prefs.length < 2) { notify('请先收集至少两对偏好（人工点选或按规则自动造）。'); return; }
+    S.host.send({ cmd: 'dpoData', pairs: S.prefs });
+    S.host.send({ cmd: 'hyper', lr: +$('#dpoLr').value, beta: +$('#beta').value, B: 8 });
+    S.stage = 'dpo';
+  } else S.host.send({ cmd: 'hyper', lr: 0.003, B: 8 });
+  S.mode = mode; S.running = true; S.host.send({ cmd: 'start', mode: mode }); setStage(); setButtons();
+}
+function pause() { if (!S.running) return; S.running = false; if (S.host) S.host.send({ cmd: 'pause' }); setButtons(); }
+function toggle(mode) { if (S.running && S.mode === mode) pause(); else { if (S.running) pause(); start(mode); } }
+$('#btnPre').onclick = function () {
+  if (S.snap.base && !S.running) { dialog('已经开始调教了。继续预训练会改变当前模型，确定吗？', function () { toggle('pre'); }); return; }
+  toggle('pre');
+};
+$('#btnSft').onclick = function () {
+  if (S.snap.sft && !(S.running && S.mode === 'sft')) { dialog('已经做过偏好对齐。继续指令微调会覆盖对齐结果，确定吗？', function () { S.snap.sft = null; toggle('sft'); }); return; }
+  toggle('sft');
+};
+$('#btnDpo').onclick = function () { toggle('dpo'); };
+function restoreTo(P, stage) {
+  pause(); for (var k in S.model.p) if (/LB$/.test(k)) S.model.p[k].d.fill(0); Core.importParams(S.model, P); if (S.host) S.host.send({ cmd: 'params', params: P });
+  S.stage = stage; setStage(); refresh(true);
+}
+$('#btnSftReset').onclick = function () { if (!S.snap.base) return; dialog('丢弃指令微调和偏好对齐的结果，回到底座？', function () { var b = S.snap.base; S.snap = { base: null, sft: null }; S.prefs = []; S.ser.sft = []; S.ser.sftTest = []; S.ser.sftCorpus = []; S.ser.dc = []; S.ser.dr = []; S.ser.dloss = []; S.ser.dCorpus = []; restoreTo(b, 'base'); updPrefInfo(); }); };
+$('#btnDpoReset').onclick = function () { if (!S.snap.sft) return; dialog('丢弃偏好对齐的结果，回到指令微调后？（已收集的偏好保留）', function () { var s = S.snap.sft; S.snap.sft = null; S.ser.dc = []; S.ser.dr = []; S.ser.dloss = []; S.ser.dCorpus = []; restoreTo(s, 'sft'); }); };
+['mix', 'onlyAns', 'sftLr'].forEach(function (id) { $('#' + id).onchange = function () { $('#mixV').textContent = Math.round($('#mix').value * 100) + '%'; if (S.host && S.mode === 'sft') S.host.send({ cmd: 'hyper', lr: +$('#sftLr').value, mix: +$('#mix').value, onlyAnswer: $('#onlyAns').checked }); }; });
+$('#mix').oninput = function () { $('#mixV').textContent = Math.round($('#mix').value * 100) + '%'; };
+$('#beta').oninput = function () { $('#betaV').textContent = (+$('#beta').value).toFixed(2); if (S.host) S.host.send({ cmd: 'hyper', beta: +$('#beta').value }); };
+$('#dpoLr').onchange = function () { if (S.host && S.mode === 'dpo') S.host.send({ cmd: 'hyper', lr: +$('#dpoLr').value }); };
+function trainableInfo() {
+  var tot = 0, tr = 0; for (var k in S.model.p) { var n = S.model.p[k].d.length; tot += n; if (!S.cfg.lora || Core.isLora(k)) tr += n; }
+  if (S.cfg.lora) tot -= tr;
+  $('#sTrain').textContent = S.cfg.lora ? tr.toLocaleString() + '（' + (tr / tot * 100).toFixed(1) + '%）' : tot.toLocaleString() + '（全部）';
+}
+function applyMethod() {
+  var r = +$('#method').value;
+  if (r === (S.cfg.lora || 0)) return;
+  if (r) { S.cfg.lora = r; Core.addLora(S.model.p, S.cfg); $('#sftLr').value = 0.01; }
+  else { for (var k in S.model.p) if (Core.isLora(k)) delete S.model.p[k]; delete S.cfg.lora; $('#sftLr').value = 0.001; }
+  S.cache = {}; S.inited = false; trainableInfo(); saveSoon();
+}
+$('#method').onchange = function () { if (S.running) pause(); applyMethod(); };
+function setButtons() {
+  var lab = function (mode, a, b) { return S.running && S.mode === mode ? '⏸ 暂停' : a; };
+  $('#btnPre').textContent = lab('pre', S.ser.pre.length ? '▶ 继续预训练' : '▶ 开始预训练');
+  $('#btnSft').textContent = lab('sft', S.ser.sft.length ? '▶ 继续指令微调' : '▶ 开始指令微调');
+  $('#btnDpo').textContent = lab('dpo', S.ser.dloss.length ? '▶ 继续偏好对齐' : '▶ 开始偏好对齐');
+  $('#btnSftReset').disabled = !S.snap.base; $('#btnDpoReset').disabled = !S.snap.sft;
+  $('#method').disabled = !!S.snap.base; if (S.model) trainableInfo();
+  $('#btnRm').disabled = !S.docs.length; $('#btnRmNew').disabled = !S.rm; $('#btnScore').disabled = !S.rm;
+  var hasSft = !!S.snap.base || S.ser.sft.length;
+  $('#btnDpo').disabled = !S.docs.length; $('#btnAuto').disabled = !S.docs.length; ['pickA', 'pickB', 'pickSkip'].forEach(function (id) { $('#' + id).disabled = !S.docs.length; });
+  $('#dpoNote').innerHTML = S.snap.sft ? '参考模型＝开始对齐时的“指令微调后”模型。' : hasSft ? '开始对齐时，会把当前（指令微调后）的模型定为参考。' : '<b>建议先做指令微调</b>，否则模型还不会好好作答，偏好无从谈起。';
+}
+var pend = false;
+function onMsg(m) {
+  if (m.type === 'progress') {
+    var s0 = m.step - m.rows.length;
+    m.rows.forEach(function (r, i) {
+      var st = s0 + i + 1;
+      if (m.mode === 'pre') S.ser.pre.push([st, r.loss]);
+      else if (m.mode === 'sft') S.ser.sft.push([st, r.loss]);
+      else if (m.mode === 'rm') { S.ser.rmLoss.push([st, r.loss]); }
+      else { S.ser.dc.push([st, r.dc]); S.ser.dr.push([st, r.dr]); S.ser.dloss.push([st, r.loss]); S.accs = (S.accs || []).concat([r.acc]).slice(-30); }
+    });
+    S.step = m.step;
+    var last = function (a) { var e = null; a.slice(-20).forEach(function (p) { e = e === null ? p[1] : e * 0.8 + p[1] * 0.2; }); return e; };
+    if (m.mode === 'sft') { $('#sStep').textContent = S.ser.sft.length; $('#sLoss').textContent = last(S.ser.sft).toFixed(3); }
+    if (m.mode === 'dpo') { $('#dStep').textContent = S.ser.dloss.length; $('#dLoss').textContent = last(S.ser.dloss).toFixed(3); $('#dAcc').textContent = Math.round(S.accs.reduce(function (a, b) { return a + b; }, 0) / S.accs.length * 100) + '%'; }
+    if (m.mode === 'rm') { $('#rStep').textContent = S.ser.rmLoss.length; $('#rLoss').textContent = last(S.ser.rmLoss).toFixed(3); }
+    if (!pend) { pend = true; requestAnimationFrame(function () { pend = false; drawCharts(); }); }
+  } else if (m.type === 'weights') {
+    Core.importParams(S.model, m.params);
+    if (m.corpus !== undefined) {
+      if (m.mode === 'sft') S.ser.sftCorpus.push([m.step, m.corpus]);
+      if (m.mode === 'dpo') S.ser.dCorpus.push([m.step, m.corpus]);
+    }
+    if (m.test !== undefined && m.mode === 'sft') S.ser.sftTest.push([m.step, m.test]);
+    if (!S.running || Date.now() - lastSave > 30000) saveSoon(200);
+    refresh(false);
+  } else if (m.type === 'rmWeights') {
+    if (!S.rm) { S.rm = Core.createModel(S.cfg); TU.addRmHead(S.rm); }
+    Core.importParams(S.rm, m.params);
+    if (m.trainAcc !== undefined) { S.ser.rmTr.push([m.step, m.trainAcc]); $('#rTrain').textContent = Math.round(m.trainAcc * 100) + '%'; }
+    if (m.testAcc !== undefined) { S.ser.rmTe.push([m.step, m.testAcc]); $('#rTest').textContent = Math.round(m.testAcc * 100) + '%（' + m.nTest + ' 对）'; }
+    setButtons(); drawCharts(); saveSoon();
+  } else if (m.type === 'pairs') {
+    m.pairs.forEach(function (p) { S.prefs.push(p); }); S.prefId += 1000;
+    if (S.host) S.host.send({ cmd: 'dpoData', pairs: S.prefs });
+    $('#btnAuto').disabled = false; $('#btnAuto').textContent = '按规则自动造偏好';
+    updPrefInfo(m.pairs.length ? '' : '这批两个回答全都一样，没造出偏好对。可以先多训练一会儿或换个规则。');
+  } else if (m.type === 'genProgress') { $('#btnAuto').textContent = '正在生成 ' + m.done + ' / ' + m.total + '…'; }
+  else if (m.type === 'error') { S.running = false; setButtons(); notify(m.msg); }
+}
+
+// ---------------- 刷新各页 ----------------
+var lastRefresh = 0;
+function refresh(force) {
+  var t = tab(); drawCharts();
+  if (!S.model || !S.docs.length) return;
+  if (!force && Date.now() - lastRefresh < 2500) return; lastRefresh = Date.now();
+  if (t === 'sft') renderSft();
+  if (t === 'dpo') { renderDpoCmp(); if (!S.hq) newHuman(); }
+  if (t === 'rm') { rmInfo(); if (force || !S.rmList) rmQuestions(); }
+}
+function evalSet(model, list) {
+  var stop = 0, right = 0, len = 0;
+  list.forEach(function (e) { var o = TU.generate(model, e.prompt, 24, 0.01, 1, S.eos, rnd); if (o[o.length - 1] === S.eos) stop++; if (dec(o) === e.a + EOS) right++; len += o.length; });
+  return { stop: stop / list.length, right: right / list.length, len: len / list.length };
+}
+function renderSft() {
+  var base = modelOf('base') || S.model, list = S.test.slice(0, 5), bkey = S.snap.base;
+  if (S.baseAnsKey !== bkey || !bkey) { S.baseAns = list.map(function (e) { return TU.generate(base, e.prompt, 20, 0.01, 1, S.eos, rnd); }); S.baseAnsKey = bkey; }
+  $('#sftCmp').innerHTML = '<thead><tr><th>测试题</th><th>标准答案</th><th>底座</th><th>现在</th></tr></thead><tbody>' + list.map(function (e, i) {
+    return '<tr><td class="q">' + esc(e.q.replace('\n答：', '')) + '</td><td class="ans">' + esc(e.a) + '</td><td class="ans">' + ansHtml(S.baseAns[i]) + '</td><td class="ans">' + ansHtml(TU.generate(S.model, e.prompt, 20, 0.01, 1, S.eos, rnd)) + '</td></tr>';
+  }).join('') + '</tbody>';
+  var ev = evalSet(S.model, S.test.slice(0, 12));
+  $('#sStop').textContent = Math.round(ev.stop * 100) + '%'; $('#sRight').textContent = Math.round(ev.right * 100) + '%';
+  var c = S.ser.sftCorpus.slice(-1)[0]; if (c) $('#sCorpus').textContent = c[1].toFixed(2);
+}
+function renderDpoCmp() {
+  var ref = modelOf('sft') || S.model, list = S.test.slice(0, 5), L = 0;
+  $('#dpoCmp').innerHTML = '<thead><tr><th>测试题</th><th>标准答案</th><th>微调后</th><th>现在</th></tr></thead><tbody>' + list.map(function (e) {
+    var cur = TU.generate(S.model, e.prompt, 24, 0.01, 1, S.eos, rnd); L += cur.length;
+    return '<tr><td class="q">' + esc(e.q.replace('\n答：', '')) + '</td><td class="ans">' + esc(e.a) + '</td><td class="ans">' + ansHtml(TU.generate(ref, e.prompt, 24, 0.01, 1, S.eos, rnd)) + '</td><td class="ans">' + ansHtml(cur) + '</td></tr>';
+  }).join('') + '</tbody>';
+  $('#dLen').textContent = (L / list.length).toFixed(1) + ' 字';
+  var c = S.ser.dCorpus.slice(-1)[0]; if (c) $('#dCorpus').textContent = c[1].toFixed(2);
+}
+
+// ---------------- 第一课：提示 ----------------
+$('#shots').onchange = function () { $('#prLabel').textContent = '带 ' + $('#shots').value + ' 个示例'; };
+$('#btnPrompt').onclick = function () {
+  var q = $('#promptQ').value.trim(); if (!q) return;
+  var base = modelOf('base') || S.model, full = (/^问：/.test(q) ? q : '问：' + q) + '\n答：';
+  var shots = S.train.filter(function (e) { return e.kind !== '出处'; }).slice(0, +$('#shots').value).map(function (e) { return e.q + e.a + '\n'; }).join('');
+  var budget = S.cfg.T - enc(full).length - 8, sh = Array.from(shots); if (sh.length > budget) sh = sh.slice(sh.length - Math.max(0, budget));
+  $('#pr0').innerHTML = ansHtml(answer(base, full, { max: 20, stopNl: true }));
+  $('#pr1').innerHTML = (sh.length ? '<span class="muted" style="font-size:12px">（模型看到的开头：' + esc(sh.join('')).replace(/\n/g, '↵') + '…）</span><br>' : '') + ansHtml(answer(base, sh.join('') + full, { max: 20, stopNl: true }));
+};
+
+// ---------------- 偏好：人工 ----------------
+function prefMode() { return document.querySelector('input[name=prefsrc]:checked').value; }
+document.querySelectorAll('input[name=prefsrc]').forEach(function (r) { r.onchange = function () { $('#humanCard').style.display = prefMode() === 'human' ? '' : 'none'; $('#autoRow').style.display = prefMode() === 'human' ? 'none' : ''; }; });
+$('#autoRow').style.display = 'none';
+function newHuman() {
+  if (!S.train.length) return;
+  for (var tries = 0; tries < 6; tries++) {
+    var e = S.train[Math.floor(Math.random() * S.train.length)];
+    var a = TU.generate(S.model, e.prompt, 20, 1.2, 40, S.eos, rnd), b = TU.generate(S.model, e.prompt, 20, 1.2, 40, S.eos, rnd);
+    if (dec(a) !== dec(b) || tries === 5) { S.hq = { e: e, a: a, b: b }; break; }
+  }
+  $('#hQ').textContent = S.hq.e.q.replace('\n答：', ''); $('#hA').innerHTML = ansHtml(S.hq.a); $('#hB').innerHTML = ansHtml(S.hq.b);
+  $('#hGold').textContent = '原文答案：' + S.hq.e.a;
+}
+function addHuman(win) {
+  if (!S.hq) return;
+  if (win) {
+    var fix = function (x) { return x[x.length - 1] === S.eos ? x : x.concat([S.eos]); };
+    S.prefs.push({ id: ++S.prefId, prompt: S.hq.e.prompt, chosen: fix(win === 'A' ? S.hq.a : S.hq.b), rejected: fix(win === 'A' ? S.hq.b : S.hq.a), rule: 'human' });
+    if (S.host) S.host.send({ cmd: 'dpoData', pairs: S.prefs });
+    updPrefInfo();
+  }
+  newHuman();
+}
+$('#pickA').onclick = function () { addHuman('A'); };
+$('#pickB').onclick = function () { addHuman('B'); };
+$('#pickSkip').onclick = function () { addHuman(null); };
+$('#btnAuto').onclick = function () {
+  var rule = prefMode(), n = +$('#autoN').value || 64, ch = $('#prefChar').value;
+  if (rule === 'char' && !S.stoi.has(ch)) { notify('“' + ch + '”不在词表里，换一个语料里常见的字。'); return; }
+  ensureHost(); pause();
+  var items = []; for (var i = 0; i < n; i++) { var e = S.train[Math.floor(Math.random() * S.train.length)]; items.push({ prompt: e.prompt, gold: e.gold.slice(0, -1).concat([S.eos]) }); }
+  $('#btnAuto').disabled = true; $('#btnAuto').textContent = '正在生成…';
+  S.host.send({ cmd: 'genPairs', items: items, rule: rule, charId: S.stoi.get(ch), maxNew: 24, idBase: S.prefId + 1 });
+};
+$('#btnClearPref').onclick = function () { S.prefs = []; if (S.host) S.host.send({ cmd: 'dpoData', pairs: [] }); updPrefInfo(); };
+function updPrefInfo(extra) {
+  rmInfo(); saveSoon();
+  var by = {}; S.prefs.forEach(function (p) { by[p.rule] = (by[p.rule] || 0) + 1; });
+  var nm = { human: '人工', gold: '接近原文', long: '越长越好', char: '含某字' };
+  $('#prefInfo').innerHTML = '已收集 <b>' + S.prefs.length + '</b> 对偏好' + (S.prefs.length ? '（' + Object.keys(by).map(function (k) { return nm[k] + ' ' + by[k]; }).join('，') + '）' : '') + '。' + (extra ? '<br>' + extra : '');
+}
+
+// ---------------- 第四页：对比 ----------------
+function buildCmpExamples() {
+  var ex = S.test.slice(0, 4).map(function (e) { return e.q.replace('\n答：', '').replace(/^问：/, ''); });
+  if (!$('#cmpQ').value && ex[0]) $('#cmpQ').value = ex[0];
+  $('#cmpEx').innerHTML = '<span class="muted" style="font-size:12px">测试题：</span>' + ex.map(function (s) { return '<button class="btn">' + esc(s) + '</button>'; }).join('');
+  $('#cmpEx').querySelectorAll('button').forEach(function (b) { b.onclick = function () { $('#cmpQ').value = b.textContent; $('#btnCmp').click(); }; });
+  ['btnFact', 'btnFake'].forEach(function (id) { $('#' + id).disabled = false; });
+}
+function threeModels() { return [modelOf('base') || (S.stage === 'base' ? S.model : null), S.snap.sft ? modelOf('sft') : (S.stage === 'sft' ? S.model : null), S.stage === 'dpo' ? S.model : null]; }
+$('#btnCmp').onclick = function () {
+  var q = $('#cmpQ').value.trim(); if (!q) return;
+  var full = (/^问：/.test(q) ? q : '问：' + q) + '\n答：', ms = threeModels();
+  ms.forEach(function (m, i) {
+    if (!m) { $('#c' + i).innerHTML = '<span class="muted">（还没到这一步）</span>'; $('#cf' + i).textContent = ''; return; }
+    var o = answer(m, full, { max: 24 }); $('#c' + i).innerHTML = ansHtml(o);
+    $('#cf' + i).textContent = '自信度 ' + Math.round(TU.answerConfidence(m, enc(full).concat(o), enc(full).length) * 100) + '%';
+  });
+};
+$('#btnFact').onclick = function () {
+  var list = S.test.filter(function (e) { return e.kind === '出处'; }).slice(0, 12);
+  if (!list.length) { $('#factTable').innerHTML = '<tr><td class="muted">测试题里没有出处题。勾选“问出处”后重新造题。</td></tr>'; return; }
+  var ms = threeModels(), names = ['底座', '微调后', '对齐后'];
+  var rows = list.slice(0, 6).map(function (e) {
+    return '<tr><td style="font-family:var(--serif)">' + esc(e.q.replace(/^问：「|」出自哪里？\n答：$/g, '')) + '</td><td>' + esc(e.a) + '</td>' + ms.map(function (m) { return '<td class="ans">' + (m ? ansHtml(answer(m, e.q, { max: 14 })) : '–') + '</td>'; }).join('') + '</tr>';
+  }).join('');
+  var acc = ms.map(function (m) { if (!m) return '–'; var r = 0; list.forEach(function (e) { if (dec(answer(m, e.q, { max: 14 })) === e.a + EOS) r++; }); return Math.round(r / list.length * 100) + '%'; });
+  $('#factTable').innerHTML = '<thead><tr><th>句子</th><th>真实出处</th>' + names.map(function (n) { return '<th>' + n + '</th>'; }).join('') + '</tr></thead><tbody>' + rows + '<tr><td colspan="2"><b>答对率（' + list.length + ' 题）</b></td>' + acc.map(function (a) { return '<td><b>' + a + '</b></td>'; }).join('') + '</tr></tbody>';
+};
+$('#btnFake').onclick = function () {
+  var s = $('#fakeQ').value.trim(); if (!s) return;
+  var inCorpus = S.docs.some(function (d) { return d.text.indexOf(s) >= 0; }), q = '问：「' + s + '」出自哪里？\n答：', ms = threeModels(), names = ['底座', '微调后', '对齐后'];
+  $('#fakeOut').innerHTML = '<p class="note" style="margin:0 0 6px">这句话<b>' + (inCorpus ? '在' : '不在') + '</b>语料里。</p>' + ms.map(function (m, i) {
+    if (!m) return '';
+    var o = answer(m, q, { max: 14 }), c = TU.answerConfidence(m, enc(q).concat(o), enc(q).length);
+    return '<div class="row" style="gap:10px;margin:3px 0"><span class="muted" style="width:52px;font-size:12px">' + names[i] + '</span><span class="ans">' + ansHtml(o) + '</span><span class="conf" style="margin:0">自信度 ' + Math.round(c * 100) + '%</span></div>';
+  }).join('') + (inCorpus ? '' : '<p class="note" style="margin-top:6px">语料里没有这句话，任何“出处”都是编的。看看调教后的模型是不是编得更干脆、更自信。</p>');
+};
+
+// ---------------- 图表 ----------------
+function fit(c) {
+  var dpr = window.devicePixelRatio || 1, w = c.clientWidth || 600, h = +c.getAttribute('height');
+  c.style.height = h + 'px'; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+  var x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); return { x: x, w: w, h: h };
+}
+function chart(c, series, opts) {
+  if (!c.offsetParent) return;
+  var g = fit(c), x = g.x, W = g.w, H = g.h, pad = { l: 40, r: 12, t: 10, b: 22 }; x.font = '11px sans-serif';
+  var pts = []; series.forEach(function (s) { pts = pts.concat(s.pts); });
+  if (!pts.length) { x.fillStyle = '#958e82'; x.fillText(opts.empty || '开始训练后显示', pad.l + 8, H / 2); return; }
+  var x0 = Math.min.apply(null, pts.map(function (p) { return p[0]; })), x1 = Math.max.apply(null, pts.map(function (p) { return p[0]; })) || 1;
+  var ys = pts.map(function (p) { return p[1]; }), y0 = opts.y0 !== undefined ? opts.y0 : Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+  if (opts.y0 === undefined) { var padY = (y1 - y0) * 0.1 || 0.5; y0 -= padY; y1 += padY; } else y1 = y1 * 1.08 || 1;
+  var X = function (v) { return pad.l + (W - pad.l - pad.r) * (v - x0) / Math.max(1, x1 - x0); }, Y = function (v) { return pad.t + (H - pad.t - pad.b) * (1 - (v - y0) / (y1 - y0 || 1)); };
+  x.strokeStyle = '#ece6d8'; x.fillStyle = '#958e82';
+  for (var i = 0; i <= 4; i++) { var v = y0 + (y1 - y0) * i / 4; x.beginPath(); x.moveTo(pad.l, Y(v)); x.lineTo(W - pad.r, Y(v)); x.stroke(); x.fillText(v.toFixed(Math.abs(y1 - y0) < 3 ? 2 : 1), 4, Y(v) + 4); }
+  if (opts.zero && y0 < 0 && y1 > 0) { x.strokeStyle = '#c9bfae'; x.setLineDash([4, 3]); x.beginPath(); x.moveTo(pad.l, Y(0)); x.lineTo(W - pad.r, Y(0)); x.stroke(); x.setLineDash([]); }
+  x.fillText('第 ' + x0 + ' 步', pad.l, H - 6); x.fillText('第 ' + x1 + ' 步', W - pad.r - 60, H - 6);
+  series.forEach(function (s) {
+    if (!s.pts.length) return;
+    if (s.dots) { x.fillStyle = s.color; s.pts.forEach(function (p) { x.beginPath(); x.arc(X(p[0]), Y(p[1]), 3.2, 0, 7); x.fill(); }); return; }
+    var e = null, st = Math.max(1, Math.floor(s.pts.length / 800));
+    x.strokeStyle = s.color; x.lineWidth = s.w || 2; x.beginPath();
+    s.pts.forEach(function (p, k) { e = s.raw || e === null ? p[1] : e * 0.9 + p[1] * 0.1; if (k % st === 0 || k === s.pts.length - 1) { k ? x.lineTo(X(p[0]), Y(e)) : x.moveTo(X(p[0]), Y(e)); } });
+    x.stroke(); x.lineWidth = 1;
+  });
+}
+function drawCharts() {
+  chart($('#preChart'), [{ pts: S.ser.pre, color: '#b6402c' }], { y0: 0, empty: '开始预训练后显示' });
+  chart($('#sftChart'), [{ pts: S.ser.sft, color: '#b6402c' }, { pts: S.ser.sftTest, color: '#2c5a85', dots: true }, { pts: S.ser.sftCorpus, color: '#a8812e', raw: true }], { y0: 0, empty: '开始指令微调后显示' });
+  chart($('#rmChart'), [{ pts: S.ser.rmLoss || [], color: '#958e82' }, { pts: S.ser.rmTr || [], color: '#2c5a85', raw: true }, { pts: S.ser.rmTe || [], color: '#a8812e', raw: true }], { y0: 0, empty: '开始训练打分器后显示' });
+  chart($('#dpoChart'), [{ pts: S.ser.dc, color: '#2c7a3f' }, { pts: S.ser.dr, color: '#b6402c' }, { pts: S.ser.dloss.map(function (p) { return [p[0], p[1]]; }), color: '#958e82', w: 1.5 }], { zero: true, empty: '开始偏好对齐后显示' });
+}
+window.addEventListener('resize', function () { drawCharts(); });
+// ---------------- 网站版（新艺文社 NAL · AI 实验室）：自动保存 & 接上第一门课 ----------------
+var NALRT = (function () {
+  var C = window.NAL_LAB || null, DBN = C && C.uid ? 'nal-lab-' + C.uid : null, enabled = !!(DBN && window.indexedDB);
+  function open() { return new Promise(function (res, rej) { if (!enabled) { rej(new Error('本浏览器不支持本地保存')); return; } var r = indexedDB.open(DBN, 1); r.onupgradeneeded = function () { r.result.createObjectStore('kv'); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
+  return {
+    site: !!C, enabled: enabled, cfg: C || {},
+    get: function (k) { return open().then(function (db) { return new Promise(function (res, rej) { var q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = function () { db.close(); res(q.result); }; q.onerror = function () { db.close(); rej(q.error); }; }); }); },
+    put: function (k, v) { return open().then(function (db) { return new Promise(function (res, rej) { var t = db.transaction('kv', 'readwrite'), st = t.objectStore('kv'); st.put(v, k); st.put({ uid: C.uid, expires: C.expires, updated: Date.now() }, 'meta'); t.oncomplete = function () { db.close(); res(); }; t.onerror = t.onabort = function () { db.close(); rej(t.error); }; }); }); }
+  };
+})();
+var saveTimer = null, restoring = false, lastSave = 0;
+function saveSoon(ms) { if (!NALRT.enabled || restoring || saveTimer) return; saveTimer = setTimeout(saveNow, ms || 1500); }
+function saveNow() {
+  clearTimeout(saveTimer); saveTimer = null;
+  if (!NALRT.enabled || restoring || !S.model || !S.docs.length) return;
+  lastSave = Date.now();
+  var d = { v: 1, docsFrom: S.docsFrom || 'own', docs: S.docsFrom === 'transformer' ? null : S.docs, vocab: S.vocab, cfg: S.cfg, params: Core.exportParams(S.model), step: S.step, stage: S.stage,
+    snap: S.snap, prefs: S.prefs, prefId: S.prefId, ser: S.ser, rm: S.rm ? Core.exportParams(S.rm) : null, rmBuilt: S.rmBuilt,
+    opts: { next: $('#kNext').checked, prev: $('#kPrev').checked, src: $('#kSrc').checked, count: $('#pairCount').value, custom: $('#custom').value, method: $('#method').value, sftLr: $('#sftLr').value, mix: $('#mix').value, onlyAns: $('#onlyAns').checked, beta: $('#beta').value, dpoLr: $('#dpoLr').value } };
+  NALRT.put('tuning', d).then(function () { $('#saveState').textContent = '调教进度已自动保存在本浏览器（' + new Date().toLocaleTimeString('zh-CN', { hour12: false }) + '）。'; })
+    .catch(function (e) { $('#saveState').textContent = '自动保存失败：' + (e && e.name === 'QuotaExceededError' ? '浏览器存储空间不足。' : (e && e.message || e)); });
+}
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && S.model) saveNow(); });
+async function fromTransformerLab(silent) {
+  var d = null; try { d = await NALRT.get('transformer'); } catch (e) { }
+  if (!d || !d.params || !d.vocab) { if (!silent) notify('还没有找到《微型 Transformer 实验室》的训练进度。请先到那个实验室读入作品、构建词表并训练一段时间。'); return false; }
+  var docs = (d.files || []).filter(function (f) { return f.on !== false; }).map(function (f) { return { name: f.name, text: f.text }; });
+  if (!docs.length) { if (!silent) notify('那个实验室里没有可用的语料。'); return false; }
+  S.loaded = { cfg: d.cfg, vocab: d.vocab, params: d.params, step: d.step };
+  S.docsFrom = 'transformer'; document.querySelector('input[name=basesrc][value=nal]').checked = true;
+  S.docs = docs; var n = 0; docs.forEach(function (x) { n += x.text.length; });
+  $('#corpusInfo').innerHTML = '来自《微型 Transformer 实验室》：<b>' + docs.length + '</b> 部作品，共 <b>' + n.toLocaleString() + '</b> 字符。';
+  prepare();
+  $('#baseInfo').innerHTML = $('#baseInfo').innerHTML.replace('已载入第一门课的模型', '已接上你在《微型 Transformer 实验室》训练的模型');
+  return true;
+}
+async function restoreSaved() {
+  var d = null; try { d = await NALRT.get('tuning'); } catch (e) { }
+  if (!d || d.v !== 1) return false;
+  restoring = true;
+  try {
+    if (d.docsFrom === 'transformer') { var t = await NALRT.get('transformer'); S.docs = ((t && t.files) || []).filter(function (f) { return f.on !== false; }).map(function (f) { return { name: f.name, text: f.text }; }); S.docsFrom = 'transformer'; }
+    else { S.docs = d.docs || []; S.docsFrom = 'own'; }
+    if (!S.docs.length) return false;
+    var o = d.opts || {}; $('#kNext').checked = o.next !== false; $('#kPrev').checked = o.prev !== false; $('#kSrc').checked = o.src !== false;
+    if (o.count) $('#pairCount').value = o.count; $('#custom').value = o.custom || ''; if (o.sftLr) $('#sftLr').value = o.sftLr; if (o.mix) $('#mix').value = o.mix; $('#onlyAns').checked = o.onlyAns !== false; if (o.beta) $('#beta').value = o.beta; if (o.dpoLr) $('#dpoLr').value = o.dpoLr;
+    S.loaded = { cfg: d.cfg, vocab: d.vocab, params: d.params, step: d.step };
+    prepare();
+    S.snap = d.snap || { base: null, sft: null }; S.prefs = d.prefs || []; S.prefId = d.prefId || 0; S.step = d.step || 0; S.stage = d.stage || 'base';
+    Object.keys(S.ser).forEach(function (k) { if (d.ser && d.ser[k]) S.ser[k] = d.ser[k]; });
+    if (d.rm) { S.rm = Core.createModel(S.cfg); TU.addRmHead(S.rm); Core.importParams(S.rm, d.rm); } S.rmBuilt = false;
+    $('#method').value = String(S.cfg.lora || 0); $('#mixV').textContent = Math.round($('#mix').value * 100) + '%'; $('#betaV').textContent = (+$('#beta').value).toFixed(2);
+    var n = 0; S.docs.forEach(function (x) { n += x.text.length; });
+    $('#corpusInfo').innerHTML = (S.docsFrom === 'transformer' ? '来自《微型 Transformer 实验室》：' : '已读入 ') + '<b>' + S.docs.length + '</b> 部作品，共 <b>' + n.toLocaleString() + '</b> 字符。';
+    $('#baseInfo').innerHTML = '已恢复上次的调教进度（' + { base: '底座', sft: '指令微调', dpo: '偏好对齐' }[S.stage] + '阶段）。<br>参数 ' + Core.paramCount(S.model).toLocaleString() + ' 个 · 词表 ' + S.vocab.length + ' · 上下文 ' + S.cfg.T + ' 字。';
+    ['sStep', 'dStep'].forEach(function (id) { $('#' + id).textContent = id === 'sStep' ? S.ser.sft.length : S.ser.dloss.length; });
+    updPrefInfo(); setStage(); setButtons(); refresh(true);
+    $('#saveState').textContent = '已从本浏览器恢复上次的调教进度。';
+    return true;
+  } finally { restoring = false; }
+}
+if (NALRT.site) {
+  if (NALRT.cfg.tab) { var tb = document.querySelector('#nav button[data-t="' + NALRT.cfg.tab + '"]'); if (tb) setTimeout(function () { tb.click(); }, 0); }
+  $('#srcNal').style.display = ''; $('#srcFile').style.display = 'none';
+  $('#btnFromLab').onclick = function () { if (S.running) pause(); fromTransformerLab(false); };
+  document.querySelector('input[name=basesrc][value=nal]').onchange = function () { fromTransformerLab(false); };
+  (async function () { if (!(await restoreSaved())) { if (!(await fromTransformerLab(true))) $('#saveState').textContent = NALRT.enabled ? '调教进度会自动保存在本浏览器。' : '本浏览器不支持本地保存：关闭页面后进度不会保留。'; } })();
+}
+setStage(); setButtons();
+window.__tl = S;
+})();
+
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-// LabHome.jsx —— AI 实验室（/lab）：课程介绍、购买、进入两个实验室与配套教材
+// LabHome.jsx —— AI 实验室（/lab）：课程介绍、购买、进入三个实验室与配套教材
 // ¥50，有效期 1 个月，只针对注册用户，不含在 Pro 内，到期后才能再买（2026-11-30 主编确认）
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
@@ -36,7 +36,7 @@ export default function LabHome({ session }) {
 
   const endCourse = async () => {
     if (!st?.uid) return;
-    if (!window.confirm('结束课程会清空本浏览器里保存的全部训练数据（两个实验室的语料、绘本图片和训练进度），不可恢复。\n课程有效期不受影响，之后仍可从头开始。确定吗？')) return;
+    if (!window.confirm('结束课程会清空本浏览器里保存的全部训练数据（所有实验室的语料、绘本图片和训练进度），不可恢复。\n课程有效期不受影响，之后仍可从头开始。确定吗？')) return;
     setBusy(true);
     const ok = await deleteLabData(st.uid);
     setBusy(false);
@@ -68,14 +68,17 @@ export default function LabHome({ session }) {
         {[
           { k: 'transformer', icon: '📜', desc: '读入中西经典，训练一个“猜下一个字”的小语言模型：看它从乱码学到文风，拆开每一层，看每个字是怎样选出来的。', lessons: '九课' },
           { k: 'picturebook', icon: '🎨', desc: '读入你的绘本页面，先让模型学会“补画”，再学会把插画和文字对上号：看它在画面上看哪里，认为这页讲的是什么。', lessons: '八课' },
+          { k: 'tuning', icon: '🎛️', desc: '接着用你在文字实验室练好的模型，亲手“调教”它：指令微调、LoRA、按人的偏好对齐、训练一个打分器，看清调教改变了什么、代价是什么、又改变不了什么。', lessons: '八课（编写中）', after: '建议先完成《微型 Transformer 实验室》' },
         ].map(x => (
           <div key={x.k} style={S.card}>
             <div style={{ fontSize: 32 }}>{x.icon}</div>
             <h3 style={S.cardTitle}>{LABS[x.k].name}</h3>
             <p style={S.cardDesc}>{x.desc}</p>
-            <div style={{ fontSize: 13, color: '#6b7280', marginBottom: 14 }}>配套教材 {x.lessons}</div>
+            <div style={{ fontSize: 13, color: '#6b7280', marginBottom: 14 }}>配套教材 {x.lessons}{x.after ? ` · ${x.after}` : ''}</div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <button disabled={!active} onClick={() => navigate(`/lab/course/${LABS[x.k].course}`)} style={active ? S.btn2 : S.btnOff}>📖 阅读教材</button>
+              {LABS[x.k].course
+                ? <button disabled={!active} onClick={() => navigate(`/lab/course/${LABS[x.k].course}`)} style={active ? S.btn2 : S.btnOff}>📖 阅读教材</button>
+                : <button disabled style={S.btnOff}>📖 教材编写中</button>}
               <button disabled={!active || small} onClick={() => navigate(`/lab/run/${x.k}`)} style={active && !small ? S.btn1 : S.btnOff}>🧪 进入实验室</button>
             </div>
           </div>
@@ -103,7 +106,7 @@ export default function LabHome({ session }) {
               {st.expires && <p style={{ ...S.note, color: '#92400e' }}>您上一期课程已于 {fmtDate(st.expires)} 到期，本浏览器保存的训练数据已清空。</p>}
               {params.get('paid') === '1' && <p style={{ ...S.note, color: '#1d4ed8' }}>正在确认付款结果，请稍候…</p>}
               <ul style={S.list}>
-                <li>两个实验室 + 两套配套教材（共十七课），开通后 1 个月内不限次数使用</li>
+                <li>三个实验室（文字、绘本插画、小模型调教）+ 配套教材，开通后 1 个月内不限次数使用；调教实验室的教材正在编写，完成后免费加入</li>
                 <li>全部在你的浏览器里运行，作品和图片不会上传</li>
                 <li>单独收费，不包含在专业会员内；有效期内不能重复购买，到期后可再次购买</li>
                 <li>开通 3 天内、从未打开过实验室，可发邮件至 info@nal-ai.org 申请全额退款，详见 <Link to="/refund" style={{ color: '#4f46e5' }}>退款政策</Link></li>
