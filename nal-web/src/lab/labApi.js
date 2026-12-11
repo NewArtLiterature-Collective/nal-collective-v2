@@ -7,6 +7,7 @@ import { API_BASE } from '../config';
 export const LABS = {
   transformer: { name: '微型 Transformer 实验室', course: 'text', short: '文字' },
   picturebook: { name: '绘本插画模型实验室', course: 'picturebook', short: '绘本插画' },
+  tuning: { name: '小模型调教实验室', course: null, short: '调教' },   // 配套教材编写中
 };
 export const COURSES = {
   text: { title: '《微型 Transformer 实验室》配套教材', lab: 'transformer' },
