@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Request, HTTPException
 from fastapi.responses import JSONResponse
 from services.payment_service import PaymentService
-from services.user_service import UserService, supabase_admin, lab_active
+from services.user_service import UserService, supabase_admin, lab_active, lab_tier
 from core.config import settings
 import stripe
 import os
@@ -53,7 +53,7 @@ async def create_checkout_session_route(request: Request):
                 )
 
         # 🧪 AI 实验室课程：须登录（以登录令牌认定买家，不信任请求体里的 user_id）；有效期内不能重复购买
-        if plan == "lab":
+        if plan in ("lab", "lab_full", "lab_upgrade"):
             auth = request.headers.get("authorization") or ""
             if not auth.startswith("Bearer "):
                 return JSONResponse(status_code=401, content={"detail": "请先登录后再购买。"})
@@ -64,8 +64,17 @@ async def create_checkout_session_route(request: Request):
                 buyer = None
             if not buyer:
                 return JSONResponse(status_code=401, content={"detail": "登录已失效，请重新登录。"})
-            if lab_active(buyer.app_metadata or {}):
-                return JSONResponse(status_code=400, content={"detail": "您的 AI 实验室课程仍在有效期内，到期后才能再次购买。"})
+            bapp = buyer.app_metadata or {}
+            if plan == "lab_upgrade":
+                # 补差价升级：只给有效期内的前两门用户
+                if not lab_active(bapp):
+                    return JSONResponse(status_code=400, content={"detail": "升级只适用于有效期内的前两门课程；请直接购买三门课（¥100）。"})
+                if lab_tier(bapp) == "full":
+                    return JSONResponse(status_code=400, content={"detail": "您已开通三门课，无需升级。"})
+            elif lab_active(bapp):
+                msg = ("您的 AI 实验室课程仍在有效期内，到期后才能再次购买。" if lab_tier(bapp) == "full" or plan == "lab"
+                       else "您的前两门课程仍在有效期内；如需调教实验室，请选择补差价 ¥50 升级。")
+                return JSONResponse(status_code=400, content={"detail": msg})
             user_id, user_email = buyer.id, buyer.email
 
         # 🚨 参赛报名：必须有开放中的当前赛事，并把赛事 ID 写进订单
@@ -189,9 +198,12 @@ async def stripe_webhook(request: Request):
             if user_id and plan == 'pro':
                 result = UserService.revoke_pro_for_refund(user_id, pi)
                 print(f"↩️ Pro 退款处理结果: {result}")
-            elif user_id and plan == 'lab':
+            elif user_id and plan in ('lab', 'lab_full'):
                 result = UserService.revoke_lab_for_refund(user_id, pi)
                 print(f"↩️ AI 实验室课程退款处理结果: {result}")
+            elif user_id and plan == 'lab_upgrade':
+                result = UserService.revoke_lab_upgrade_for_refund(user_id, pi)
+                print(f"↩️ AI 实验室升级款退款处理结果: {result}")
             else:
                 print("↩️ 非 Pro 订单退款（如重复扣款），不自动撤销权益，请人工确认。")
         except Exception:

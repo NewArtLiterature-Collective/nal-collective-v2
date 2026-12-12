@@ -41,6 +41,20 @@ def lab_active(app: dict) -> bool:
     return bool(exp and datetime.now(timezone.utc) < exp)
 
 
+# AI 实验室两档（2026-12-10 主编确认）：basic = 前两门（文字、绘本插画）¥50；full = 三门（加小模型调教）¥100。
+# 有效期内的 basic 可补差价 ¥50 升级为 full，到期时间不变。旧订单没有 lab_tier，按 basic 处理。
+LAB_FULL_ONLY = {"tuning"}     # 只对三门套餐开放的实验室 / 教材
+
+
+def lab_tier(app: dict) -> str:
+    return "full" if (app or {}).get("lab_tier") == "full" else "basic"
+
+
+def lab_can_use(app: dict, name: str) -> bool:
+    """课程在有效期内，且所买档位包含这个实验室（或教材）。"""
+    return lab_active(app) and (name not in LAB_FULL_ONLY or lab_tier(app) == "full")
+
+
 class UserService:
     # ==========================================================
     # 🔒 权益权威来源 = app_metadata（仅 service_role 可写，用户改不了）：
@@ -149,15 +163,30 @@ class UserService:
                 else:
                     print(f"🏆 用户 {user_id} 报名【{current_id}】，本赛季已购包，不重复白送。")
 
-            # 🧪 逻辑 2.5：AI 实验室课程 (lab) —— 2026-11-30：¥50，有效期 1 个月，不含在 Pro 内，到期后才能再买
-            elif plan == "lab":
+            # 🧪 逻辑 2.5：AI 实验室课程 —— 有效期 1 个月，不含在 Pro 内，到期后才能再买
+            #    lab = 前两门 ¥50；lab_full = 三门 ¥100；lab_upgrade = 有效期内前两门补差价 ¥50 升级为三门，到期时间不变
+            elif plan in ("lab", "lab_full"):
                 now_utc = datetime.now(timezone.utc)
                 app["lab_expiry"] = add_months(now_utc, LAB_MONTHS).strftime('%Y-%m-%dT%H:%M:%SZ')
                 app["lab_purchased_at"] = now_utc.strftime('%Y-%m-%dT%H:%M:%SZ')
                 app["lab_payment_intent"] = payment_intent
-                app.pop("lab_first_opened_at", None)     # 新的一期：重新记录首次打开（退款"未使用"的依据）
-                app.pop("lab_refunded_at", None)
-                print(f"🧪 用户 {user_id} 开通 AI 实验室课程，有效期至 {app['lab_expiry']}")
+                app["lab_tier"] = "full" if plan == "lab_full" else "basic"
+                for k in ("lab_first_opened_at", "lab_refunded_at", "lab_upgrade_payment_intent",
+                          "lab_upgraded_at", "lab_tuning_first_opened_at", "lab_upgrade_refunded_at"):
+                    app.pop(k, None)     # 新的一期：重新记录首次打开（退款"未使用"的依据）
+                print(f"🧪 用户 {user_id} 开通 AI 实验室课程（{app['lab_tier']}），有效期至 {app['lab_expiry']}")
+
+            elif plan == "lab_upgrade":
+                now_utc = datetime.now(timezone.utc)
+                if not lab_active(app):
+                    print(f"⚠️ 用户 {user_id} 付了实验室升级款，但课程已不在有效期内，未升级，请人工退款（payment_intent={payment_intent}）")
+                else:
+                    app["lab_tier"] = "full"
+                    app["lab_upgrade_payment_intent"] = payment_intent
+                    app["lab_upgraded_at"] = now_utc.strftime('%Y-%m-%dT%H:%M:%SZ')
+                    app.pop("lab_tuning_first_opened_at", None)
+                    app.pop("lab_upgrade_refunded_at", None)
+                    print(f"🧪 用户 {user_id} 升级为 AI 实验室三门课，有效期仍至 {app.get('lab_expiry')}")
 
             # ✨ 逻辑 3：年费专业版 (pro)
             elif plan == "pro":
@@ -256,6 +285,23 @@ class UserService:
         app["lab_refunded_at"] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
         UserService._save_entitlements(user_id, app)
         print(f"↩️ 用户 {user_id} AI 实验室课程已因退款收回")
+        return "revoked"
+
+    @staticmethod
+    def revoke_lab_upgrade_for_refund(user_id: str, payment_intent: str = None) -> str:
+        """实验室升级款（¥50 补差价）全额退款后，退回前两门：只收回调教实验室，有效期不变。"""
+        user_res = UserService.get_user_by_id(user_id)
+        if not user_res or not hasattr(user_res, "user"):
+            return "user_not_found"
+        app = user_res.user.app_metadata or {}
+        if payment_intent and app.get("lab_upgrade_payment_intent") != payment_intent:
+            return "not_current_upgrade"
+        if app.get("lab_tier") != "full":
+            return "not_upgraded"
+        app["lab_tier"] = "basic"
+        app["lab_upgrade_refunded_at"] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        UserService._save_entitlements(user_id, app)
+        print(f"↩️ 用户 {user_id} AI 实验室升级已因退款收回，恢复为前两门")
         return "revoked"
 
     @staticmethod

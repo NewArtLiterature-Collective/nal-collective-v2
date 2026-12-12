@@ -7,11 +7,14 @@ import { API_BASE } from '../config';
 export const LABS = {
   transformer: { name: '微型 Transformer 实验室', course: 'text', short: '文字' },
   picturebook: { name: '绘本插画模型实验室', course: 'picturebook', short: '绘本插画' },
-  tuning: { name: '小模型调教实验室', course: null, short: '调教' },   // 配套教材编写中
+  tuning: { name: '小模型调教实验室', course: 'tuning', short: '调教', full: true },   // 只含在三门课套餐里
 };
+// 两档（2026-12-10）：basic = 前两门 ¥50；full = 三门 ¥100；有效期内 basic 可补差价 ¥50 升级，到期时间不变
+export const canUseLab = (st, key) => !!st?.active && (!LABS[key]?.full || st.tier === 'full');
 export const COURSES = {
   text: { title: '《微型 Transformer 实验室》配套教材', lab: 'transformer' },
   picturebook: { title: '《绘本插画模型实验室》配套教材', lab: 'picturebook' },
+  tuning: { title: '《小模型调教实验室》配套教材', lab: 'tuning' },
 };
 
 async function token() {

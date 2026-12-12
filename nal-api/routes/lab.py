@@ -1,7 +1,9 @@
 # nal-api/routes/lab.py
 # ============================================================================
 # AI 实验室课程（2026-11-30，主编确认；2026-12-10 新增第三个实验室：小模型调教实验室）
-#   · 单独收费：¥50，有效期 1 个月，只针对注册用户；不含在 Pro 内；到期后才能再买
+#   · 单独收费，有效期 1 个月，只针对注册用户；不含在 Pro 内；到期后才能再买
+#     2026-12-10 起两档：前两门（文字、绘本插画）¥50；三门（加小模型调教）¥100；
+#     有效期内的前两门可补差价 ¥50 升级为三门，到期时间不变（升级款单独退款：3 天内且未打开过调教实验室）
 #   · 只提供线上版：程序与教材不放在公开地址，登录且在有效期内才发给浏览器（no-store）
 #   · 训练数据只存在用户自己的浏览器里（按账号分库），课程到期或"结束课程"时由网站清空
 #   · 退款：开通 3 天内、从未打开过实验室，可邮件申请全额退款（lab_first_opened_at 为判断依据）
@@ -20,13 +22,13 @@ from typing import Optional
 from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse
 
-from services.user_service import supabase_admin, UserService, lab_expiry, lab_active
+from services.user_service import supabase_admin, UserService, lab_expiry, lab_active, lab_tier, lab_can_use, LAB_FULL_ONLY
 
 router = APIRouter()
 
 LAB_DIR = Path(__file__).resolve().parent.parent / "labs"
 PAGES = {"transformer": "transformer-lab.html", "picturebook": "picturebook-lab.html", "tuning": "tuning-lab.html"}
-COURSES = {"text": "text.md", "picturebook": "picturebook.md"}
+COURSES = {"text": "text.md", "picturebook": "picturebook.md", "tuning": "tuning.md"}
 NO_STORE = {"Cache-Control": "no-store, max-age=0", "X-Robots-Tag": "noindex"}
 
 
@@ -73,11 +75,13 @@ def _fresh_app(user_id: str) -> dict:
         return {}
 
 
-def _require_active(authorization: Optional[str]):
+def _require_active(authorization: Optional[str], name: str = ""):
     user = _user(authorization)
     app = _fresh_app(user.id)
     if not lab_active(app):
         raise HTTPException(status_code=403, detail="AI 实验室课程未开通或已到期。")
+    if not lab_can_use(app, name):
+        raise HTTPException(status_code=403, detail="小模型调教实验室包含在三门课套餐里；可在 AI 实验室页补差价 ¥50 升级，有效期不变。")
     return user, app
 
 
@@ -90,7 +94,7 @@ async def lab_status(request: Request, authorization: str = Header(None)):
         "asset_base_cn": cn_base,
         "asset_base_global": glob_base,
         "asset_base": cn_base if region == "cn" else glob_base,
-        "price_cny": 50, "months": 1,
+        "price_cny": 50, "price_full_cny": 100, "upgrade_cny": 50, "months": 1,
         "logged_in": False, "active": False, "expires": None,
     }
     if authorization and authorization.startswith("Bearer "):
@@ -107,7 +111,10 @@ async def lab_status(request: Request, authorization: str = Header(None)):
             "expires": exp.strftime('%Y-%m-%dT%H:%M:%SZ') if exp else None,
             "purchased_at": app.get("lab_purchased_at"),
             "first_opened_at": app.get("lab_first_opened_at"),
+            "tier": lab_tier(app) if lab_active(app) else None,
             "can_buy": not lab_active(app),
+            "can_upgrade": lab_active(app) and lab_tier(app) != "full",
+            "upgraded_at": app.get("lab_upgraded_at"),
         })
     return out
 
@@ -117,11 +124,16 @@ async def lab_page(name: str, authorization: str = Header(None)):
     fn = PAGES.get(name)
     if not fn:
         raise HTTPException(status_code=404, detail="没有这个实验室。")
-    user, app = _require_active(authorization)
-    # 记录本期首次打开时间（退款"未使用"的依据）
+    user, app = _require_active(authorization, name)
+    # 记录本期首次打开时间（退款"未使用"的依据）；调教实验室另记一次（升级款退款的依据）
+    now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    changed = False
     if not app.get("lab_first_opened_at"):
+        app["lab_first_opened_at"] = now; changed = True
+    if name in LAB_FULL_ONLY and not app.get("lab_tuning_first_opened_at"):
+        app["lab_tuning_first_opened_at"] = now; changed = True
+    if changed:
         try:
-            app["lab_first_opened_at"] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
             UserService._save_entitlements(user.id, app)
         except Exception as e:
             print(f"⚠️ 记录实验室首次打开时间失败: {e}")
@@ -137,7 +149,7 @@ async def lab_course(name: str, authorization: str = Header(None)):
     fn = COURSES.get(name)
     if not fn:
         raise HTTPException(status_code=404, detail="没有这套教材。")
-    _require_active(authorization)
+    _require_active(authorization, name)
     try:
         md = (LAB_DIR / "courses" / fn).read_text(encoding="utf-8")
     except Exception:

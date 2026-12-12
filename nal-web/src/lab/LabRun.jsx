@@ -3,7 +3,7 @@
 // 训练数据存在本站同源的浏览器存储里（按账号分库），网站可在课程到期时清空。
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { getLabStatus, fetchLabPage, pickAssetBase, deleteLabData, fmtDate, isSmallScreen, LABS } from './labApi';
+import { getLabStatus, fetchLabPage, pickAssetBase, deleteLabData, fmtDate, isSmallScreen, LABS, canUseLab } from './labApi';
 
 export default function LabRun() {
   const { name } = useParams();
@@ -24,6 +24,7 @@ export default function LabRun() {
         setSt(s);
         if (!s.logged_in) { setErr('请先登录。'); return; }
         if (!s.active) { setErr('AI 实验室课程未开通或已到期。'); return; }
+        if (!canUseLab(s, name)) { setErr('小模型调教实验室包含在三门课套餐里。可在 AI 实验室页补差价 ¥50 升级，有效期不变。'); return; }
         const html = await fetchLabPage(name);
         if (!alive) return;
         const cfg = { uid: s.uid, expires: s.expires, assetBase: pickAssetBase(s), tab: params.get('tab') || '' };
@@ -59,7 +60,7 @@ export default function LabRun() {
     <div style={{ position: 'fixed', inset: 0, display: 'flex', flexDirection: 'column', background: '#f7f4ee', zIndex: 1000 }}>
       <div style={bar}>
         <button onClick={() => navigate('/lab')} style={link}>← AI 实验室</button>
-        {lab && <button onClick={() => navigate(`/lab/course/${lab.course}`)} style={link}>📖 配套教材</button>}
+        {lab?.course && <button onClick={() => navigate(`/lab/course/${lab.course}`)} style={link}>📖 配套教材</button>}
         <span style={{ color: '#6b7280', fontSize: 13 }}>{lab?.name}{st?.expires ? ` · 课程有效期至 ${fmtDate(st.expires)}` : ''}</span>
         {isSmallScreen() && <span style={{ color: '#b45309', fontSize: 12 }}>建议用电脑打开</span>}
         <span style={{ flex: 1 }} />
