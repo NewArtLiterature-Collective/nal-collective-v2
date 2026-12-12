@@ -13,10 +13,12 @@ import { fetchCourse, COURSES, LABS, isSmallScreen } from './labApi';
 const LESSON_TAB = {
   text: { 1: 'corpus', 2: 'corpus', 3: 'train', 4: 'train', 5: 'train', 6: 'arch', 7: 'qa', 8: 'qa', 9: 'corpus' },
   picturebook: { 1: 'data', 2: 'data', 3: 'train', 4: 'train', 5: 'read', 6: 'train', 7: 'read', 8: 'read' },
+  tuning: { 1: 'base', 2: 'sft', 3: 'sft', 4: 'sft', 5: 'dpo', 6: 'dpo', 7: 'cmp', 8: 'rm' },
 };
 const TAB_LABEL = {
   corpus: '1 语料', train: '2 训练过程', arch: '3 Transformer 结构', qa: '4 回答时如何得出答案',
   data: '1 绘本素材', read: '3 读图',
+  base: '1 底座与提示', sft: '2 指令微调', dpo: '3 偏好对齐', cmp: '4 三代对比与检验', rm: '5 打分器',
 };
 const CN_NUM = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
 
@@ -49,6 +51,13 @@ export default function LabCourse() {
   }, [name]);
 
   const doc = useMemo(() => (md ? splitSections(md) : null), [md]);
+  // 窄屏（iPad 竖屏、手机）：目录改成正文上方的下拉选择，不再固定在顶部（否则会盖住正文）
+  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.innerWidth < 960);
+  useEffect(() => {
+    const on = () => setNarrow(window.innerWidth < 960);
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
   const sec = doc?.sections[Math.min(idx, (doc?.sections.length || 1) - 1)];
   useEffect(() => { window.location.hash = String(idx); window.scrollTo({ top: 0 }); }, [idx]);
 
@@ -98,12 +107,18 @@ export default function LabCourse() {
         <button onClick={() => navigate(`/lab/run/${course.lab}`)} disabled={isSmallScreen()} style={S.labBtn}>🧪 打开{LABS[course.lab].name}</button>
       </div>
       <div style={S.body}>
-        <aside style={S.toc}>
-          {doc.sections.map((s, i) => (
-            <button key={i} onClick={() => setIdx(i)} style={{ ...S.tocItem, ...(i === idx ? S.tocOn : {}) }}>{s.heading}</button>
-          ))}
-        </aside>
-        <article style={S.article}>
+        {narrow ? (
+          <select value={idx} onChange={e => setIdx(Number(e.target.value))} style={S.tocSelect} aria-label="选择课次">
+            {doc.sections.map((s, i) => <option key={i} value={i}>{s.heading}</option>)}
+          </select>
+        ) : (
+          <aside style={S.toc}>
+            {doc.sections.map((s, i) => (
+              <button key={i} onClick={() => setIdx(i)} style={{ ...S.tocItem, ...(i === idx ? S.tocOn : {}) }}>{s.heading}</button>
+            ))}
+          </aside>
+        )}
+        <article style={narrow ? { ...S.article, ...S.articleNarrow } : S.article}>
           <h2 style={{ fontSize: 26, margin: '0 0 18px' }}>{sec.heading}</h2>
           <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]} components={components}>{sec.body}</ReactMarkdown>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 40, paddingTop: 16, borderTop: '1px solid #e5e7eb' }}>
@@ -123,7 +138,9 @@ const S = {
   btn: { marginTop: 16, padding: '10px 22px', background: '#4f46e5', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 'bold' },
   labBtn: { padding: '6px 14px', background: '#4f46e5', color: '#fff', border: 'none', borderRadius: 7, cursor: 'pointer', fontWeight: 'bold', fontSize: 13 },
   body: { display: 'flex', gap: 28, maxWidth: 1200, margin: '0 auto', padding: '24px 20px 60px', flexWrap: 'wrap' },
-  toc: { flex: '0 0 230px', display: 'flex', flexDirection: 'column', gap: 2, alignSelf: 'flex-start', position: 'sticky', top: 64 },
+  toc: { flex: '0 0 230px', display: 'flex', flexDirection: 'column', gap: 2, alignSelf: 'flex-start', position: 'sticky', top: 64, background: '#fbf8f1', maxHeight: 'calc(100vh - 80px)', overflowY: 'auto' },
+  tocSelect: { flex: '1 1 100%', fontSize: 16, padding: '10px 12px', border: '1px solid #d1d5db', borderRadius: 8, background: '#fff', color: '#1f2937' },
+  articleNarrow: { flex: '1 1 100%', padding: '20px 18px' },
   tocItem: { textAlign: 'left', background: 'none', border: 'none', padding: '8px 10px', borderRadius: 6, cursor: 'pointer', fontSize: 14, color: '#374151', lineHeight: 1.5 },
   tocOn: { background: '#eef2ff', color: '#4338ca', fontWeight: 'bold' },
   article: { flex: '1 1 600px', minWidth: 0, fontSize: 16, lineHeight: 1.95, fontFamily: '"Songti SC","STSong","Noto Serif SC",serif', background: '#fff', border: '1px solid #ece6da', borderRadius: 12, padding: '28px 36px' },

@@ -84,9 +84,9 @@ const PLANS = [
     itemsEn: ['3 basic evaluations + 2 advanced evaluations', 'Can be purchased only after all existing evaluations are used up', 'Non-refundable'],
   },
   {
-    zh: 'AI 实验室课程', en: 'AI Lab Course', price: '¥50 / 1 个月 per month',
-    itemsZh: ['两个在线实验室（微型 Transformer、绘本插画模型）+ 两套配套教材', '有效期 1 个月，一次性付款，不自动续费', '仅对注册用户开放；单独收费，不包含在 Pro 会员内', '有效期内不能重复购买，到期后可再次购买', '只提供线上使用，不提供下载'],
-    itemsEn: ['Two online labs (Mini Transformer and Picture-Book Model) with two companion textbooks', 'Valid for 1 month; one-time payment; does not auto-renew', 'Registered users only; sold separately and not included in Pro Membership', 'Cannot be bought again while active; can be bought again after it expires', 'Online use only; no downloads'],
+    zh: 'AI 实验室课程', en: 'AI Lab Course', price: '前两门 ¥50 · 三门 ¥100 / 1 个月 · 2 labs ¥50 · 3 labs ¥100 per month',
+    itemsZh: ['前两门 ¥50：微型 Transformer 实验室、绘本插画模型实验室 + 两套配套教材', '三门 ¥100：再加小模型调教实验室 + 配套教材', '已买前两门的，有效期内可补差价 ¥50 升级为三门，到期时间不变', '有效期 1 个月，一次性付款，不自动续费', '仅对注册用户开放；单独收费，不包含在 Pro 会员内', '有效期内不能重复购买，到期后可再次购买', '只提供线上使用，不提供下载'],
+    itemsEn: ['Two labs, ¥50: Mini Transformer Lab and Picture-Book Model Lab, with two companion textbooks', 'Three labs, ¥100: adds the Small-Model Tuning Lab and its textbook', 'Two-lab buyers can upgrade to three labs for ¥50 while the course is active; the expiry date stays the same', 'Valid for 1 month; one-time payment; does not auto-renew', 'Registered users only; sold separately and not included in Pro Membership', 'Cannot be bought again while active; can be bought again after it expires', 'Online use only; no downloads'],
   },
 ];
 
@@ -154,8 +154,10 @@ export function RefundPage() {
       <Block zh="四、AI 实验室课程：3 天内未打开可全额退款" en="4. AI Lab Course: full refund within 3 days if never opened">
         <Zh>自课程开通之时起 3 天（72 小时）内，如果你从未打开过任何一个实验室，可申请全额退款。只阅读教材不算打开实验室。</Zh>
         <Zh>打开过任一实验室，或已超过 3 天，即不予退款。退款完成后，课程立即终止。</Zh>
-        <En>Within 3 days (72 hours) of activating the course, if you have never opened either lab, you may request a full refund. Reading the textbooks alone does not count as opening a lab.</En>
-        <En>Once either lab has been opened, or after 3 days, the course is non-refundable. When the refund is completed, the course ends immediately.</En>
+        <Zh>补差价升级（¥50）：自升级之时起 3 天内、从未打开过小模型调教实验室，可单独申请退还升级款；退款后恢复为前两门，有效期不变。</Zh>
+        <En>Within 3 days (72 hours) of activating the course, if you have never opened any lab, you may request a full refund. Reading the textbooks alone does not count as opening a lab.</En>
+        <En>Once any lab has been opened, or after 3 days, the course is non-refundable. When the refund is completed, the course ends immediately.</En>
+        <En>Upgrade (¥50): within 3 days of upgrading, if you have never opened the Small-Model Tuning Lab, you may request a refund of the upgrade alone; the course then returns to two labs with the same expiry date.</En>
       </Block>
 
       <Block zh="五、重复扣款或权益未到账" en="5. Duplicate charges or missing entitlements">
