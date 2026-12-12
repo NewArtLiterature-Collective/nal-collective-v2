@@ -85,8 +85,8 @@ const PLANS = [
   },
   {
     zh: 'AI 实验室课程', en: 'AI Lab Course', price: '前两门 ¥50 · 三门 ¥100 / 1 个月 · 2 labs ¥50 · 3 labs ¥100 per month',
-    itemsZh: ['前两门 ¥50：微型 Transformer 实验室、绘本插画模型实验室 + 两套配套教材', '三门 ¥100：再加小模型调教实验室 + 配套教材', '已买前两门的，有效期内可补差价 ¥50 升级为三门，到期时间不变', '有效期 1 个月，一次性付款，不自动续费', '仅对注册用户开放；单独收费，不包含在 Pro 会员内', '有效期内不能重复购买，到期后可再次购买', '只提供线上使用，不提供下载'],
-    itemsEn: ['Two labs, ¥50: Mini Transformer Lab and Picture-Book Model Lab, with two companion textbooks', 'Three labs, ¥100: adds the Small-Model Tuning Lab and its textbook', 'Two-lab buyers can upgrade to three labs for ¥50 while the course is active; the expiry date stays the same', 'Valid for 1 month; one-time payment; does not auto-renew', 'Registered users only; sold separately and not included in Pro Membership', 'Cannot be bought again while active; can be bought again after it expires', 'Online use only; no downloads'],
+    itemsZh: ['前两门 ¥50：微型 Transformer 实验室、绘本插画模型实验室 + 两套配套教材', '三门 ¥100：再加小模型调教实验室 + 配套教材', '已买前两门的，有效期内可补差价 ¥50 升级为三门，到期时间不变', '学校、机构可批量购买（2–500 份，单价同上）：付款后得到消费码，每码开通 1 人，学员用消费码 + 邮箱注册即可使用，从兑换当天起算 1 个月；消费码须在付款后 6 个月内兑换', '有效期 1 个月，一次性付款，不自动续费', '仅对注册用户开放；单独收费，不包含在 Pro 会员内', '有效期内不能重复购买，到期后可再次购买', '只提供线上使用，不提供下载'],
+    itemsEn: ['Two labs, ¥50: Mini Transformer Lab and Picture-Book Model Lab, with two companion textbooks', 'Three labs, ¥100: adds the Small-Model Tuning Lab and its textbook', 'Two-lab buyers can upgrade to three labs for ¥50 while the course is active; the expiry date stays the same', 'Schools and organizations can buy in bulk (2–500 seats, same unit price): payment yields activation codes, one per student; students register with a code and their email, and the month starts on the day of redemption; codes must be redeemed within 6 months of payment', 'Valid for 1 month; one-time payment; does not auto-renew', 'Registered users only; sold separately and not included in Pro Membership', 'Cannot be bought again while active; can be bought again after it expires', 'Online use only; no downloads'],
   },
 ];
 
@@ -154,9 +154,11 @@ export function RefundPage() {
       <Block zh="四、AI 实验室课程：3 天内未打开可全额退款" en="4. AI Lab Course: full refund within 3 days if never opened">
         <Zh>自课程开通之时起 3 天（72 小时）内，如果你从未打开过任何一个实验室，可申请全额退款。只阅读教材不算打开实验室。</Zh>
         <Zh>打开过任一实验室，或已超过 3 天，即不予退款。退款完成后，课程立即终止。</Zh>
+        <Zh>批量购买（消费码）：付款后 3 天内，尚未兑换的消费码可发邮件申请按数量退款，退款后这些码作废；已兑换的消费码不予退款。学员用消费码开通的课程，退款由购买方统一申请。</Zh>
         <Zh>补差价升级（¥50）：自升级之时起 3 天内、从未打开过小模型调教实验室，可单独申请退还升级款；退款后恢复为前两门，有效期不变。</Zh>
         <En>Within 3 days (72 hours) of activating the course, if you have never opened any lab, you may request a full refund. Reading the textbooks alone does not count as opening a lab.</En>
         <En>Once any lab has been opened, or after 3 days, the course is non-refundable. When the refund is completed, the course ends immediately.</En>
+        <En>Bulk purchase (activation codes): within 3 days of payment, codes not yet redeemed can be refunded by email, per code; refunded codes become void. Redeemed codes are non-refundable. For courses activated with a code, refunds are requested by the buyer.</En>
         <En>Upgrade (¥50): within 3 days of upgrading, if you have never opened the Small-Model Tuning Lab, you may request a refund of the upgrade alone; the course then returns to two labs with the same expiry date.</En>
       </Block>
 
@@ -261,7 +263,7 @@ export function PrivacyPage() {
 
       <Block zh="浏览器存储" en="Browser storage">
         <Zh>我们仅在浏览器的会话存储中保存登录状态，关闭浏览器后即清除；不使用广告追踪。</Zh>
-        <Zh>AI 实验室：你读入的作品、绘本图片和训练进度只保存在你自己浏览器的本地存储（IndexedDB）中，按账号分开，从不上传到我们的服务器。课程到期、退款，或你点“结束课程并清空数据”后，网站会在你下次用该浏览器访问时删除这些数据；你也可以随时清除浏览器的网站数据自行删除。</Zh>
+        <Zh>AI 实验室：你读入的作品、绘本图片和训练进度只保存在你自己浏览器的本地存储（IndexedDB）中，按账号分开，从不上传到我们的服务器。课程到期、退款，或你点“结束课程并清空数据”后，网站会在你下次用该浏览器访问时删除这些数据；你也可以随时清除浏览器的网站数据自行删除。用消费码开通时，我们会记录兑换的账号邮箱，购买消费码的学校或机构能看到部分隐去的邮箱（如 zh***@school.cn），用于核对学员是否已开通。</Zh>
         <En>We keep your sign-in state in your browser's session storage only, which is cleared when you close the browser. We do not use advertising trackers.</En>
         <En>AI Lab: the works, picture-book images and training progress you load are stored only in your own browser's local storage (IndexedDB), separately for each account, and are never uploaded to our servers. When the course expires or is refunded, or when you click "End course and clear data", the site deletes this data the next time you visit in that browser; you can also delete it at any time by clearing the site's data in your browser.</En>
       </Block>

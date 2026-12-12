@@ -12,6 +12,10 @@
 #   GET /api/v1/lab/status            登录用户：课程状态 + 资源地址（未登录也可调用，只返回资源地址）
 #   GET /api/v1/lab/page/{name}       有效期内：实验室程序（transformer / picturebook / tuning）
 #   GET /api/v1/lab/course/{name}     有效期内：配套教材（Markdown）
+#   POST /api/v1/lab/bulk/checkout    大客户批量购买：{tier, quantity} → Stripe 付款链接（付款后生成消费码）
+#   GET /api/v1/lab/bulk/orders       大客户：我的批量订单与消费码
+#   GET /api/v1/lab/code/check        公开：检查消费码是否可用（?code=）
+#   POST /api/v1/lab/redeem           登录用户：兑换消费码 {code}
 # ============================================================================
 
 import os
@@ -20,8 +24,11 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi.responses import JSONResponse
 from fastapi.responses import HTMLResponse, PlainTextResponse
 
+from services import lab_codes
+from services.payment_service import PaymentService
 from services.user_service import supabase_admin, UserService, lab_expiry, lab_active, lab_tier, lab_can_use, LAB_FULL_ONLY
 
 router = APIRouter()
@@ -155,3 +162,62 @@ async def lab_course(name: str, authorization: str = Header(None)):
     except Exception:
         raise HTTPException(status_code=500, detail="教材暂时无法读取，请稍后重试。")
     return PlainTextResponse(content=md, media_type="text/markdown; charset=utf-8", headers=NO_STORE)
+
+
+# ---------------- 大客户批量购买（消费码，2026-12-11） ----------------
+@router.post("/bulk/checkout")
+async def bulk_checkout(request: Request, authorization: str = Header(None)):
+    user = _user(authorization)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    tier = body.get("tier")
+    try:
+        qty = int(body.get("quantity") or 0)
+    except Exception:
+        qty = 0
+    if tier not in lab_codes.BULK_UNIT_CNY:
+        raise HTTPException(status_code=400, detail="请选择课程档位。")
+    if not (lab_codes.BULK_MIN <= qty <= lab_codes.BULK_MAX):
+        raise HTTPException(status_code=400, detail=f"批量购买数量为 {lab_codes.BULK_MIN}–{lab_codes.BULK_MAX} 份；更多请联系 info@nal-ai.org。")
+    try:
+        order = lab_codes.create_order(user.id, user.email, tier, qty)
+        session = PaymentService.create_bulk_lab_checkout(user.id, user.email, order)
+        lab_codes.set_order_session(order["id"], session.id)
+        return {"url": session.url}
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"🚨 创建批量订单失败: {e}")
+        raise HTTPException(status_code=502, detail="支付服务暂时不可用，请稍后重试；如多次失败请联系 info@nal-ai.org。")
+
+
+@router.get("/bulk/orders")
+async def bulk_orders(authorization: str = Header(None)):
+    user = _user(authorization)
+    return {"orders": lab_codes.list_orders(user.id),
+            "unit_cny": lab_codes.BULK_UNIT_CNY, "min": lab_codes.BULK_MIN, "max": lab_codes.BULK_MAX}
+
+
+@router.get("/code/check")
+async def code_check(code: str = ""):
+    info = lab_codes.check_code(code)
+    info.pop("code", None) if not info.get("valid") else None
+    return info
+
+
+@router.post("/redeem")
+async def code_redeem(request: Request, authorization: str = Header(None)):
+    user = _user(authorization)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    try:
+        return lab_codes.redeem(user, body.get("code") or "")
+    except ValueError as e:
+        return JSONResponse(status_code=400, content={"detail": str(e)})
+    except Exception as e:
+        print(f"🚨 兑换消费码失败: {e}")
+        raise HTTPException(status_code=500, detail="兑换暂时失败，请稍后重试；消费码没有被使用。")

@@ -118,3 +118,38 @@ export function fmtDate(iso) {
 export function isSmallScreen() {
   return typeof window !== 'undefined' && window.innerWidth < 900;
 }
+
+// ---------------- 大客户批量购买 / 消费码（2026-12-11） ----------------
+async function authedJson(path, method = 'GET', body) {
+  const t = await token();
+  const resp = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers: { ...(t ? { Authorization: `Bearer ${t}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let j = {};
+  try { j = await resp.json(); } catch { /* 非 JSON */ }
+  if (!resp.ok) { const err = new Error(typeof j.detail === 'string' ? j.detail : `请求失败（${resp.status}）`); err.status = resp.status; throw err; }
+  return j;
+}
+export const bulkCheckout = (tier, quantity) => authedJson('/api/v1/lab/bulk/checkout', 'POST', { tier, quantity });
+export const getBulkOrders = () => authedJson('/api/v1/lab/bulk/orders');
+export const checkCode = (code) => authedJson(`/api/v1/lab/code/check?code=${encodeURIComponent(code || '')}`);
+export const redeemCode = (code) => authedJson('/api/v1/lab/redeem', 'POST', { code });
+
+// 新用户"消费码 + 邮箱"注册后需先激活邮箱：把码暂存在本浏览器，登录后打开 AI 实验室时自动兑换
+const PENDING = 'nal_lab_pending_code';
+export function savePendingCode(code, email) {
+  try { localStorage.setItem(PENDING, JSON.stringify({ code, email: (email || '').trim().toLowerCase(), at: Date.now() })); } catch { /* 忽略 */ }
+}
+export function takePendingCode(email) {
+  try {
+    const p = JSON.parse(localStorage.getItem(PENDING) || 'null');
+    if (!p || !p.code) return null;
+    if (Date.now() - (p.at || 0) > 30 * 86400e3) { localStorage.removeItem(PENDING); return null; }
+    if (p.email && email && p.email !== email.trim().toLowerCase()) return null;   // 只给注册时填的那个邮箱用
+    return p.code;
+  } catch { return null; }
+}
+export function clearPendingCode() { try { localStorage.removeItem(PENDING); } catch { /* 忽略 */ } }
+export const TIER_NAME = { basic: '前两门', full: '三门' };

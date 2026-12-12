@@ -92,7 +92,9 @@ export default function Auth() {
             alert('🏛️ 识别到最高管理特权凭证，正在接入中央控制台...');
             navigate('/admin'); // 将管理员遣送至后台
           } else {
-            navigate('/dashboard'); // 普通创作者放行至工作台
+            let pendingLab = false;   // 用消费码注册 / 兑换的用户：登录后先去 AI 实验室自动兑换
+            try { pendingLab = !!localStorage.getItem('nal_lab_pending_code'); } catch {}
+            navigate(pendingLab ? '/lab' : '/dashboard'); // 普通创作者放行至工作台
           }
         }
       } else if (authMode === 'signup') {
