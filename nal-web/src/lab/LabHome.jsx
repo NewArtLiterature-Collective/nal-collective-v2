@@ -5,7 +5,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { usePayment } from '../hooks/usePayment';
-import { getLabStatus, cleanupLabData, deleteLabData, fmtDate, isSmallScreen, LABS, canUseLab } from './labApi';
+import { getLabStatus, cleanupLabData, deleteLabData, fmtDate, isSmallScreen, LABS, canUseLab, takePendingCode, clearPendingCode, redeemCode, TIER_NAME } from './labApi';
 import logo from '../assets/nal_logo.png';
 
 export default function LabHome({ session }) {
@@ -15,12 +15,26 @@ export default function LabHome({ session }) {
   const [st, setSt] = useState(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [redeemMsg, setRedeemMsg] = useState('');
 
   const load = async () => {
     try {
       const s = await getLabStatus();
       setSt(s);
       if (s.logged_in) cleanupLabData(s.uid, s.active ? s.expires : null);
+      // 用消费码注册的新用户（或先登录再兑换的老用户）：自动兑换暂存在本浏览器的消费码
+      const pending = s.logged_in ? takePendingCode(session?.user?.email) : null;
+      if (pending) {
+        if (s.active) { clearPendingCode(); setRedeemMsg('您的课程仍在有效期内，消费码没有使用，可留给其他人或到期后再兑换。'); }
+        else {
+          try {
+            const r = await redeemCode(pending);
+            clearPendingCode();
+            setRedeemMsg(`🎉 已用消费码开通${TIER_NAME[r.tier]}课程。`);
+            setSt(await getLabStatus());
+          } catch (e) { clearPendingCode(); setRedeemMsg(`消费码兑换未成功：${e.message}`); }
+        }
+      }
     } catch (e) { setErr(e.message); }
   };
   useEffect(() => { load(); }, [session?.user?.id]);
@@ -106,6 +120,7 @@ export default function LabHome({ session }) {
       </section>
 
       <section style={S.buyBox}>
+        {redeemMsg && <div style={{ marginBottom: 12, padding: '10px 14px', background: '#ecfdf5', color: '#065f46', borderRadius: 8, fontSize: 14 }}>{redeemMsg}</div>}
         {err && <div style={{ color: '#b91c1c', marginBottom: 10 }}>{err}</div>}
         {!st ? <div style={{ color: '#6b7280' }}>正在读取课程状态…</div>
           : !st.logged_in ? (
@@ -140,6 +155,15 @@ export default function LabHome({ session }) {
               </div>
             </>
           )}
+      </section>
+
+      <section style={{ ...S.buyBox, display: 'flex', gap: 20, flexWrap: 'wrap', alignItems: 'center' }}>
+        <div style={{ flex: '1 1 300px' }}>
+          <b>学校、机构团体购买</b>
+          <p style={{ ...S.note, margin: '4px 0 0' }}>一次为多位学员购买，付款后得到一批消费码；学员用消费码 + 邮箱注册即可进入课程，从兑换当天起算 1 个月。</p>
+        </div>
+        <button onClick={() => navigate(session ? '/lab/bulk' : '/login')} style={S.btn2}>{session ? '批量购买' : '登录后批量购买'}</button>
+        <button onClick={() => navigate('/lab/redeem')} style={S.btn2}>🎟️ 我有消费码</button>
       </section>
 
       <footer style={S.footer}>© 2026 NewArtLiterature Collective · 新艺文社 NAL</footer>

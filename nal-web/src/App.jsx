@@ -19,6 +19,8 @@ import { getLabStatus, cleanupLabData } from './lab/labApi'
 // 🧪 AI 实验室（按需加载：教材渲染与公式排版只在进入实验室时下载）
 const LabHome = lazy(() => import('./lab/LabHome'))
 const LabCourse = lazy(() => import('./lab/LabCourse'))
+const LabBulk = lazy(() => import('./lab/LabBulk'))
+const LabRedeem = lazy(() => import('./lab/LabRedeem'))
 const LabRun = lazy(() => import('./lab/LabRun'))
 const LabFallback = <div style={{ padding: 60, textAlign: 'center', color: '#6b7280' }}>正在加载…</div>
 
@@ -39,7 +41,10 @@ function LoginWrapper({ session }) {
   let justRegistered = false;
   try { justRegistered = !!sessionStorage.getItem('nal_registered'); } catch {}
   if (session && !justRegistered) {
-    return <Navigate to={`/dashboard${location.search}`} replace />;
+    // 用消费码注册的新用户：邮箱激活回来后先去 AI 实验室，自动兑换暂存的消费码
+    let pendingLab = false;
+    try { pendingLab = !!localStorage.getItem('nal_lab_pending_code'); } catch {}
+    return <Navigate to={pendingLab ? '/lab' : `/dashboard${location.search}`} replace />;
   }
   return <Auth />;
 }
@@ -142,6 +147,8 @@ function App() {
         {/* 🧪 AI 实验室：介绍与购买（公开）；教材与实验室（登录且课程有效期内） */}
         <Route path="/lab" element={<Suspense fallback={LabFallback}><LabHome session={session} /></Suspense>} />
         <Route path="/lab/course/:name" element={<ProtectedRoute session={session}><Suspense fallback={LabFallback}><LabCourse /></Suspense></ProtectedRoute>} />
+        <Route path="/lab/bulk" element={<ProtectedRoute session={session}><Suspense fallback={LabFallback}><LabBulk /></Suspense></ProtectedRoute>} />
+        <Route path="/lab/redeem" element={<Suspense fallback={LabFallback}><LabRedeem session={session} /></Suspense>} />
         <Route path="/lab/run/:name" element={<ProtectedRoute session={session}><Suspense fallback={LabFallback}><LabRun /></Suspense></ProtectedRoute>} />
 
         {/* 兜底：访问不存在的路径一律退回首页 */}

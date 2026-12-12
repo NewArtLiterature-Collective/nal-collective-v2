@@ -5,6 +5,37 @@ stripe.api_key = settings.STRIPE_SECRET_KEY_EFFECTIVE
 
 class PaymentService:
     @staticmethod
+    def create_bulk_lab_checkout(buyer_id: str, buyer_email: str, order: dict):
+        """AI 实验室大客户批量购买：一次付清 quantity 份，付款后生成消费码（见 services/lab_codes.py）。"""
+        tier_name = '三门' if order['tier'] == 'full' else '前两门'
+        meta = {"user_id": buyer_id, "email": buyer_email, "plan": "lab_bulk", "order_id": order["id"]}
+        extra = {}
+        if buyer_email and "@" in buyer_email:
+            extra["customer_email"] = buyer_email.strip()
+        try:
+            session = stripe.checkout.Session.create(
+                **extra,
+                payment_method_options={"wechat_pay": {"client": "web"}},
+                line_items=[{
+                    'price_data': {
+                        'currency': 'cny',
+                        'product_data': {'name': f'NAL AI 实验室课程 · {tier_name} · 消费码（每码 1 人 1 个月）'},
+                        'unit_amount': int(order['unit_cny']) * 100,
+                    },
+                    'quantity': int(order['quantity']),
+                }],
+                mode='payment',
+                success_url=f"{settings.FRONTEND_URL}/lab/bulk?paid={order['id']}",
+                cancel_url=f"{settings.FRONTEND_URL}/lab/bulk",
+                metadata=dict(meta),
+                payment_intent_data={"metadata": dict(meta)},
+            )
+            return session
+        except Exception as e:
+            print(f"Stripe API Error: {type(e).__name__}: {e}")
+            raise Exception(f"Stripe 会话创建失败: {str(e)}")
+
+    @staticmethod
     def create_checkout_session(user_id: str, user_email: str, plan: str = 'contestant', contest_id: str = None):
         try:
             # 参赛报名：把购买时的当前赛事 ID 写进订单，webhook 据此发放"本届"参赛资格

@@ -124,6 +124,12 @@ async def stripe_webhook(request: Request):
             print(f"💰 Webhook 成功解析：User:{user_id}, Plan:{plan}")
 
             if user_id:
+                if plan == 'lab_bulk':
+                    # 🎟️ AI 实验室大客户批量购买：生成消费码（重复到达不会重复生成）
+                    from services import lab_codes
+                    r = lab_codes.fulfill_order(metadata.get('order_id'), session_dict.get('payment_intent'))
+                    print(f"🎟️ 批量订单处理结果: {r}")
+                    return {"status": "success"}
                 if plan == 'contestant' and not contest_id:
                     print(f"🚨 参赛报名付款无法确定赛事 ID，需人工补发: user={user_id}, session={session_dict.get('id')}")
                     return JSONResponse(status_code=500, content={"message": "contest id unavailable"})
@@ -181,11 +187,18 @@ async def stripe_webhook(request: Request):
             charge = event['data']['object'].to_dict()
             pi = charge.get('payment_intent')
 
+            md = charge.get('metadata') or {}
+            if md.get('plan') == 'lab_bulk' and pi:
+                # 🎟️ 批量订单：全额或部分退款都按退款金额作废未兑换的码
+                from services import lab_codes
+                r = lab_codes.refund_order(pi, int(charge.get('amount_refunded') or 0) // 100)
+                print(f"↩️ 批量订单退款处理结果: {r}")
+                return {"status": "ok"}
+
             if not charge.get('refunded'):
                 print(f"↩️ 部分退款，不调整权益: charge={charge.get('id')}")
                 return {"status": "partial_refund_ignored"}
 
-            md = charge.get('metadata') or {}
             if not md.get('plan') and pi:
                 # 旧订单的付款上没有标记：回查对应的 Checkout Session
                 sessions = stripe.checkout.Session.list(payment_intent=pi, limit=1)

@@ -33,3 +33,13 @@
 
 ## 付款
 Stripe Checkout 的 `plan=lab`，金额 5000（CNY 分），不需要在 Stripe 后台预建产品。`charge.refunded` 会收回课程。
+
+## 大客户批量购买（消费码，2026-12-11）
+
+- 建表：在 Supabase SQL Editor 运行 `lab_codes.sql`（正式库、测试库各一次）。两张表 `lab_code_orders`、`lab_codes` 开启 RLS、不建策略，只由后端读写。
+- 购买：`/lab/bulk`（登录）选档位（basic ¥50 / full ¥100 每人）和数量（2–500）→ `POST /api/v1/lab/bulk/checkout` 先建 pending 订单，再开 Stripe 付款（`plan = lab_bulk`，metadata 带 `order_id`）。
+- 发码：webhook `checkout.session.completed` → `services/lab_codes.fulfill_order`：把订单从 pending 改成 paid，改成功的那一次才生成码（重复回调不重复生成）。码形如 `NAL-XXXX-XXXX-XXXX`（去掉 I、O、0、1，60 比特随机），付款后 6 个月内有效。
+- 查看：`GET /api/v1/lab/bulk/orders` 返回购买者的订单和码；兑换人邮箱部分隐去。页面可复制未兑换的码（含兑换链接）或下载 CSV。
+- 兑换：`/lab/redeem?code=…`（公开）。`GET /api/v1/lab/code/check` 检查码；`POST /api/v1/lab/redeem`（登录）原子占用码后开通：`lab_expiry = 兑换时 + 1 个月`，`lab_tier` 取码的档位，记 `lab_code`。课程有效期内不能兑换（码不会被占用）。
+- 新用户：在兑换页用“消费码 + 邮箱 + 密码”注册。码暂存在本浏览器（localStorage `nal_lab_pending_code`，只给注册时填的邮箱用）；激活邮箱登录后，登录页把用户送到 `/lab`，`LabHome` 自动兑换。未开启邮箱确认时注册即兑换。
+- 退款：`charge.refunded`（含部分退款）→ `lab_codes.refund_order`：按累计退款金额 ÷ 单价作废相应数量的未兑换码；已兑换的不动（未兑换的不够时日志提示人工核对）。
