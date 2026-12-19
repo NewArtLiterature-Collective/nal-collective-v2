@@ -204,6 +204,7 @@ canvas{display:block;width:100%}
           <div class="stat"><div class="k">每步耗时</div><div class="v" id="sMs">–</div></div>
           <div class="stat"><div class="k">已读字数</div><div class="v" id="sSeen">0</div></div>
         </div>
+        <div id="stopHint" class="note" style="margin:8px 0 4px;padding:8px 12px;border-radius:8px;background:#f6f1e4;display:none"></div>
         <canvas id="lossChart" height="240"></canvas>
         <p class="note" style="margin-top:6px">浅色线：每一步的训练损失；深红线：平滑后的趋势；蓝点：模型没见过的验证文本上的损失。蓝点若开始回升而红线还在降，就是<b>过拟合</b>（开始死记硬背）。困惑度 = e<sup>损失</sup>，可理解为“它在多少个字之间犹豫”。</p>
       </div>
@@ -1026,6 +1027,7 @@ function resetModel() {
   S.cfg = readCfg(); S.B = +$('#cB').value; S.lr = +$('#cLR').value;
   Core.seed(7); S.model = Core.createModel(S.cfg);
   S.initialized = false; S.step = 0; S.losses = []; S.vals = []; S.ema = []; S.diary = [];
+  if ($('#stopHint')) $('#stopHint').style.display = 'none';
   showParamInfo(S.cfg);
   $('#sStep').textContent = '0'; $('#sLoss').textContent = '–'; $('#sVal').textContent = '–'; $('#sPpl').textContent = '–'; $('#sMs').textContent = '–'; $('#sSeen').textContent = '0';
   $('#diary').innerHTML = '<div class="muted">训练开始后，这里会记下它在不同阶段续写同一开头的样子：从乱码，到会用标点，到像模像样。</div>';
@@ -1106,6 +1108,7 @@ function onTrainerMsg(m) {
   } else if (m.type === 'weights') {
     Core.importParams(S.model, m.params);
     if (m.val !== undefined) { S.vals.push([m.step, m.val]); $('#sVal').textContent = m.val.toFixed(3); }
+    stopAdvice();
     addDiary(m.step); refreshViews();
     if (Date.now() - lastSave > 30000) saveSoon(100);
   }
@@ -1179,6 +1182,30 @@ function divColor(v, m) { // 蓝-白-红
 }
 function seqColor(t) { t = Math.max(0, Math.min(1, t)); return 'rgb(' + Math.round(255 - t * 211) + ',' + Math.round(255 - t * 165) + ',' + Math.round(255 - t * 122) + ')'; }
 
+// 什么时候停止训练（教材第三课的规则，2026-12-19）：
+//   有验证集：看验证损失（取最近 5 次的平均，抹掉单次的起伏）。连续 1000 步没有比最低点再低 0.02 → 学够了；
+//   比最低点高出 0.15 → 开始过拟合，马上停。没有验证集（语料不到约 2800 字）：训练损失低于 0.5 → 已经背熟。
+var STOP_PATIENCE = 1000, STOP_GAIN = 0.02, STOP_OVER = 0.15;
+function stopAdvice() {
+  var el = $('#stopHint'); if (!el || !S.tokens) return;
+  var show = function (html, bg) { el.innerHTML = html; el.style.background = bg || '#f6f1e4'; el.style.display = ''; };
+  if (S.valStart >= S.tokens.length) {
+    var e = S.ema.length ? S.ema[S.ema.length - 1] : null;
+    if (e !== null && e < 0.5) show('✓ <b>训练损失已低于 0.5</b>：模型基本背下了全部语料。语料太少，程序没有留验证集，再训练也学不到新规律，<b>可以停止</b>。', '#e7f3ea');
+    else show('语料太少，程序没有留验证集，只能看训练损失：降到 0.5 以下、成长日记开始整句复现原文时，就可以停止。');
+    return;
+  }
+  var v = S.vals; if (v.length < 5) { show('正在积累验证损失的记录……先继续训练。'); return; }
+  var best = Infinity, bestStep = 0, sm = 0;
+  for (var i = 4; i < v.length; i++) {
+    sm = (v[i][1] + v[i - 1][1] + v[i - 2][1] + v[i - 3][1] + v[i - 4][1]) / 5;
+    if (sm < best - STOP_GAIN) { best = sm; bestStep = v[i][0]; }
+  }
+  var since = S.step - bestStep, b = best.toFixed(2);
+  if (sm >= best + STOP_OVER) show('⚠ <b>验证损失比最低点高出 ' + (sm - best).toFixed(2) + '</b>（最低 ' + b + '，第 ' + bestStep + ' 步）：训练损失还在降，验证损失却回升了，模型开始死记硬背（过拟合）。<b>建议现在停止</b>。', '#fbe9e7');
+  else if (since >= STOP_PATIENCE) show('✓ <b>验证损失已经 ' + since + ' 步没有创新低</b>（最低 ' + b + '，第 ' + bestStep + ' 步）：模型从这份语料里能学到的规律基本到头了，<b>可以停止训练</b>。', '#e7f3ea');
+  else show('验证损失最低 ' + b + '（第 ' + bestStep + ' 步），已经 ' + since + ' 步没有创新低。<b>连续 ' + STOP_PATIENCE + ' 步不再降低就可以停</b>；如果比最低点高出 ' + STOP_OVER + '，说明开始过拟合，应马上停。');
+}
 function drawLoss() {
   var c = $('#lossChart'); if (!c.offsetParent) return;
   var g = fit(c), x = g.x, W = g.w, H = g.h, pad = { l: 40, r: 14, t: 12, b: 26 };
@@ -1568,6 +1595,7 @@ async function restore() {
       $('#sStep').textContent = S.step;
       if (S.ema.length) { var e = S.ema[S.ema.length - 1]; $('#sLoss').textContent = e.toFixed(3); $('#sPpl').textContent = Math.exp(e).toFixed(1); }
       if (S.vals.length) $('#sVal').textContent = S.vals[S.vals.length - 1][1].toFixed(3);
+      setTimeout(stopAdvice, 0);
       $('#sSeen').textContent = fmt(S.step * S.B * S.cfg.T);
       if (S.step > 0) $('#btnTrain').textContent = '▶ 继续训练';
     }
