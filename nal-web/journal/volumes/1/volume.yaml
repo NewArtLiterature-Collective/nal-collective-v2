@@ -1,0 +1,15 @@
+number: 1
+year: 2026
+# 正式出版日期（YYYY-MM-DD），上线时填写
+published: ""
+label:
+  zh: 第 1 卷（2026）
+  en: Volume 1 (2026)
+# 本卷各栏目的顺序；文章的 section 字段对应这里的 key
+sections:
+  - key: editorial
+    zh: 卷首语
+    en: Editorial
+  - key: articles
+    zh: 论文
+    en: Articles

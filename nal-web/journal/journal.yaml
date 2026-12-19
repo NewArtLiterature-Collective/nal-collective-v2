@@ -1,0 +1,45 @@
+# 《新儿童文学研究》刊物信息 —— 生成脚本：nal-web/scripts/build_journal.py
+# 改完本文件或 pages/、volumes/ 下的内容后，运行：python3 scripts/build_journal.py
+# 输出到 nal-web/public/journal/（静态页面，随前端一起部署）
+
+# draft: true 时所有页面带 noindex，不被搜索引擎收录；正式上线、提交 ISSN 申请前改为 false
+draft: true
+
+title:
+  zh: 新儿童文学研究
+  en: New Children's Literature Studies
+abbrev: NCLS
+title_translit: Xin Ertong Wenxue Yanjiu
+subtitle:
+  zh: 陈伯吹新儿童文学理论奖
+  en: Chen Bochui New Children's Literature Theory Award
+publisher:
+  zh: 新艺文社
+  en: NewArtLiterature Collective
+place:
+  zh: 加拿大 安大略省
+  en: Ontario, Canada
+frequency:
+  zh: 年刊
+  en: Annual
+languages:
+  zh: 中文、英文
+  en: Chinese and English
+founded: 2026
+email: info@nal-ai.org
+base_url: https://www.nal-ai.org/journal
+
+# ISSN Canada 分配后填写，例如 "1234-5678"；空着时页面显示"申请中"
+issn_online: ""
+
+# 版权与获取方式（推广期间免费；以后 PDF 收费时改 access 文字，并打开后端收费开关）
+copyright:
+  zh: "© 作者与新艺文社。保留所有权利。"
+  en: "© The authors and NewArtLiterature Collective. All rights reserved."
+access:
+  zh: 推广期间，本刊全部文章免费在线阅读，PDF 免费下载。
+  en: During the launch period, all articles are free to read online and free to download as PDF.
+
+ai_translation_note:
+  zh: 英文标题、摘要与关键词由人工智能辅助翻译，经编辑部审校。
+  en: English titles, abstracts and keywords were translated with the assistance of artificial intelligence and reviewed by the editors.
