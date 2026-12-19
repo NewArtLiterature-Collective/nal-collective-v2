@@ -24,6 +24,17 @@ const LabRedeem = lazy(() => import('./lab/LabRedeem'))
 const LabRun = lazy(() => import('./lab/LabRun'))
 const LabFallback = <div style={{ padding: 60, textAlign: 'center', color: '#6b7280' }}>正在加载…</div>
 
+// 《新儿童文学研究》是 public/journal/ 下的静态页面，由服务器直接返回。
+// 只有漏了末尾斜杠的地址（如 /journal、/journal/v1）才会落到这里：补上斜杠后整页跳转到静态页面。
+function JournalRedirect() {
+  const { pathname, search, hash } = useLocation()
+  useEffect(() => {
+    const target = pathname.endsWith('/') ? '/journal/' : `${pathname}/${search}${hash}`
+    window.location.replace(target)
+  }, [pathname, search, hash])
+  return null
+}
+
 // 🚨 参赛者路由守卫：确保未登录用户无法进入 Dashboard
 function ProtectedRoute({ session, children }) {
   const location = useLocation();
@@ -152,6 +163,7 @@ function App() {
         <Route path="/lab/run/:name" element={<ProtectedRoute session={session}><Suspense fallback={LabFallback}><LabRun /></Suspense></ProtectedRoute>} />
 
         {/* 兜底：访问不存在的路径一律退回首页 */}
+        <Route path="/journal/*" element={<JournalRedirect />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
