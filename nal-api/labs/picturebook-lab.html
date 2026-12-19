@@ -224,6 +224,7 @@ canvas{display:block;width:100%}
           <div class="stat"><div class="k">没见过的页面（第一/前五）</div><div class="v" id="sVal" style="font-size:17px">–</div></div>
           <div class="stat"><div class="k">每步耗时</div><div class="v" id="sMs">–</div></div>
         </div>
+        <div id="stopHint" class="note" style="margin:8px 0 4px;padding:8px 12px;border-radius:8px;background:#f6f1e4;display:none"></div>
         <canvas id="lossChart" height="230"></canvas>
         <p class="note">红线：阶段一的还原误差（越低画得越像）。蓝线：阶段二的对齐损失；绿点：一批之内图找对文字的比例；金色实点 / 空心圈：<b>没见过的页面</b>在全部文字里把自己那段排在第一 / 前五的比例——这是唯一真正说明“学会了”的数字。阶段二也会顺带继续练一点补画，免得忘掉。</p>
       </div>
@@ -1189,6 +1190,7 @@ function resetModel() {
   S.lockedVocab = null;
   S.cfg = readCfg(); Core.seed(5); S.model = VM.create(S.cfg);
   S.initialized = false; S.step = 0; S.wver++; S.mimL = []; S.clipL = []; S.accs = []; S.vals = []; S.cache = null; S.phase = 'mim';
+  if ($('#stopHint')) $('#stopHint').style.display = 'none';
   $('#paramInfo').innerHTML = '共 <b>' + Core.paramCount(S.model).toLocaleString() + '</b> 个参数（图像编码器 + 文字编码器）。';
   ['sStep', 'sMim', 'sClip', 'sAcc', 'sVal', 'sMs'].forEach(function (id) { $('#' + id).textContent = id === 'sStep' ? '0' : '–'; });
   setButtons(); refresh(); saveSoon();
@@ -1265,6 +1267,7 @@ function onMsg(m) {
     Core.importParams(S.model, m.params); S.wver++; S.cache = null;
     if (Date.now() - lastSave > 30000) saveSoon(100);
     if (m.val !== undefined) { S.vals.push([m.step, m.val[0], m.val[1]]); $('#sVal').textContent = Math.round(m.val[0] * 100) + ' / ' + Math.round(m.val[1] * 100) + '%'; }
+    stopAdvice();
     refresh();
   }
 }
@@ -1324,6 +1327,41 @@ function patchesToImage(pix, mask, gray) { // 图块顺序 → 64×64 ImageData
 function putImage(canvas, id) { canvas.width = IMG; canvas.height = IMG; canvas.getContext('2d').putImageData(id, 0, 0); }
 function heatColor(t, a) { t = Math.max(0, Math.min(1, t)); return 'rgba(' + Math.round(255) + ',' + Math.round(200 - t * 150) + ',' + Math.round(40) + ',' + (a * t).toFixed(3) + ')'; }
 
+// 什么时候进入阶段二、什么时候停止（教材第三课、第六课的规则，2026-12-19）：
+//   阶段一：还原误差最近 300 步降幅不到 3%（曲线变平）→ 进入阶段二，不必练到完美；
+//   阶段二：看“没见过的页面·前五”（取最近 10 次的平均）。连续 300 步没有创新高 → 停；
+//           批内配对正确率已到 95% 以上、而没见过的页面比最高点低 15 个百分点以上 → 过拟合，马上停；
+//           没留检验页时，只能看批内配对正确率：稳定在 90% 以上就停（这不能证明它真的读懂了）。
+function stopAdvice() {
+  var el = $('#stopHint'); if (!el) return;
+  var show = function (html, bg) { el.innerHTML = html; el.style.background = bg || '#f6f1e4'; el.style.display = ''; };
+  var mean = function (arr, a, b) { var s = 0, n = 0; for (var i = Math.max(0, a); i < Math.min(arr.length, b); i++) { s += arr[i][1]; n++; } return n ? s / n : NaN; };
+  if (!S.clipL.length) {
+    var L = S.mimL; if (!L.length) { el.style.display = 'none'; return; }
+    if (L.length < 400) { show('阶段一：先训练至少 400 步。还原误差曲线变平（最近 300 步降幅不到 3%）、检验页的补画出现主色调和大块轮廓后，就进入阶段二。'); return; }
+    var now = mean(L, L.length - 50, L.length), before = mean(L, L.length - 350, L.length - 300), drop = (before - now) / before;
+    if (drop < 0.03) show('✓ 阶段一：<b>还原误差最近 300 步只降了 ' + Math.max(0, drop * 100).toFixed(1) + '%</b>，曲线已经变平。看一眼“它在学着补画”里的检验页：出现了主色调和大块轮廓，就<b>可以进入阶段二</b>。补画本来就是模糊的，不必等它变清楚。', '#e7f3ea');
+    else show('阶段一：还原误差最近 300 步还在下降（降了 ' + (drop * 100).toFixed(1) + '%），继续训练；降幅不到 3% 时就可以进入阶段二。');
+    return;
+  }
+  var ema = function (arr) { var e = null; arr.slice(-30).forEach(function (p) { e = e === null ? p[1] : e * 0.85 + p[1] * 0.15; }); return e; };
+  var acc = S.accs.length ? ema(S.accs) : 0;
+  if (!S.val.length) {
+    if (acc >= 0.9) show('✓ 阶段二：<b>批内配对正确率已稳定在 ' + Math.round(acc * 100) + '%</b>，可以停止。注意：素材太少，没有留检验页，这个数字只说明它记住了训练过的页面，不能证明它读懂了新的绘本。', '#e7f3ea');
+    else show('阶段二：素材太少，没有留检验页，只能看批内配对正确率：稳定在 90% 以上就可以停。');
+    return;
+  }
+  var v = S.vals; if (v.length < 10) { show('阶段二：正在积累“没见过的页面”的记录……先继续训练。'); return; }
+  var best = -1, bestStep = 0, sm = 0;
+  for (var i = 9; i < v.length; i++) {
+    sm = 0; for (var k = i - 9; k <= i; k++) sm += v[k][2]; sm /= 10;
+    if (sm > best + 0.02) { best = sm; bestStep = v[i][0]; }
+  }
+  var since = S.step - bestStep, b = Math.round(best * 100);
+  if (acc >= 0.95 && sm <= best - 0.15) show('⚠ 阶段二：<b>批内配对已到 ' + Math.round(acc * 100) + '%，没见过的页面却比最高点（' + b + '%，第 ' + bestStep + ' 步）低了 ' + Math.round((best - sm) * 100) + ' 个百分点</b>：它在背训练过的页面（过拟合）。<b>建议现在停止</b>。', '#fbe9e7');
+  else if (since >= 300) show('✓ 阶段二：<b>没见过的页面（前五）已经 ' + since + ' 步没有提高</b>（最高 ' + b + '%，第 ' + bestStep + ' 步）：从这些素材里能学到的对应关系基本到头了，<b>可以停止训练</b>。', '#e7f3ea');
+  else show('阶段二：没见过的页面（前五）最高 ' + b + '%（第 ' + bestStep + ' 步），已经 ' + since + ' 步没有提高。<b>连续 300 步不再提高就可以停</b>；批内配对很高而没见过的页面明显下滑，说明开始过拟合，应马上停。');
+}
 function drawLoss() {
   var c = $('#lossChart'); if (!c.offsetParent) return;
   var g = fit(c), x = g.x, W = g.w, H = g.h, pad = { l: 40, r: 44, t: 12, b: 24 };
@@ -1557,6 +1595,7 @@ async function restore() {
       if (S.mimL.length) $('#sMim').textContent = ema(S.mimL).toFixed(3);
       if (S.clipL.length) { $('#sClip').textContent = ema(S.clipL).toFixed(3); if (S.accs.length) $('#sAcc').textContent = Math.round(ema(S.accs) * 100) + '%'; }
       if (S.vals.length) { var v = S.vals[S.vals.length - 1]; $('#sVal').textContent = Math.round(v[1] * 100) + ' / ' + Math.round(v[2] * 100) + '%'; }
+      setTimeout(stopAdvice, 0);
       setButtons();
     }
     setSaveState('已恢复上次保存的进度' + (S.step ? '（第 ' + S.step + ' 步）' : '') + '。之后会继续自动保存。');
