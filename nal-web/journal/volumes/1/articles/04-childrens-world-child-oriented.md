@@ -379,7 +379,7 @@ works_cited_en:
 
 [^21]: Zheng Zhenduo 郑振铎. “Ertong wenxue duwu wenti 儿童文学读物问题.” *Minguo ertong wenxue wenlun jiping shang* 民国儿童文学文论辑评·上, edited by Wang Quangen 王泉根, Xiwang Chubanshe, 2015, p. 132.
 
-[^22]: 编辑者话[J]. 儿童世界, 1934, 33(4).
+[^22]: “Bianjizhe hua 编辑者话 [Editor’s Notes].” *Ertong shijie* 儿童世界, vol. 33, no. 4, 1934.
 
 [^23]: ‘Zuowei Xiucixue De Niren “作为修辞学的拟人, et al. “Tonghua niren tanyuan 童话拟人探源 [On the Origins of Personification in Fairy Tales].” *Chongqing jiaoyu xueyuan xuebao* 重庆教育学院学报, vol. 16, no. 1, 2003.
 
@@ -395,19 +395,19 @@ works_cited_en:
 
 [^29]: Mi, A. L. “Pedagogical Engines: Train Anthropomorphism in 1930s Chinese Children’s Magazines.” *Modern Chinese Literature and Culture*, vol. 36, no. 2, 2024, pp. 217–246.
 
-[^30]: 新火车头的歌[J]. 儿童世界, 1934, 34(11).
+[^30]: “Xin huochetou de ge 新火车头的歌 [Song of the New Locomotive].” *Ertong shijie* 儿童世界, vol. 34, no. 11, 1934.
 
-[^31]: 火车头夜谈话[J]. 儿童世界, 1937, 38(2).
+[^31]: “Huochetou ye tanhua 火车头夜谈话 [The Locomotive’s Night Talk].” *Ertong shijie* 儿童世界, vol. 38, no. 2, 1937.
 
 [^32]: Mi, A. L. “Pedagogical Engines: Train Anthropomorphism in 1930s Chinese Children’s Magazines.” *Modern Chinese Literature and Culture*, vol. 36, no. 2, 2024, pp. 217–246.
 
-[^33]: 衣家四弟兄[J]. 儿童世界, 1923, 8(3).
+[^33]: “Yijia si dixiong 衣家四弟兄 [The Four Brothers of the Clothes Family].” *Ertong shijie* 儿童世界, vol. 8, no. 3, 1923.
 
-[^34]: 十字街心的电灯[J]. 儿童世界, 1931, 27(9).
+[^34]: “Shizijie xin de diandeng 十字街心的电灯 [The Electric Lamp at the Crossroads].” *Ertong shijie* 儿童世界, vol. 27, no. 9, 1931.
 
-[^35]: 欢迎新年[J]. 儿童世界, 1931, 27(1).
+[^35]: “Huanying xinnian 欢迎新年 [Welcoming the New Year].” *Ertong shijie* 儿童世界, vol. 27, no. 1, 1931.
 
-[^36]: 新年哥哥的庆祝会[J]. 儿童世界, 1931, 27(1).
+[^36]: “Xinnian Gege de Qing Zhuhui 新年哥哥的庆祝会 [Brother New Year’s Celebration].” *Ertong shijie* 儿童世界, vol. 27, no. 1, 1931.
 
 [^37]: Tan Fengxia 谈凤霞. *20 shiji chu Zhongguo ertong wenxue de shenmei jincheng (1903—1927)* 20世纪初中国儿童文学的审美进程（1903—1927） [*The Aesthetic Development of Chinese Children’s Literature in the Early Twentieth Century (1903–1927)*]. 2002. Nanjing Shifan Daxue, Dissertation.
 
@@ -415,7 +415,7 @@ works_cited_en:
 
 [^39]: Zhang Mei 张梅. *Ling yizhong xiandaixing suqiu—1875–1937 ertong wenxue zhong de tuxiang xushi* 另一种现代性诉求—1875-1937儿童文学中的图像叙事 [*Another Claim to Modernity: Visual Narrative in Children’s Literature, 1875–1937*]. 2011. Shandong Shifan Daxue, Dissertation.
 
-[^40]: 取消二十一条[J]. 儿童世界, 1927, 19(17).
+[^40]: “Quxiao ershi yitiao 取消二十一条 [Abolish the Twenty-One Demands].” *Ertong shijie* 儿童世界, vol. 19, no. 17, 1927.
 
 [^41]: Zhu Dingyuan 朱鼎元. “Ertong wenxue gailun 儿童文学概论 [An Introduction to Children’s Literature].” *Minguo shiqi de ertong wenxue yanjiu* 民国时期的儿童文学研究 [*Children’s Literature Studies in the Republican Era*], edited by Wang Quangen 王泉根, Xiwang Chubanshe, 2020, p. 96.
 
@@ -423,9 +423,9 @@ works_cited_en:
 
 [^43]: Zhu Dingyuan 朱鼎元. “Ertong wenxue gailun 儿童文学概论 [An Introduction to Children’s Literature].” *Minguo shiqi de ertong wenxue yanjiu* 民国时期的儿童文学研究 [*Children’s Literature Studies in the Republican Era*], edited by Wang Quangen 王泉根, Xiwang Chubanshe, 2020, p. 97.
 
-[^44]: 编辑者话[J]. 儿童世界, 1925, 14(10).
+[^44]: “Bianjizhe hua 编辑者话 [Editor’s Notes].” *Ertong shijie* 儿童世界, vol. 14, no. 10, 1925.
 
-[^45]: 编辑者话[J]. 儿童世界, 1925, 14(1).
+[^45]: “Bianjizhe hua 编辑者话 [Editor’s Notes].” *Ertong shijie* 儿童世界, vol. 14, no. 1, 1925.
 
 [^46]: Hu Xiaolian 胡小莲. *Minguo shiqi xiaoxue kewai duwu zhong de ertong qimeng sixiang ji dangxia qishi yanjiu—yi Ertong shijie (1922–1927) wei duixiang* 民国时期小学课外读物中的儿童启蒙思想及当下启示研究—以《儿童世界》（1922-1927）为对象 [*Ideas of Enlightening Children in Republican-Era Extracurricular Readers for Primary Schools and Their Present Relevance: The Case of Children’s World (1922–1927)*]. 2022. Hangzhou Shifan Daxue, Dissertation.
 
@@ -435,25 +435,25 @@ works_cited_en:
 
 [^49]: 1923 Nian Chuban Wei Shouyong 1923年出版魏寿镛, et al. *Minguo shiqi de ertong wenxue yanjiu* 民国时期的儿童文学研究 [*Children’s Literature Studies in the Republican Era*]. Xiwang Chubanshe, 2020.
 
-[^50]: 编辑者话[J]. 儿童世界, 1928, 22(2).
+[^50]: “Bianjizhe hua 编辑者话 [Editor’s Notes].” *Ertong shijie* 儿童世界, vol. 22, no. 2, 1928.
 
-[^51]: 夏日的自然界[J]. 儿童世界, 1924, 11(1).
+[^51]: “Xiari de ziranjie 夏日的自然界 [Nature in Summer].” *Ertong shijie* 儿童世界, vol. 11, no. 1, 1924.
 
-[^52]: 暑假里的卫生[J]. 儿童世界, 1924, 11(1).
+[^52]: “Shujia li de weisheng 暑假里的卫生 [Hygiene in the Summer Holidays].” *Ertong shijie* 儿童世界, vol. 11, no. 1, 1924.
 
 [^53]: Wang Aisong 王爱松. “Lun sanshi niandai sanwen sanpai 论三十年代散文三派 [On Three Schools of Prose in the 1930s].” *Zhongguo xiandai wenxue yanjiu congkan* 中国现代文学研究丛刊, no. 2, 1996.
 
-[^54]: 童子军是怎样的[J]. 儿童世界, 1924, 11(9).
+[^54]: “Tong Zijun shi zenyang de 童子军是怎样的 [What the Boy Scouts Are Like].” *Ertong shijie* 儿童世界, vol. 11, no. 9, 1924.
 
-[^55]: 我为什么要做童子军[J]. 儿童世界, 1924, 11(10).
+[^55]: “Wo weishenme yao zuo Tong Zijun 我为什么要做童子军 [Why I Want to Be a Boy Scout].” *Ertong shijie* 儿童世界, vol. 11, no. 10, 1924.
 
-[^56]: 每日做一件好事[J]. 儿童世界, 1924, 11(11).
+[^56]: “Meiri zuo yijian haoshi 每日做一件好事 [Do One Good Deed Every Day].” *Ertong shijie* 儿童世界, vol. 11, no. 11, 1924.
 
-[^57]: 实行大兄弟主义的提案[J]. 儿童世界, 1924, 11(13).
+[^57]: “Shixing da xiongdi zhuyi de ti’an 实行大兄弟主义的提案 [A Proposal to Practise Big-Brotherism].” *Ertong shijie* 儿童世界, vol. 11, no. 13, 1924.
 
 [^58]: Yang Weitong 杨炜彤. *Xu Yingchang zhubian shiqi Ertong shijie de ertong wenxue guan lishi liubian yanjiu* 徐应昶主编时期《儿童世界》的儿童文学观历史流变研究 [*The Evolution of Ideas of Children’s Literature in Children’s World under the Editorship of Xu Yingchang*]. 2021. Ha’erbin Shifan Daxue, Dissertation.
 
-[^59]: 编辑者话[J]. 儿童世界, 1929, 23(11).
+[^59]: “Bianjizhe hua 编辑者话 [Editor’s Notes].” *Ertong shijie* 儿童世界, vol. 23, no. 11, 1929.
 
 [^60]: Zhang Guolong 张国龙. “Lun bainian Zhongguo ertong wenxue wenti yanjin de jiazhi suqiu 论百年中国儿童文学文体演进的价值诉求 [On the Value Claims in the Evolution of Genres in a Century of Chinese Children’s Literature].” *Hunan shifan daxue shehui kexue xuebao* 湖南师范大学社会科学学报, no. 2, 2025.
 
@@ -467,17 +467,17 @@ works_cited_en:
 
 [^65]: Yang Weitong 杨炜彤. *Xu Yingchang zhubian shiqi Ertong shijie de ertong wenxue guan lishi liubian yanjiu* 徐应昶主编时期《儿童世界》的儿童文学观历史流变研究 [*The Evolution of Ideas of Children’s Literature in Children’s World under the Editorship of Xu Yingchang*]. 2021. Ha’erbin Shifan Daxue, Dissertation.
 
-[^66]: 你们痛吗？[J]. 儿童世界, 1925, 14(12).
+[^66]: “Nimen tong ma? 你们痛吗？ [Does It Hurt You?].” *Ertong shijie* 儿童世界, vol. 14, no. 12, 1925.
 
-[^67]: 编辑者话[J]. 儿童世界, 1932, 29(1).
+[^67]: “Bianjizhe hua 编辑者话 [Editor’s Notes].” *Ertong shijie* 儿童世界, vol. 29, no. 1, 1932.
 
-[^68]: 儿童世界新一百号纪念[J]. 儿童世界, 1936, 37(9).
+[^68]: “Ertong shijie xin yibaihao jinian 儿童世界新一百号纪念 [Commemorating the New Hundredth Issue of Children’s World].” *Ertong shijie* 儿童世界, vol. 37, no. 9, 1936.
 
 [^69]: Zhou Zuoren 周作人. “Guanyu ertong de shu 关于儿童的书.” *Zhou Zuoren lun ertong wenxue* 周作人论儿童文学 [*Zhou Zuoren on Children’s Literature*], edited by Zhou Zuoren 周作人 and Liu Xuyuan 刘绪源, Haitun Chubanshe, 2012, p. 204.
 
 [^70]: Zhu Ziqiang 朱自强. “Lun ‘ertong benwei’ lun de helixing he shijian xiaoyong 论“儿童本位”论的合理性和实践效用 [On the Rationality and Practical Efficacy of the ‘Child-Centred’ Theory].” *Zhongguo haiyang daxue xuebao (shehui kexue ban)* 中国海洋大学学报(社会科学版), no. 3, 2014.
 
-[^71]: 贺新年[J]. 儿童世界, 1923, 5(1).
+[^71]: “He Xinnian 贺新年 [New Year Greetings].” *Ertong shijie* 儿童世界, vol. 5, no. 1, 1923.
 
 [^72]: Sun Zhongshan 孙中山. “Linshi dazongtong gaili gaiyuan tongdian 临时大总统改历改元通电.” *Sun Zhongshan quanji: di 2 juan* 孙中山全集: 第2卷, Zhonghua Shuju, 1982, p. 5.
 
@@ -485,94 +485,94 @@ works_cited_en:
 
 [^74]: Zuo Yuhe 左玉河. “Cong ‘gaizheng shuo’ dao ‘feijiu li’—yangli jiqi jieri zai minguo shiqi de yanbian 从“改正朔”到“废旧历”—阳历及其节日在民国时期的演变 [From ‘Reforming the Calendar’ to ‘Abolishing the Old Calendar’: The Solar Calendar and Its Festivals in the Republican Era].” *Minjian wenhua luntan* 民间文化论坛, no. 2, 2005.
 
-[^75]: 秘密宝库[J]. 儿童世界, 1923, 5(1).
+[^75]: “Mimi baoku 秘密宝库 [The Secret Treasury].” *Ertong shijie* 儿童世界, vol. 5, no. 1, 1923.
 
-[^76]: 贺新年[J]. 儿童世界, 1923, 5(1).
+[^76]: “He Xinnian 贺新年 [New Year Greetings].” *Ertong shijie* 儿童世界, vol. 5, no. 1, 1923.
 
-[^77]: 贺新年[J]. 儿童世界, 1923, 5(1).
+[^77]: “He Xinnian 贺新年 [New Year Greetings].” *Ertong shijie* 儿童世界, vol. 5, no. 1, 1923.
 
-[^78]: 元旦有什么纪念的事情[J]. 儿童世界, 1928, 21(1).
+[^78]: “Yuandan you shenme jinian de shiqing 元旦有什么纪念的事情 [What Is There to Commemorate on New Year’s Day?].” *Ertong shijie* 儿童世界, vol. 21, no. 1, 1928.
 
-[^79]: 什么是阳历什么是阴历？[J]. 儿童世界, 1928, 21(1).
+[^79]: “Shenme shi yangli shenme shi yinli? 什么是阳历什么是阴历？ [What Is the Solar Calendar and What Is the Lunar Calendar?].” *Ertong shijie* 儿童世界, vol. 21, no. 1, 1928.
 
 [^80]: 1913 Nian 2 Yue 12 Ri Shenbao Shangkan Jiuli Xinnian Shi 1913年2月12日《申报》上刊《旧历新年诗》, et al. “Zhengsu guanxi shiye xia de minguo ‘xinnian’ zhi zheng—yi Shenbao wei zhongxin 政俗关系视野下的民国“新年”之争—以《申报》为中心 [The Republican-Era Debate over the ‘New Year’ from the Perspective of Politics and Custom: Centred on Shenbao].” *Jiangsu shehui kexue* 江苏社会科学, no. 2, 2014.
 
-[^81]: 阳历[J]. 儿童世界, 1928, 23(6).
+[^81]: “Yangli 阳历 [The Solar Calendar].” *Ertong shijie* 儿童世界, vol. 23, no. 6, 1928.
 
 [^82]: Sun Zhongshan 孙中山. “Linshi dazongtong gaili gaiyuan tongdian 临时大总统改历改元通电.” *Sun Zhongshan quanji: di 2 juan* 孙中山全集: 第2卷, Zhonghua Shuju, 1982, p. 5.
 
-[^83]: 新年哥哥的庆祝会[J]. 儿童世界, 1931, 27(1).
+[^83]: “Xinnian Gege de Qing Zhuhui 新年哥哥的庆祝会 [Brother New Year’s Celebration].” *Ertong shijie* 儿童世界, vol. 27, no. 1, 1931.
 
-[^84]: 重申禁止废历陋俗：严禁放爆敲锣击鼓休业赌博[N]. 申报, 1931-02-15.
+[^84]: “Chongshen jinzhi feili lousu: yanjin fangbao qiaoluo jigu xiuye dubo 重申禁止废历陋俗：严禁放爆敲锣击鼓休业赌博 [Ban on Vulgar Customs of the Abolished Calendar Reaffirmed: Firecrackers, Gongs and Drums, Closing Business and Gambling Strictly Prohibited].” *Shenbao* 申报, 15 Feb. 1931.
 
-[^85]: 本市各界庆祝十九年元旦盛况[N]. 申报, 1930-01-04.
+[^85]: “Benshi gejie qingzhu shijiunian yuandan shengkuang 本市各界庆祝十九年元旦盛况 [The City’s Grand Celebration of New Year’s Day, Year Nineteen of the Republic].” *Shenbao* 申报, 4 Jan. 1930.
 
-[^86]: 中华民国二十年元旦，全市各界热烈庆祝[N]. 申报, 1931-01-01.
+[^86]: “Zhonghua minguo ershi nian yuandan, quanshi gejie relie qingzhu 中华民国二十年元旦，全市各界热烈庆祝 [New Year’s Day, Year Twenty of the Republic of China: All Circles in the City Celebrate Warmly].” *Shenbao* 申报, 1 Jan. 1931.
 
-[^87]: 国难到了[J]. 儿童世界, 1931, 28(17).
+[^87]: “Guonan dao le 国难到了 [National Crisis Has Come].” *Ertong shijie* 儿童世界, vol. 28, no. 17, 1931.
 
 
-[^89]: 国难中的新年[J]. 儿童世界, 1932, 29(1).
+[^89]: “Guonan zhong de xinnian 国难中的新年 [New Year amid National Crisis].” *Ertong shijie* 儿童世界, vol. 29, no. 1, 1932.
 
-[^90]: 实现新年的希望[J]. 儿童世界, 1932, 29(1).
+[^90]: “Shixian xinnian de xiwang 实现新年的希望 [Realizing the Hopes of the New Year].” *Ertong shijie* 儿童世界, vol. 29, no. 1, 1932.
 
-[^91]: 吃苦记得苦[J]. 儿童世界, 1933, 30(2).
+[^91]: “Chiku jide ku 吃苦记得苦 [Remember Hardship When Enduring Hardship].” *Ertong shijie* 儿童世界, vol. 30, no. 2, 1933.
 
-[^92]: 吃苦记得苦[J]. 儿童世界, 1933, 30(2).
+[^92]: “Chiku jide ku 吃苦记得苦 [Remember Hardship When Enduring Hardship].” *Ertong shijie* 儿童世界, vol. 30, no. 2, 1933.
 
 [^93]: Lu Yang 路杨. “Chuangshang ruhe kejian: Xiao Hong xiaoshuo yu ruoxiao zhe de zhanshi qinggan jingyan 创伤如何可见：萧红小说与弱小者的战时情感经验 [How Trauma Becomes Visible: Xiao Hong’s Fiction and the Wartime Emotional Experience of the Weak].” *Funü yanjiu luncong* 妇女研究论丛, no. 6, 2023.
 
 [^94]: Lu Yang 路杨. “Chuangshang ruhe kejian: Xiao Hong xiaoshuo yu ruoxiao zhe de zhanshi qinggan jingyan 创伤如何可见：萧红小说与弱小者的战时情感经验 [How Trauma Becomes Visible: Xiao Hong’s Fiction and the Wartime Emotional Experience of the Weak].” *Funü yanjiu luncong* 妇女研究论丛, no. 6, 2023.
 
-[^95]: 吃苦记得苦[J]. 儿童世界, 1933, 30(2).
+[^95]: “Chiku jide ku 吃苦记得苦 [Remember Hardship When Enduring Hardship].” *Ertong shijie* 儿童世界, vol. 30, no. 2, 1933.
 
 [^96]: Lu Yang 路杨. “Chuangshang ruhe kejian: Xiao Hong xiaoshuo yu ruoxiao zhe de zhanshi qinggan jingyan 创伤如何可见：萧红小说与弱小者的战时情感经验 [How Trauma Becomes Visible: Xiao Hong’s Fiction and the Wartime Emotional Experience of the Weak].” *Funü yanjiu luncong* 妇女研究论丛, no. 6, 2023.
 
-[^97]: 编辑者话[J]. 儿童世界, 1933, 31(4).
+[^97]: “Bianjizhe hua 编辑者话 [Editor’s Notes].” *Ertong shijie* 儿童世界, vol. 31, no. 4, 1933.
 
-[^98]: 童子军宣言[J]. 儿童世界, 1924, 11(8).
+[^98]: “Tong Zijun xuanyan 童子军宣言 [The Boy Scout Declaration].” *Ertong shijie* 儿童世界, vol. 11, no. 8, 1924.
 
 [^99]: Zhai Yihan 翟翊含. *Ertong shijie zazhi zhong de Zhongguo xiangxiang yu guomin gaizao* 《儿童世界》杂志中的中国想象与国民改造 [*Imagining China and Reforming Citizens in the Magazine Children’s World*]. 2023. Nankai Daxue, Dissertation.
 
-[^100]: 编辑者话[J]. 儿童世界, 1934, 32(1).
+[^100]: “Bianjizhe hua 编辑者话 [Editor’s Notes].” *Ertong shijie* 儿童世界, vol. 32, no. 1, 1934.
 
-[^101]: 希平的日记[J]. 儿童世界, 1934, 32(1).
+[^101]: “Xiping de riji 希平的日记 [Xiping’s Diary].” *Ertong shijie* 儿童世界, vol. 32, no. 1, 1934.
 
-[^102]: 卷头语[J]. 儿童世界, 1933, 31(7).
+[^102]: “Juantouyu 卷头语 [Foreword].” *Ertong shijie* 儿童世界, vol. 31, no. 7, 1933.
 
-[^103]: 儿童创作底募集[J]. 儿童世界, 1922, 1(1).
+[^103]: “Ertong chuangzuo di muji 儿童创作底募集 [Call for Children’s Writing].” *Ertong shijie* 儿童世界, vol. 1, no. 1, 1922.
 
-[^104]: 母亲[J]. 儿童世界, 1922, 3(4).
+[^104]: “Muqin 母亲 [Mother].” *Ertong shijie* 儿童世界, vol. 3, no. 4, 1922.
 
-[^105]: 编辑杂谈[J]. 儿童世界, 1924, 12(1).
+[^105]: “Bianji zatan 编辑杂谈 [Editorial Chat].” *Ertong shijie* 儿童世界, vol. 12, no. 1, 1924.
 
-[^106]: 征求全国手工作品的发表[J]. 儿童世界, 1925, 15(1).
+[^106]: “Zhengqiu quanguo shougong zuopin de fabiao 征求全国手工作品的发表 [A Nationwide Call for Handicraft Work for Publication].” *Ertong shijie* 儿童世界, vol. 15, no. 1, 1925.
 
-[^107]: 征求全国手工作品的发表[J]. 儿童世界, 1925, 15(1).
+[^107]: “Zhengqiu quanguo shougong zuopin de fabiao 征求全国手工作品的发表 [A Nationwide Call for Handicraft Work for Publication].” *Ertong shijie* 儿童世界, vol. 15, no. 1, 1925.
 
-[^108]: 编辑者话[J]. 儿童世界, 1932, 29(1).
+[^108]: “Bianjizhe hua 编辑者话 [Editor’s Notes].” *Ertong shijie* 儿童世界, vol. 29, no. 1, 1932.
 
-[^109]: 编辑者话[J]. 儿童世界, 1933, 30(2).
+[^109]: “Bianjizhe hua 编辑者话 [Editor’s Notes].” *Ertong shijie* 儿童世界, vol. 30, no. 2, 1933.
 
-[^110]: 编辑者话[J]. 儿童世界, 1933, 30(2).
+[^110]: “Bianjizhe hua 编辑者话 [Editor’s Notes].” *Ertong shijie* 儿童世界, vol. 30, no. 2, 1933.
 
 [^111]: Shangwu Yinshuguan Shanhou Banshichu 商务印书馆善后办事处. *Shanghai Shangwu Yinshuguan bei huiji* 上海商务印书馆被毁记 [*A Record of the Destruction of the Commercial Press in Shanghai*]. Shangwu Yinshuguan, 2016, p. 56.
 
-[^112]: 张人凤. 为国难牺牲，为文化奋斗: 抗日时期的商务印书馆[M]//商务印书馆一百年. 北京: 商务印书馆, 1997.
+[^112]: Zhang Renfeng 张人凤. “Wei guonan xisheng, wei wenhua fendou: Kang Ri shiqi de Shangwu Yinshuguan 为国难牺牲，为文化奋斗：抗日时期的商务印书馆 [Sacrificing for the National Crisis, Struggling for Culture: The Commercial Press during the War of Resistance against Japan].” *Shangwu Yinshuguan yibai nian* 商务印书馆一百年 [*A Hundred Years of the Commercial Press*], Shangwu Yinshuguan, 1997.
 
 [^113]: Xu Yungen 徐云根. “Shanghai Shangwu Yinshuguan bei zha jishi 上海商务印书馆被炸纪实 [A Factual Account of the Bombing of the Commercial Press in Shanghai].” *Shanghai gemingshi ziliao yu yanjiu* 上海革命史资料与研究, 2014.
 
-[^114]: 张人凤. 为国难牺牲，为文化奋斗：抗日时期的商务印书馆[M]//商务印书馆一百年. 北京: 商务印书馆, 1997.
+[^114]: Zhang Renfeng 张人凤. “Wei guonan xisheng, wei wenhua fendou: Kang Ri shiqi de Shangwu Yinshuguan 为国难牺牲，为文化奋斗：抗日时期的商务印书馆 [Sacrificing for the National Crisis, Struggling for Culture: The Commercial Press during the War of Resistance against Japan].” *Shangwu Yinshuguan yibai nian* 商务印书馆一百年 [*A Hundred Years of the Commercial Press*], Shangwu Yinshuguan, 1997.
 
 [^115]: Mi, A. L. “Pedagogical Engines: Train Anthropomorphism in 1930s Chinese Children’s Magazines.” *Modern Chinese Literature and Culture*, vol. 36, no. 2, 2024, pp. 217–246.
 
-[^116]: 编辑者话[J]. 儿童世界, 1931, 28(17).
+[^116]: “Bianjizhe hua 编辑者话 [Editor’s Notes].” *Ertong shijie* 儿童世界, vol. 28, no. 17, 1931.
 
 [^117]: Liu Xuyuan 刘绪源. “‘Zhanzheng zhong de haizi’ he ‘haizi de zhanzheng’ “战争中的孩子”和“孩子的战争” [‘Children in War’ and ‘Children’s War’].” *Dongwu xueshu* 东吴学术, no. 4, 2013.
 
 [^118]: Li Lifang 李利芳. “Yu tongnian duihua—lun ertong wenxue de zhuti jianxing 与童年对话—论儿童文学的主体间性 [In Dialogue with Childhood: On Intersubjectivity in Children’s Literature].” *Lanzhou daxue xuebao* 兰州大学学报, no. 1, 2005.
 
-[^119]: 卷头语[J]. 儿童世界, 1933, 31(7).
+[^119]: “Juantouyu 卷头语 [Foreword].” *Ertong shijie* 儿童世界, vol. 31, no. 7, 1933.
 
 [^120]: Mao Dun 茅盾. “Jiben ertong zazhi 几本儿童杂志.” *Minguo ertong wenxue wenlun jiping xia* 民国儿童文学文论辑评·下, edited by Wang Quangen 王泉根, Xiwang Chubanshe, 2015;900.
 
@@ -582,4 +582,4 @@ works_cited_en:
 
 [^123]: Li Jing 李敬, and Chang Zeyu 常泽昱. “Zai xiangxiang yu shijian zhijian de meijie—kangzhan qianxi minguo ertong kanwu de shenfen goujian kaocha 在想象与实践之间的媒介—抗战前夕民国儿童刊物的身份构建考察 [Media between Imagination and Practice: Identity Construction in Republican Children’s Periodicals on the Eve of the War of Resistance].” *Xiandai chuanbo (Zhongguo chuanmei daxue xuebao)* 现代传播(中国传媒大学学报), no. 2, 2021.
 
-[^124]: 怎样和环境奋斗[J]. 儿童世界, 1933, 31(7).
+[^124]: “Zenyang he huanjing fendou 怎样和环境奋斗 [How to Struggle against One’s Circumstances].” *Ertong shijie* 儿童世界, vol. 31, no. 7, 1933.
