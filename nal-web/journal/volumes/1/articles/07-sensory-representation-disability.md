@@ -256,7 +256,7 @@ works_cited_en:
 
 [^37]: Hao Zhou 郝周. *Bai He* 白禾 [*Bai He*]. Jiangsu Fenghuang Shaonian Ertong Chubanshe, 2020, p. 96.
 
-[^38]: 舒辉波.听见光[M].昆明：晨光出版社，2024：9.
+[^38]: Shu Huibo 舒辉波. *Tingjian guang* 听见光 [*Hearing Light*]. Chenguang Chubanshe, 2024, p. 9.
 
 [^39]: Niu Xinzhi 牛鑫志. *Nihao xiao yanshu* 你好小鼹鼠 [*Hello, Little Mole*]. Dalian Chubanshe, 2021, p. 5.
 

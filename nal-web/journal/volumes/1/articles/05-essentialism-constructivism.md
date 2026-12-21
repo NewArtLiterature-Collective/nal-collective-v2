@@ -259,7 +259,7 @@ Literature）中所展现的，得益于一个相对清晰、分阶段的童年�
 
 
 
-[^1]: 儿童文学. 深度|一路风景，一路传承：《儿童文学》改革发展续新篇[EB/OL]. (2025-1-27)[2025-12-20].https://mp.weixin.qq.com/s/23TgUfxhzrLPGDfuLsvDiQ
+[^1]: Ertong Wenxue 儿童文学. “Shendu | yilu fengjing, yilu chuancheng: ertong wenxue gaige fazhan xu xinpian 深度|一路风景，一路传承：《儿童文学》改革发展续新篇.” 27 Jan. 2025, https://mp.weixin.qq.com/s/23TgUfxhzrLPGDfuLsvDiQ. Accessed 20 Dec. 2025.
 
 [^2]: Wu Xiangyu 吴翔宇. “Zhongguo ertong wenxue zizhu zhishi tixi jiangou de jingyan ji fansi 中国儿童文学自主知识体系建构的经验及反思 [Experiences and Reflections on Building an Autonomous Knowledge System for Chinese Children’s Literature].” *Tianjin shehui kexue* 天津社会科学, no. 6, 2024, pp. 57–64.
 

@@ -145,9 +145,7 @@ works_cited_en:
 
 从时间维度看，1897—1937年是中国现代儿童文学由酝酿、发生走向初步成型的关键时期。本文之所以将晚清时期纳入考察，并非意在简单扩展现代儿童文学的历史边界，而是因为晚清与五四以来两个阶段在中国现代儿童文学的发生进程中具有历史关联与内在连续性。晚清时期已经出现了一批具有编创兼具特征的（泛）儿童文学先驱。梁启超、吴趼人、周桂笙、包天笑、徐念慈等人，或通过科学小说、冒险小说、教育小说、侠客小说、学堂乐歌等形式，为儿童或少年读者提供新的阅读资源；或通过编辑蒙学刊物、少年报刊，以及在成人报刊中融入适合儿童阅读的内容，推动儿童与少年读者进入近代出版媒介的视野。这些实践虽尚未形成自觉的现代儿童文学观念，却已在读者建构、文体探索、媒介传播和启蒙功能等方面，与五四以后“编辑·作家”群体的实践构成历史贯通。因此，将1897—1937年作为一个整体时段加以考察，既有助于揭示“编辑·作家”身份结构参与中国现代儿童文学发生的基本机制，也能呈现这一机制在不同历史阶段中的功能转换。
 
-具体而言，这一时期的开端可上溯至1897年前后。此时，出版、翻译与文学理论领域均出现新的动向：商务印书馆、南洋公学相继成立，第一份由国人自办的儿童报刊《蒙学报》问世。此外，儿童文学观念也开始萌动，例如梁启超在《变法通议·论幼学》中将“歌诀
-
-书”“说部书”纳入儿童阅读材料，又在《蒙学报演义报合叙》中借鉴西方与日本经验，强调游戏、小说、俚歌等通俗文艺形式的启蒙作用，显示出儿童与少年读者已被纳入新的阅读视野。这些变化表明，儿童不再只是传统蒙学教育中的被训诫对象，而开始成为现代出版、教育启蒙与文学传播共同建构的新型读者。由此看来，晚清时期的“编辑·作家”群体以复合身份参与推动的是“泛儿童文学”的形态形成；五四以后，随着现代儿童文学观念的发生，茅盾、叶圣陶、郑振铎、黎锦晖、赵景深、陈伯吹等“编辑·作家”群体的实践则更加集中地指向现代儿童文学的文类建构。1897—1937年间，该群体的编辑与创作实践虽然各有侧重，但总体上共同服务于中国现代儿童文学的发生进程。1937年以后，随着全面抗战爆发，虽然“编辑·作家”的复合身份仍然延续，但其主要功能逐渐从儿童文学观念建构与文类发生，转向战时语境下的救亡宣传、组织动员和儿童教育服务。
+具体而言，这一时期的开端可上溯至1897年前后。此时，出版、翻译与文学理论领域均出现新的动向：商务印书馆、南洋公学相继成立，第一份由国人自办的儿童报刊《蒙学报》问世。此外，儿童文学观念也开始萌动，例如梁启超在《变法通议·论幼学》中将“歌诀书”“说部书”纳入儿童阅读材料，又在《蒙学报演义报合叙》中借鉴西方与日本经验，强调游戏、小说、俚歌等通俗文艺形式的启蒙作用，显示出儿童与少年读者已被纳入新的阅读视野。这些变化表明，儿童不再只是传统蒙学教育中的被训诫对象，而开始成为现代出版、教育启蒙与文学传播共同建构的新型读者。由此看来，晚清时期的“编辑·作家”群体以复合身份参与推动的是“泛儿童文学”的形态形成；五四以后，随着现代儿童文学观念的发生，茅盾、叶圣陶、郑振铎、黎锦晖、赵景深、陈伯吹等“编辑·作家”群体的实践则更加集中地指向现代儿童文学的文类建构。1897—1937年间，该群体的编辑与创作实践虽然各有侧重，但总体上共同服务于中国现代儿童文学的发生进程。1937年以后，随着全面抗战爆发，虽然“编辑·作家”的复合身份仍然延续，但其主要功能逐渐从儿童文学观念建构与文类发生，转向战时语境下的救亡宣传、组织动员和儿童教育服务。
 
 “编创一体”现象之所以在近现代中国文学场域中较为普遍，并成为一种职业模式，是多种因素综合作用的结果。具体而言，这与现代出版市场迅速发展、文学生产分工尚未充分制度化、启蒙理想驱动以及作家生计需求等多重因素相关。
 
@@ -173,9 +171,7 @@ works_cited_en:
 
 五四时期，随着“儿童的发现”，编辑实践则进一步推动了作家现代儿童文学观念的细化或深化。例如，茅盾关于儿童文学中科学文艺的文体意识和分级阅读观念，可以追溯至其在《学生杂志》和《童话》丛书编辑工作中的积累。1916年进入商务印书馆后，茅盾参与《学生杂志》的编辑工作。据茅盾回忆，在助编《学生杂志》期间，他选择儿童科学小说进行翻译是来自主编朱元善的授意：“朱元善出了个题目，说《学生杂志》上没有登过小说，现在打算登点小说，学生最好看点科学小说，要我找材料。”[^18]。后来，茅盾又提到：“1918年的《学生杂志》，认真要登科学小说了。这一点也是我和朱元善商量好，由我负责编辑”[^19]。可见，茅盾最初接触儿童科学小说，是在学生刊物的编辑任务中展开的。这一编辑经验为茅盾后来重视儿童科学文艺奠定了基础。在茅盾后来的理论文章中，提倡科学文艺逐渐成为了他儿童文学观念中的重要组成部分。1924年，他在《最近的儿童文学》中介绍《苏门答腊的人猿和探险童子》《少年的无线电报生及其秘密任务》等科学小说，关注科学知识与文学叙事的结合。1930年代，在《孩子们要求新鲜》《论儿童读物》等文章中，茅盾进一步呼吁加强儿童科学文艺创作，并指出儿童读物不能只是知识灌输，而应“在历史与科学的实质上加以文艺的外套”[^20]。由此来看，早期的编辑实践为茅盾对科学文艺认知和提倡奠定了基础。
 
-此外，茅盾的儿童文学观念中还体现出较为明确的分级阅读意识，在其参编《童话》丛书时就已经接触到了这一观念。早在1909年，孙毓修在《童话序》中就明确提出“文字之浅深，卷帙之多寡，随集而异”[^21]，在实际出版中，《童话》丛书分为一、二两集，分别适合七八岁儿童和十岁左右儿童来阅读。在1924年的《最近的儿童文学》中，茅盾明确提出想象丰富的“神仙故事”更适合年幼的孩子，“至于年纪较长的孩子自然另有许多专供给他们的
-
-书”[^22]；1933年的《论儿童读物》则进一步从儿童求知欲发展的角度阐述了分级的必要性：“儿童的求知欲跟着年龄而发展……他们不再相信神话中事物起源的故事，他们扭住了母亲，要她‘说真话’了”[^23] 。可以说，参编《童话》丛书的经历至少为他提供了早期的实践参照和可操作的模式范例。
+此外，茅盾的儿童文学观念中还体现出较为明确的分级阅读意识，在其参编《童话》丛书时就已经接触到了这一观念。早在1909年，孙毓修在《童话序》中就明确提出“文字之浅深，卷帙之多寡，随集而异”[^21]，在实际出版中，《童话》丛书分为一、二两集，分别适合七八岁儿童和十岁左右儿童来阅读。在1924年的《最近的儿童文学》中，茅盾明确提出想象丰富的“神仙故事”更适合年幼的孩子，“至于年纪较长的孩子自然另有许多专供给他们的书”[^22]；1933年的《论儿童读物》则进一步从儿童求知欲发展的角度阐述了分级的必要性：“儿童的求知欲跟着年龄而发展……他们不再相信神话中事物起源的故事，他们扭住了母亲，要她‘说真话’了”[^23] 。可以说，参编《童话》丛书的经历至少为他提供了早期的实践参照和可操作的模式范例。
 
 由此，编辑经历赋予作家儿童文学观念以鲜明的经验性特征——这种观念有时从无到有地发生，有时则与作家原有的观念相结合并动态调整。而这种观念又会反哺创作实践，使其儿童文学创作与编辑工作中形成的读者意识、文体意识产生内在呼应。由此可见，编辑型作家儿童文学观念的现代化，并非仅是外源性的“儿童的发现”“人的发现”等抽象观念的接受过程，也离不开编辑实践所沉淀出的真知。
 
@@ -191,29 +187,13 @@ works_cited_en:
 
 五四时期，兼有编辑身份的作家基于对此种观点的认同，积极推动了童话文体在五四时期走向繁荣。其中郑振铎的贡献不容小觑。在《〈儿童世界〉宣言》一文中，郑振铎直言对童话文体的兴趣：“有几个人并且写信来同我说，童话中多言及皇帝、公主之事，恐与现在生活在共和国里的儿童不相宜。这都是过虑。人类儿童期的心理正是这样，他们所喜欢的正是这种怪诞之言……所以我们用这种材料，一点也不疑虑。”[^30]基于此，郑振铎在任主编的《儿童世界》《小说月报》《文学旬刊》《时事新报·学灯》等报刊中积极推动了童话文体的建设。作为编辑，郑振铎对于童话文体的倡导首先体现为在所编报刊中提供大量发表园地，这大大推动了童话著译的发展。在郑振铎编辑《儿童世界》期间，童话占有较大的刊载比重。表1通过统计《儿童世界》第一卷中童话作品的刊文量，可以直观地看出童话的占比情况：
 
-《儿童世界》第一卷“童话”刊载比例[^31]
+**表1　《儿童世界》第一卷“童话”刊载比例**[^31]
 
-第1期 第2第3第4第5第6期 第7期 第8期
-
-期 期 期 期
-
-总刊文数10 10 7 9 7 8 10 8
-
-著译童话数3 4 2 2 3 4 3 3
-
-比例30％ 40％ 29％ 22％ 43％ 50％ 30％ 38％
-
-第9期 第10第11期 第12第13平均值
-
-期 期 期
-
-总刊文数8 5 11 7 7
-
-著译童话数2 1 4 4 4
-
-比例25％ 20％ 36％ 57％ 57％ 36.7％
-
-表1
+| 期次 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 平均值 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 总刊文数 | 10 | 10 | 7 | 9 | 7 | 8 | 10 | 8 | 8 | 5 | 11 | 7 | 7 | |
+| 著译童话数 | 3 | 4 | 2 | 2 | 3 | 4 | 3 | 3 | 2 | 1 | 4 | 4 | 4 | |
+| 比例 | 30% | 40% | 29% | 22% | 43% | 50% | 30% | 38% | 25% | 20% | 36% | 57% | 57% | 36.7% |
 
 郑振铎在1922年任《儿童世界》主编期间，共主持了4卷本的编纂工作。从每卷本的征文广告及编例来看，童话文体始终是他最为重视的文体之一，如上表所示，童话在第一卷中的刊载比例从20％至57％不等，以平均值来论的话，36.7％也是一个不小的比例。从《〈儿童世界〉宣言》来看，郑振铎所预告的文体类型有十余种，而在实际刊载中，童话一类就占此比例，足以见出郑振铎的文体倾向所在。除《儿童世界》之外，郑振铎在其编辑的《文学旬刊》《小说月报》等成人报刊上为童话开辟发表园地，尤其是《小说月报》，在郑振铎1923年接手之前，童话类的作品只有鲁迅翻译的爱罗先珂的《世界的火灾》等零星的译作，待郑振铎任主编后，童话的刊载量大幅增加，一方面，安徒生、小川未明等外国经典童话的译作被介绍；另一方面，叶绍钧、严既澄、徐志摩等作家也纷纷刊登原创童话，《小说月报》的童话园地一度繁荣。
 
@@ -235,66 +215,66 @@ works_cited_en:
 
 [^1]: 注：此处采用“（泛）儿童文学”，是出于概念使用的历史适切性考虑，意在涵盖晚清儿童文学准备期中尚未形成明确文类自觉的创作、译述与编辑活动，以及五四以后现代儿童文学发生并逐渐成形阶段的相关实践。
 
-[^2]: 黄发有：《文学编辑的文学史意义——以中国现当代文学为中心》，《中国社会科学》2022年第12期。
+[^2]: Huang Fayou 黄发有. “Wenxue bianji de wenxueshi yiyi—yi Zhongguo xiandangdai wenxue wei zhongxin 文学编辑的文学史意义—以中国现当代文学为中心 [The Literary-Historical Significance of Literary Editors: Centred on Modern and Contemporary Chinese Literature].” *Zhongguo shehui kexue* 中国社会科学, no. 12, 2022.
 
-[^3]: 包天笑：《钏影楼回忆录》，中国大百科全书社2009年版，第317页。
+[^3]: Bao Tianxiao 包天笑. *Chuanyinglou huiyilu* 钏影楼回忆录 [*Memoirs of the Chuanying Studio*]. Zhongguo Da Baike Quanshu She, 2009, p. 317.
 
-[^4]: 黄发有：《文学编辑的文学史意义——以中国现当代文学为中心》，《中国社会科学》2022年第12期。
+[^4]: Huang Fayou 黄发有. “Wenxue bianji de wenxueshi yiyi—yi Zhongguo xiandangdai wenxue wei zhongxin 文学编辑的文学史意义—以中国现当代文学为中心 [The Literary-Historical Significance of Literary Editors: Centred on Modern and Contemporary Chinese Literature].” *Zhongguo shehui kexue* 中国社会科学, no. 12, 2022.
 
 [^5]: 注：据陈明远在《文化人的经济生活》一书中的考证，商务印书馆给林纾的稿费是千字6元，而当时一般的稿费是千字2—3元。见该著第98页。
 
-[^6]: 刘增人：《中国现代文学期刊史论》，新华出版社2005年版，第14页。
+[^6]: Liu Zengren 刘增人. *Zhongguo xiandai wenxue qikan shilun* 中国现代文学期刊史论 [*On the History of Modern Chinese Literary Periodicals*]. Xinhua Chubanshe, 2005, p. 14.
 
-[^7]: 丁文江，赵丰田编：《梁启超年谱长编》，上海人民出版社2009年版，第207页。
+[^7]: Ding Wenjiang 丁文江, and Zhao Fengtian 赵丰田, editors. *Liang Qichao nianpu changbian* 梁启超年谱长编 [*A Comprehensive Chronicle of Liang Qichao’s Life*]. Shanghai Renmin Chubanshe, 2009, p. 207.
 
-[^8]: 包天笑：《钏影楼回忆录》，中国大百科全书社2009年版，第388页。
+[^8]: Bao Tianxiao 包天笑. *Chuanyinglou huiyilu* 钏影楼回忆录 [*Memoirs of the Chuanying Studio*]. Zhongguo Da Baike Quanshu She, 2009, p. 388.
 
-[^9]: 陈明远：《文化人的经济生活》，陕西人民出版社2013年版，第81页
+[^9]: Chen Mingyuan 陈明远. *Wenhua ren de jingji shenghuo* 文化人的经济生活 [*The Economic Life of Men of Letters*]. Shanxi Renmin Chubanshe, 2013, p. 81.
 
-[^10]: 李春雨、刘勇：《现代作家多重身份互溶互动的考察——一个本应受到重视的问题》，《海南师范学院学报》2006年第2期。
+[^10]: Li Chunyu 李春雨, and Liu Yong 刘勇. “Xiandai zuojia duozhong shenfen hurong hudong de kaocha—yige ben ying shoudao zhongshi de wenti 现代作家多重身份互溶互动的考察—一个本应受到重视的问题 [The Interfusion and Interaction of Modern Writers’ Multiple Identities: A Question That Deserves Attention].” *Hainan shifan xueyuan xuebao* 海南师范学院学报, no. 2, 2006.
 
 [^11]: 注：本文所谓的“经验性生成”是指其观念的生成并非单纯来自抽象理论的移植，而是在具体编辑实践中逐步发生、调整并深化的。
 
 [^12]: 注：“学生社会”一词取自徐念慈的《余之小说观》，见《小说林》1908年第10期。
 
-[^13]: 王笛：《清末近代学堂和学生数量》，《史学月刊》，1986年第2期。
+[^13]: Wang Di 王笛. “Qingmo jindai xuetang he xuesheng shuliang 清末近代学堂和学生数量 [The Number of Modern Schools and Students in the Late Qing].” *Shixue yuekan* 史学月刊, no. 2, 1986.
 
-[^14]: 徐念慈：《丁未年小说界发行书目调查表》，《小说林》，1908年第9期。
+[^14]: Xu Nianci 徐念慈. “Dingwei nian xiaoshuo jie faxing shumu diaochabiao 丁未年小说界发行书目调查表 [A Survey of Fiction Titles Published in the Year Dingwei (1907)].” *Xiaoshuolin* 小说林, no. 9, 1908.
 
-[^15]: 《孙毓修评传》，上海人民出版社2011年版，第353页。
+[^15]: Liu Hecheng 柳和城. *Sun Yuxiu pingzhuan* 孙毓修评传 [*A Critical Biography of Sun Yuxiu*]. Shanghai Renmin Chubanshe, 2011, p. 353.
 
-[^16]: 孙毓修：《童话·序》，《东方杂志》，第5卷第12期。
+[^16]: Sun Yuxiu 孙毓修. “Tonghua xu 童话·序 [Preface to Fairy Tales].” *Dongfang zazhi* 东方杂志, vol. 5, no. 12.
 
-[^17]: 同上。
+[^17]: Sun Yuxiu 孙毓修. “Tonghua xu 童话·序 [Preface to Fairy Tales].” *Dongfang zazhi* 东方杂志, vol. 5, no. 12.
 
-[^18]: 茅盾：《我走过的道路》，人民文学出版社1981年版，第138页。
+[^18]: Mao Dun 茅盾. *Wo zouguo de daolu* 我走过的道路 [*The Road I Have Travelled*]. Renmin Wenxue Chubanshe, 1981, p. 138.
 
-[^19]: 茅盾：《我走过的道路》，人民文学出版社1981年版，第143页。
+[^19]: Mao Dun 茅盾. *Wo zouguo de daolu* 我走过的道路 [*The Road I Have Travelled*]. Renmin Wenxue Chubanshe, 1981, p. 143.
 
-[^20]: 茅盾著，孔海珠编：《茅盾和儿童文学》，少年儿童出版社1984年版，第407页。
+[^20]: Mao Dun 茅盾. *Mao Dun he ertong wenxue* 茅盾和儿童文学 [*Mao Dun and Children’s Literature*]. Edited by Kong Haizhu 孔海珠, Shaonian Ertong Chubanshe, 1984, p. 407.
 
-[^21]: 孙毓修：《童话·序》，《东方杂志》，第5卷第12期。
+[^21]: Sun Yuxiu 孙毓修. “Tonghua xu 童话·序 [Preface to Fairy Tales].” *Dongfang zazhi* 东方杂志, vol. 5, no. 12.
 
-[^22]: 茅盾著，孔海珠编：《茅盾和儿童文学》，少年儿童出版社1984年版，第394页。
+[^22]: Mao Dun 茅盾. *Mao Dun he ertong wenxue* 茅盾和儿童文学 [*Mao Dun and Children’s Literature*]. Edited by Kong Haizhu 孔海珠, Shaonian Ertong Chubanshe, 1984, p. 394.
 
-[^23]: 茅盾著，孔海珠编：《茅盾和儿童文学》，少年儿童出版社1984年版，第407页。
+[^23]: Mao Dun 茅盾. *Mao Dun he ertong wenxue* 茅盾和儿童文学 [*Mao Dun and Children’s Literature*]. Edited by Kong Haizhu 孔海珠, Shaonian Ertong Chubanshe, 1984, p. 407.
 
-[^24]: 黄发有：《文学编辑的文学史意义——以中国现当代文学为中心》，《中国社会科学》2022年第12期。
+[^24]: Huang Fayou 黄发有. “Wenxue bianji de wenxueshi yiyi—yi Zhongguo xiandangdai wenxue wei zhongxin 文学编辑的文学史意义—以中国现当代文学为中心 [The Literary-Historical Significance of Literary Editors: Centred on Modern and Contemporary Chinese Literature].” *Zhongguo shehui kexue* 中国社会科学, no. 12, 2022.
 
-[^25]: 李春雨、刘勇：《现代作家多重身份互溶互动的考察——一个本应受到重视的问题》，《海南师范学院学报》2006年第2期。
+[^25]: Li Chunyu 李春雨, and Liu Yong 刘勇. “Xiandai zuojia duozhong shenfen hurong hudong de kaocha—yige ben ying shoudao zhongshi de wenti 现代作家多重身份互溶互动的考察—一个本应受到重视的问题 [The Interfusion and Interaction of Modern Writers’ Multiple Identities: A Question That Deserves Attention].” *Hainan shifan xueyuan xuebao* 海南师范学院学报, no. 2, 2006.
 
-[^26]: 李伯元：《编印〈绣像小说〉缘起》，《绣像小说》，1903年第1期。
+[^26]: Li Boyuan 李伯元. “Bianyin xiuxiang xiaoshuo yuanqi 编印〈绣像小说〉缘起 [On the Origins of the Publication of Illustrated Fiction].” *Xiuxiang xiaoshuo* 绣像小说, no. 1, 1903.
 
-[^27]: 徐念慈：《小说林·缘起》，《小说林》，1907年第1期。
+[^27]: Xu Nianci 徐念慈. “Xiaoshuolin yuanqi 小说林·缘起 [The Forest of Fiction: Origins].” *Xiaoshuolin* 小说林, no. 1, 1907.
 
-[^28]: 《广告》，《中外日报》，1903年5月31日。
+[^28]: “Guanggao 广告 [Advertisement].” *Zhongwai ribao* 中外日报, 31 May 1903.
 
-[^29]: 《广告》，《时报》，1905年6月17日。
+[^29]: “Guanggao 广告 [Advertisement].” *Shibao* 时报, 17 June 1905.
 
-[^30]: 郑振铎：《〈儿童世界〉宣言》，《时事新报·学灯》，1921年9月22日。
+[^30]: Zheng Zhenduo 郑振铎. “Ertong shijie xuanyan 〈儿童世界〉宣言 [The Manifesto of Children’s World].” *Shishi xinbao xuedeng* 时事新报·学灯, 22 Sept. 1921.
 
 [^31]: 根据全国报刊索引中《儿童世界》的目录进行整理。其中，同一期集中刊登的封面图画、插图类作品统一算作一篇。
 
-[^32]: 赵景深、周作人：《关于童话的讨论》，《晨报副镌》，1922年。
+[^32]: Zhao Jingshen 赵景深, and Zhou Zuoren 周作人. “Guanyu tonghua de taolun 关于童话的讨论 [A Discussion of Fairy Tales].” *Chenbao fujuan* 晨报副镌, 1922.
 
-[^33]: Zhang Ting 张婷, and Zuo Jian 左健. “& Lt; Xiaoshuo yuebao > (1921—1931) yuanchuang ertong wenxue chuban yanjiu &lt;小说月报> (1921—1931)原创儿童文学出版研究.” *Zhongguo chubanshi yanjiu* 中国出版史研究, no. 3, 2020.
+[^33]: Zhang Ting 张婷, and Zuo Jian 左健. “Xiaoshuo yuebao (1921—1931) yuanchuang ertong wenxue chuban yanjiu 〈小说月报〉 (1921—1931)原创儿童文学出版研究 [Original Children’s Literature Published in The Short Story Magazine (1921–1931)].” *Zhongguo chubanshi yanjiu* 中国出版史研究, no. 3, 2020.

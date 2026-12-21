@@ -345,7 +345,7 @@ works_cited_en:
 
 [^4]: Wang Quangen 王泉根. *Zhongguo xiandai ertong wenxue wenlun xuan* 中国现代儿童文学文论选 [*Selected Modern Chinese Writings on Children’s Literature*]. Guangxi Renmin Chubanshe, 1989, p. 69.
 
-[^5]: Zheng Zhenduo 郑振铎. “Ertong shijie Xuan Yan 《儿童世界》宣言.” *Zhongguo xiandai ertong wenxue wenlun xuan* 中国现代儿童文学文论选 [*Selected Modern Chinese Writings on Children’s Literature*], edited by Wang Quangen 王泉根, Guangxi Renmin Chubanshe, 1989, p. 65.
+[^5]: Zheng Zhenduo 郑振铎. “Ertong shijie xuanyan 《儿童世界》宣言.” *Zhongguo xiandai ertong wenxue wenlun xuan* 中国现代儿童文学文论选 [*Selected Modern Chinese Writings on Children’s Literature*], edited by Wang Quangen 王泉根, Guangxi Renmin Chubanshe, 1989, p. 65.
 
 [^6]: Zheng Zhenduo 郑振铎. “Disanjuan de benzhi 第三卷的本志.” *Ertong shijie* 儿童世界, vol. 2, no. 13, 1922.
 
@@ -381,7 +381,7 @@ works_cited_en:
 
 [^22]: 编辑者话[J]. 儿童世界, 1934, 33(4).
 
-[^23]: “作为修辞学的拟人，是把非人的一切物质客观存在，或作为意识形态的一切精神现象，当成人来描摹的一种修辞手段。既然属修辞范畴，拟人的表现形态必然是只言片语，而与文章或文学作品的整体没有必然联系。”见彭斯远. 童话拟人探源[J]. 重庆教育学院学报, 2003, 16(1).
+[^23]: ‘Zuowei Xiucixue De Niren “作为修辞学的拟人, et al. “Tonghua niren tanyuan 童话拟人探源 [On the Origins of Personification in Fairy Tales].” *Chongqing jiaoyu xueyuan xuebao* 重庆教育学院学报, vol. 16, no. 1, 2003.
 
 [^24]: Peng Siyuan 彭斯远. “Tonghua niren tanyuan 童话拟人探源 [On the Origins of Personification in Fairy Tales].” *Chongqing jiaoyu xueyuan xuebao* 重庆教育学院学报, vol. 16, no. 1, 2003.
 
@@ -520,13 +520,13 @@ works_cited_en:
 
 [^92]: 吃苦记得苦[J]. 儿童世界, 1933, 30(2).
 
-[^93]: 路杨. 创伤如何可见：萧红小说与弱小者的战时情感经验[J]. 妇女研究论丛, 2023(6).
+[^93]: Lu Yang 路杨. “Chuangshang ruhe kejian: Xiao Hong xiaoshuo yu ruoxiao zhe de zhanshi qinggan jingyan 创伤如何可见：萧红小说与弱小者的战时情感经验 [How Trauma Becomes Visible: Xiao Hong’s Fiction and the Wartime Emotional Experience of the Weak].” *Funü yanjiu luncong* 妇女研究论丛, no. 6, 2023.
 
-[^94]: 路杨. 创伤如何可见：萧红小说与弱小者的战时情感经验[J]. 妇女研究论丛, 2023(6).
+[^94]: Lu Yang 路杨. “Chuangshang ruhe kejian: Xiao Hong xiaoshuo yu ruoxiao zhe de zhanshi qinggan jingyan 创伤如何可见：萧红小说与弱小者的战时情感经验 [How Trauma Becomes Visible: Xiao Hong’s Fiction and the Wartime Emotional Experience of the Weak].” *Funü yanjiu luncong* 妇女研究论丛, no. 6, 2023.
 
 [^95]: 吃苦记得苦[J]. 儿童世界, 1933, 30(2).
 
-[^96]: 路杨. 创伤如何可见：萧红小说与弱小者的战时情感经验[J]. 妇女研究论丛, 2023(6).
+[^96]: Lu Yang 路杨. “Chuangshang ruhe kejian: Xiao Hong xiaoshuo yu ruoxiao zhe de zhanshi qinggan jingyan 创伤如何可见：萧红小说与弱小者的战时情感经验 [How Trauma Becomes Visible: Xiao Hong’s Fiction and the Wartime Emotional Experience of the Weak].” *Funü yanjiu luncong* 妇女研究论丛, no. 6, 2023.
 
 [^97]: 编辑者话[J]. 儿童世界, 1933, 31(4).
 
