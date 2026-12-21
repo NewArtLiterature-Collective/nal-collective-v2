@@ -281,7 +281,7 @@ Literature）中所展现的，得益于一个相对清晰、分阶段的童年�
 
 [^11]: Zhao Xia 赵霞. “Cong ‘kezhi de ertong’ dao ‘nanjie de tongnian’—lun ertong wenti yu dangdai xifang ertong wenxue lilun piping de yanjin 从“可知的儿童”到“难解的童年”—论儿童问题与当代西方儿童文学理论批评的演进 [From ‘the Knowable Child’ to ‘Elusive Childhood’: The Question of the Child and the Evolution of Contemporary Western Children’s Literature Criticism].” *Wenyi lilun yanjiu* 文艺理论研究, vol. 42, no. 2, 2022, pp. 97–108.
 
-[^12]: Karen Coats, The Bloomsbury Introduction to Children’s and Young Adult Literature (London; New York: Bloomsbury Academic, an imprint of Bloomsbury Publishing Plc, 2018),7-49.
+[^12]: Coats, Karen. *The Bloomsbury Introduction to Children’s and Young Adult Literature*. Bloomsbury Academic, 2018, pp. 7–49.
 
 [^13]: Eagleton, Terry 伊格尔顿. *Ershi shiji xifang wenxue lilun* 二十世纪西方文学理论 [*Literary Theory: An Introduction*]. Translated by Wu Xiaoming 伍晓明, Beijing Daxue Chubanshe, 2007, p. 209.
 
@@ -387,7 +387,7 @@ Literature）中所展现的，得益于一个相对清晰、分阶段的童年�
 
 [^64]: Wu Xiangyu 吴翔宇. “Kuaxueke tuozhan yu Zhongguo ertong wenxue xueke hua de yanjin 跨学科拓展与中国儿童文学学科化的演进 [Interdisciplinary Expansion and the Disciplinary Evolution of Chinese Children’s Literature].” *Xinan minzu daxue xuebao (renwen shehui kexue ban)* 西南民族大学学报(人文社会科学版), vol. 42, no. 3, 2021, pp. 175–182.
 
-[^65]: Gerald Graff, Professing Literature: An Institutional History, Twentieth Anniversary Edition (Chicago: University of Chicago Press, 2007), xv.
+[^65]: Graff, Gerald. *Professing Literature: An Institutional History*. Twentieth anniversary ed., U of Chicago P, 2007, p. xv.
 
 [^66]: Li Lifang 李利芳, and Jiang Biwei 江璧炜. “Ertong wenxue jiazhi pingjia wenti yanjiu 儿童文学价值评价问题研究 [The Question of Value Judgment in Children’s Literature].” *Hunan daxue xuebao (shehui kexue ban)* 湖南大学学报(社会科学版), vol. 35, no. 4, 2021, pp. 86–91.
 
