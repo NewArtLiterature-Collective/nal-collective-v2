@@ -14,7 +14,7 @@
   });
   document.querySelectorAll('button.copy').forEach(function (b) {
     b.addEventListener('click', function () {
-      var el = document.querySelector(b.getAttribute('data-copy'));
+      var el = Array.prototype.filter.call(document.querySelectorAll(b.getAttribute('data-copy')), function (x) { return x.offsetParent !== null; })[0];
       if (!el) return;
       var text = el.innerText.trim();
       var done = function () {

@@ -79,6 +79,57 @@ works_cited:
 - 'Zhu Ziqiang 朱自强. “‘Ertong de faxian’: Zhoushi xiongdi sixiang yu wenxue de xiandaixing “儿童的发现”: 周氏兄弟思想与文学的现代性 [‘The Discovery of the Child’: The Modernity of the Zhou Brothers’ Thought and Literature].” *Zhongguo wenxue yanjiu* 中国文学研究, no. 1, 2010, pp. 99–102.'
 - 'Zhu Ziqiang 朱自强. “‘Ertong wenxue’ de zhishi kaogu—lun Zhongguo ertong wenxue bushi ‘gu yiyou zhi’ “儿童文学”的知识考古——论中国儿童文学不是“古已有之” [An Archaeology of Knowledge of ‘Children’s Literature’: Chinese Children’s Literature Did Not ‘Exist since Antiquity’].” *Zhongguo wenxue yanjiu* 中国文学研究, no. 3, 2014, pp. 101–105.'
 - 'Zhu Ziqiang 朱自强. “‘Fan benzhilun’ de xueshu houguo—dui Zhongguo ertong wenxueshi zhongda wenti de bianxi “反本质论”的学术后果——对中国儿童文学史重大问题的辨析 [The Scholarly Consequences of ‘Anti-Essentialism’: An Examination of Major Issues in the History of Chinese Children’s Literature].” *Zhongguo haiyang daxue xuebao (shehui kexue ban)* 中国海洋大学学报(社会科学版), no. 5, 2013, pp. 92–98.'
+works_cited_en:
+- Beijing Shifan Daxue Wenxueyuan. “‘Zhongguo ertong wenxue lilun fanshi yu xueke tixi jiangou’ luntan zai Beijing Shifan Daxue zhaokai [Forum on ‘Theoretical Paradigms and Disciplinary Construction of Chinese Children’s Literature’ Held at Beijing Normal University].” 27 Oct. 2025, https://mp.weixin.qq.com/s/l9_Q6m6Ag7d6iq43v5PVjQ. Accessed 20 Dec. 2025.
+- 'Boghossian, Paul. *Dui zhishi de kongju: fan xiangdui zhuyi he jiangou zhuyi* [*Fear of Knowledge: Against Relativism and Constructivism*]. Translated by Liu Pengbo and Liu Dong et al., Yilin Chubanshe, 2023.'
+- Coats, Karen. *The Bloomsbury Introduction to Children’s and Young Adult Literature*. Bloomsbury Academic, 2018.
+- Du Chuankun. *Zhongguo xiandai ertong wenxue shilun* [*On the History of Modern Chinese Children’s Literature*]. Zhongguo Shehui Kexue Chubanshe, 2009.
+- Du Chuankun. “Zhuanbian lichang haishi siwei fangshi?—zailun ertong wenxue zhong de ‘ertong benwei lun’ [A Change of Position or of Ways of Thinking? Revisiting ‘Child-Centred Theory’ in Children’s Literature].” *Shandong shifan daxue xuebao (renwen shehui kexue ban)*, vol. 63, no. 1, 2018, pp. 36–43.
+- 'Eagleton, Terry. *Ershi shiji xifang wenxue lilun* [*Literary Theory: An Introduction*]. Translated by Wu Xiaoming, Beijing Daxue Chubanshe, 2007.'
+- Eagleton, Terry. *Wenxue shijian* [*The Event of Literature*]. Translated by Yin Zhike, Henan Daxue Chubanshe, 2017.
+- 'Ertong Wenxue. “Shendu: yilu fengjing, yilu chuancheng: ertong wenxue gaige fazhan xu xinpian [In Depth: Scenery and Heritage along the Way—A New Chapter in the Reform and Development of Children’s Literature Magazine].” 27 Jan. 2025, https://mp.weixin.qq.com/s/23TgUfxhzrLPGDfuLsvDiQ. Accessed 20 Dec. 2025.'
+- Fang Lihua. “Qianxi Sate de cunzai zhuyi zhexue sixiang [A Brief Analysis of Sartre’s Existentialist Philosophy].” *Chongqing keji xueyuan xuebao (shehui kexue ban)*, no. 13, 2010, pp. 34–36.
+- 'Geuss, Raymond. *Piping lilun de linian: Habeimasi ji Falankefu xuepai* [*The Idea of a Critical Theory: Habermas and the Frankfurt School*]. Translated by Tang Yun and Yang Shunli, Shangwu Yinshuguan, 2018.'
+- 'Graff, Gerald. *Professing Literature: An Institutional History*. University of Chicago Press, 2007.'
+- Hunt, Peter. *Lijie ertong wenxue* [*Understanding Children’s Literature*]. Translated by Guo Jianling, Zhou Huiling and Dai Dongmei, Shaonian Ertong Chubanshe, 2010.
+- Jiang Feng. *Zhongguo ertong wenxueshi* [*A History of Chinese Children’s Literature*]. Fudan Daxue Chubanshe, 2019.
+- Jiang Wenzhen. *Zhongguo wenxue lilun xiandaixing wenti yanjiu* [*The Question of Modernity in Chinese Literary Theory*]. Renmin Wenxue Chubanshe, 2005.
+- Li Lifang, and Jiang Biwei. “Ertong wenxue jiazhi pingjia wenti yanjiu [The Question of Value Judgment in Children’s Literature].” *Hunan daxue xuebao (shehui kexue ban)*, vol. 35, no. 4, 2021, pp. 86–91.
+- Li Lifang. “Jiazhilun shiyu zhong de ertong wenxueshi yanjiu [The History of Children’s Literature from the Perspective of Axiology].” *Nanjing shida xuebao (shehui kexue ban)*, no. 2, 2025, pp. 148–159.
+- Li Lifang. “Zhongguo ertong wenxue jiazhilun gangyao [An Outline of the Theory of Value in Chinese Children’s Literature].” *Jilin daxue shehui kexue xuebao*, vol. 62, no. 5, 2022, pp. 118–131.
+- Liu Xuyuan. *Ertong wenxue sibian lu* [*Reflections on Children’s Literature*]. Haitun Chubanshe, 2012.
+- 'Lu Xun. “Women xianzai zenyang zuo fuqin [How Should We Be Fathers Today].” *Lu Xun quanji: di 1 juan* [*The Complete Works of Lu Xun, Vol. 1*], Renmin Wenxue Chubanshe, 1981.'
+- 'Nussbaum, Martha C. *Ai de zhishi: xie zai zhexue yu wenxue zhijian* [*Love’s Knowledge: Essays on Philosophy and Literature*]. Translated by Li Yilin, Yu Shizhe, et al., Guangxi Shifan Daxue Chubanshe, 2024.'
+- 'Popper, Karl. *Caixiang yu fanbo: kexue zhishi de zengzhang* [*Conjectures and Refutations: The Growth of Scientific Knowledge*]. Translated by Fu Jizhong, Shanghai Yiwen Chubanshe, 2001.'
+- Qi Yamin. *Zhongguo dangdai ertong wenxue guanjianci yanjiu* [*Keywords in Contemporary Chinese Children’s Literature*]. Zhongyang Bianyi Chubanshe, 2015.
+- 'Reynolds, Kimberley. *Jijin de ertong wenxue* [*Radical Children’s Literature: Future Visions and Aesthetic Transformations in Juvenile Fiction*]. Translated by Zhu Ziqiang and Xu Wenli, Zhongguo Shaonian Ertong Xinwen Chuban Zongshe, 2021.'
+- Sartre, Jean-Paul. *Cunzai zhuyi shi yizhong rendao zhuyi* [*Existentialism Is a Humanism*]. Translated by Zhou Xuliang and Tang Yongkuan, Shanghai Yiwen Chubanshe, 2005.
+- Tan Xudong. *Ertong wenxue xiaolun* [*Short Essays on Children’s Literature*]. Haitun Chubanshe, 2016.
+- Tan Xudong. “Bainian Zhongguo ertong wenxue shilun yanjiu wenti fenxi yu jiazhi sikao [Problems and Value in a Century of Scholarship on the History of Chinese Children’s Literature].” *Jianghuai luntan*, no. 6, 2022, pp. 173–180.
+- 'Tao Dongfeng. “Wenxue lilun: jiangou zhuyi haishi benzhi zhuyi?—jianda Zhi Yu, Wu Xuan, Zhang Xuchun xiansheng [Literary Theory: Constructivism or Essentialism? With a Reply to Zhi Yu, Wu Xuan and Zhang Xuchun].” *Wenyi zhengming*, no. 7, 2009, pp. 12–23.'
+- Wang Quangen. “Lun Zhongguo ertong wenxueshi yanjiu de weidu yu nandu [On the Dimensions and Difficulties of Research on the History of Chinese Children’s Literature].” *Nanfang wentan*, no. 3, 2025, pp. 5–12.
+- Wu Qinan. *20 shiji Zhongguo ertong wenxue de wenhua chanshi* [*A Cultural Interpretation of Twentieth-Century Chinese Children’s Literature*]. Zhongguo Shehui Kexue Chubanshe, 2012.
+- Wu Qinan. “Ertong wenxue shi yizhong baoshou de wenxue? [Is Children’s Literature a Conservative Literature?].” *Jishou daxue xuebao (shehui kexue ban)*, vol. 40, no. 5, 2019, pp. 110–115.
+- Wu Xiangyu, and Zhou Yingyao. “Bainian Zhongguo wenxue shiyu zhong ertong wenxueshi yanjiu de liju yu luxiang [The Rationale and Direction of Research on the History of Children’s Literature in the Perspective of a Century of Chinese Literature].” *Xinan daxue xuebao (shehui kexue ban)*, vol. 49, no. 2, 2023, pp. 228–241.
+- Wu Xiangyu. “Chongshen Zhongguo ertong wenxue yu xiandangdai wenxue de yitihua [Re-examining the Integration of Chinese Children’s Literature with Modern and Contemporary Literature].” *Wuhan daxue xuebao (zhexue shehui kexue ban)*, vol. 76, no. 3, 2023, pp. 90–99.
+- Wu Xiangyu. “Kuaxueke tuozhan yu Zhongguo ertong wenxue xueke hua de yanjin [Interdisciplinary Expansion and the Disciplinary Evolution of Chinese Children’s Literature].” *Xinan minzu daxue xuebao (renwen shehui kexue ban)*, vol. 42, no. 3, 2021, pp. 175–182.
+- Wu Xiangyu. “Zhishi guan chonggou yu Zhongguo ertong wenxue de fashengxue luoji [The Reconstruction of Views of Knowledge and the Genetic Logic of Chinese Children’s Literature].” *Xueshu yuekan*, vol. 55, no. 8, 2023, pp. 166–176.
+- Wu Xiangyu. “Zhongguo ertong wenxue lilun de jidian, benti yu fangfa [The Foundations, Ontology and Methods of Chinese Children’s Literature Theory].” *Guangdong shehui kexue*, no. 4, 2023, pp. 162–172, 287–288.
+- Wu Xiangyu. “Zhongguo ertong wenxue zizhu zhishi tixi jiangou de jingyan ji fansi [Experiences and Reflections on Building an Autonomous Knowledge System for Chinese Children’s Literature].” *Tianjin shehui kexue*, no. 6, 2024, pp. 57–64.
+- Zhang Weimin, et al. *Xinshiji wenyixue de qianyan fansi* [*Frontier Reflections on Literary Theory in the New Century*]. Renmin Wenxue Chubanshe, 2007.
+- 'Zhao Xia. “Cong ‘kezhi de ertong’ dao ‘nanjie de tongnian’—lun ertong wenti yu dangdai xifang ertong wenxue lilun piping de yanjin [From ‘the Knowable Child’ to ‘Elusive Childhood’: The Question of the Child and the Evolution of Contemporary Western Children’s Literature Criticism].” *Wenyi lilun yanjiu*, vol. 42, no. 2, 2022, pp. 97–108.'
+- 'Zhao Xia. “Ertong wenxue: chongxin faxian de nandu yu xiandu [Children’s Literature: The Difficulty and Limits of Rediscovery].” *Nanfang wentan*, no. 3, 2012, pp. 50–53.'
+- 'Zhao Xia. “Tongnian de xiaoshi yu xiandai wenhua de weiji—xin meijie huanjing xia dangdai tongnian wenhua wenti de zai fansi [The Disappearance of Childhood and the Crisis of Modern Culture: Rethinking Contemporary Childhood Culture in the New Media Environment].” *Xueshu yuekan*, vol. 46, no. 4, 2014, pp. 106–114.'
+- 'Zheng Yuanjia. “Zhu Ziqiang ertong wenxue sixiang shuyi—yi qi ‘ertong benwei’ linian jiangou wei zhongxin [Zhu Ziqiang’s Thought on Children’s Literature: Centred on His Construction of the ‘Child-Centred’ Concept].” *Lilunjie*, no. 4, 2021, pp. 76–83.'
+- Zhou Zuoren. *Ertong wenxue xiaolun* [*Short Essays on Children’s Literature*]. Shangwu Yinshuguan, 2018.
+- 'Zhu Defa. “Chuangxinxing de ertong wenxueshi shuxie—ping Du Chuankun de Zhongguo xiandai ertong wenxue shilun [An Innovative History of Children’s Literature: On Du Chuankun’s On the History of Modern Chinese Children’s Literature].” *Shandong shehui kexue*, no. 12, 2010, p. 179.'
+- 'Zhu Ziqiang. *Ertong wenxue: xueke yu jiangou—Zhu Ziqiang xueshu zixuanji* [*Children’s Literature: Discipline and Construction—Selected Scholarly Writings of Zhu Ziqiang*]. Zhongguo Shehui Kexue Chubanshe, 2016.'
+- 'Zhu Ziqiang. “Ertong wenxue lilun: zai ‘xiandai’ yu ‘houxiandai’ zhijian [Children’s Literature Theory: Between the ‘Modern’ and the ‘Postmodern’].” *Dangdai zuojia pinglun*, no. 3, 2015, pp. 76–82.'
+- Zhu Ziqiang. “Lun ‘ertong benwei’ lun de helixing he shijian xiaoyong [On the Rationality and Practical Efficacy of the ‘Child-Centred’ Theory].” *Zhongguo haiyang daxue xuebao (shehui kexue ban)*, no. 3, 2014, pp. 109–117.
+- Zhu Ziqiang. “‘Ertong benwei’ lun de lishi zhenyi jiqi lilun ziyuan [The True Historical Meaning of ‘Child-Centred’ Theory and Its Theoretical Resources].” *Nanfang wentan*, no. 3, 2025, pp. 13–18, 30.
+- 'Zhu Ziqiang. “‘Ertong de faxian’: Zhoushi xiongdi sixiang yu wenxue de xiandaixing [‘The Discovery of the Child’: The Modernity of the Zhou Brothers’ Thought and Literature].” *Zhongguo wenxue yanjiu*, no. 1, 2010, pp. 99–102.'
+- 'Zhu Ziqiang. “‘Ertong wenxue’ de zhishi kaogu—lun Zhongguo ertong wenxue bushi ‘gu yiyou zhi’ [An Archaeology of Knowledge of ‘Children’s Literature’: Chinese Children’s Literature Did Not ‘Exist since Antiquity’].” *Zhongguo wenxue yanjiu*, no. 3, 2014, pp. 101–105.'
+- 'Zhu Ziqiang. “‘Fan benzhilun’ de xueshu houguo—dui Zhongguo ertong wenxueshi zhongda wenti de bianxi [The Scholarly Consequences of ‘Anti-Essentialism’: An Examination of Major Issues in the History of Chinese Children’s Literature].” *Zhongguo haiyang daxue xuebao (shehui kexue ban)*, no. 5, 2013, pp. 92–98.'
 ---
 近十余年来，中国儿童文学在文化生产结构中的位置发生了显著变化。根据《儿童文学》杂志2025年笔会所披露的数据，儿童文学书刊板块在少儿图书市场中的占比，曾一度超过50%，而近几年却持续下滑：2021年前后被少儿科普板块反超，目前占比已降至约20%左右[^1]。曾被视为少儿出版核心板块的儿童文学，正逐步退居边缘。表面看来，儿童文学的边缘化似乎可以被解释为市场结构调整或阅读偏好变化的结果。然而，这种解释并不充分。
 
@@ -210,140 +261,140 @@ Literature）中所展现的，得益于一个相对清晰、分阶段的童年�
 
 [^1]: 儿童文学. 深度|一路风景，一路传承：《儿童文学》改革发展续新篇[EB/OL]. (2025-1-27)[2025-12-20].https://mp.weixin.qq.com/s/23TgUfxhzrLPGDfuLsvDiQ
 
-[^2]: 吴翔宇.中国儿童文学自主知识体系建构的经验及反思[J].天津社会科学,2024,(06):57-64.
+[^2]: Wu Xiangyu 吴翔宇. “Zhongguo ertong wenxue zizhu zhishi tixi jiangou de jingyan ji fansi 中国儿童文学自主知识体系建构的经验及反思 [Experiences and Reflections on Building an Autonomous Knowledge System for Chinese Children’s Literature].” *Tianjin shehui kexue* 天津社会科学, no. 6, 2024, pp. 57–64.
 
-[^3]: 谭旭东. 儿童文学小论[M]. 北京:海豚出版社,2016:66.
+[^3]: Tan Xudong 谭旭东. *Ertong wenxue xiaolun* 儿童文学小论 [*Short Essays on Children’s Literature*]. Haitun Chubanshe, 2016, p. 66.
 
-[^4]: 北京师范大学文学院. “中国儿童文学理论范式与学科体系建构”论坛在北京师范大学召开[EB/OL]. (2025-10-27)[2025-12-20].https://mp.weixin.qq.com/s/l9\_Q6m6Ag7d6iq43v5PVjQ
+[^4]: Beijing Shifan Daxue Wenxueyuan 北京师范大学文学院. “‘Zhongguo ertong wenxue lilun fanshi yu xueke tixi jiangou’ luntan zai Beijing Shifan Daxue zhaokai “中国儿童文学理论范式与学科体系建构”论坛在北京师范大学召开 [Forum on ‘Theoretical Paradigms and Disciplinary Construction of Chinese Children’s Literature’ Held at Beijing Normal University].” 27 Oct. 2025, https://mp.weixin.qq.com/s/l9_Q6m6Ag7d6iq43v5PVjQ. Accessed 20 Dec. 2025.
 
-[^5]: 朱自强.“反本质论”的学术后果——对中国儿童文学史重大问题的辨析[J].中国海洋大学学报(社会科学版),2013,(05):92-98.
+[^5]: Zhu Ziqiang 朱自强. “‘Fan benzhilun’ de xueshu houguo—dui Zhongguo ertong wenxueshi zhongda wenti de bianxi “反本质论”的学术后果—对中国儿童文学史重大问题的辨析 [The Scholarly Consequences of ‘Anti-Essentialism’: An Examination of Major Issues in the History of Chinese Children’s Literature].” *Zhongguo haiyang daxue xuebao (shehui kexue ban)* 中国海洋大学学报(社会科学版), no. 5, 2013, pp. 92–98.
 
-[^6]: 齐亚敏. 中国当代儿童文学关键词研究[M].北京:中央编译出版社,2015:23.
+[^6]: Qi Yamin 齐亚敏. *Zhongguo dangdai ertong wenxue guanjianci yanjiu* 中国当代儿童文学关键词研究 [*Keywords in Contemporary Chinese Children’s Literature*]. Zhongyang Bianyi Chubanshe, 2015, p. 23.
 
-[^7]: 伊格尔顿. 二十世纪西方文学理论[M]. 伍晓明译. 北京:北京大学出版社,2007:126.
+[^7]: Eagleton, Terry 伊格尔顿. *Ershi shiji xifang wenxue lilun* 二十世纪西方文学理论 [*Literary Theory: An Introduction*]. Translated by Wu Xiaoming 伍晓明, Beijing Daxue Chubanshe, 2007, p. 126.
 
-[^8]: 张未民,朱竞,孟春蕊. 新世纪文艺学的前沿反思[M]. 北京:人民文学出版社,2007.01.
+[^8]: Zhang Weimin 张未民, et al. *Xinshiji wenyixue de qianyan fansi* 新世纪文艺学的前沿反思 [*Frontier Reflections on Literary Theory in the New Century*]. Renmin Wenxue Chubanshe, 2007.
 
-[^9]: 蒋风.中国儿童文学史[M]. 上海:复旦大学出版社,2019: 505.
+[^9]: Jiang Feng 蒋风. *Zhongguo ertong wenxueshi* 中国儿童文学史 [*A History of Chinese Children’s Literature*]. Fudan Daxue Chubanshe, 2019, p. 505.
 
-[^10]: 王泉根.论中国儿童文学史研究的维度与难度[J].南方文坛,2025,(03):5-12.
+[^10]: Wang Quangen 王泉根. “Lun Zhongguo ertong wenxueshi yanjiu de weidu yu nandu 论中国儿童文学史研究的维度与难度 [On the Dimensions and Difficulties of Research on the History of Chinese Children’s Literature].” *Nanfang wentan* 南方文坛, no. 3, 2025, pp. 5–12.
 
-[^11]: 赵霞.从“可知的儿童”到“难解的童年”——论儿童问题与当代西方儿童文学理论批评的演进[J].文艺理论研究,2022,42(02):97-108.
+[^11]: Zhao Xia 赵霞. “Cong ‘kezhi de ertong’ dao ‘nanjie de tongnian’—lun ertong wenti yu dangdai xifang ertong wenxue lilun piping de yanjin 从“可知的儿童”到“难解的童年”—论儿童问题与当代西方儿童文学理论批评的演进 [From ‘the Knowable Child’ to ‘Elusive Childhood’: The Question of the Child and the Evolution of Contemporary Western Children’s Literature Criticism].” *Wenyi lilun yanjiu* 文艺理论研究, vol. 42, no. 2, 2022, pp. 97–108.
 
 [^12]: Karen Coats, The Bloomsbury Introduction to Children’s and Young Adult Literature (London; New York: Bloomsbury Academic, an imprint of Bloomsbury Publishing Plc, 2018),7-49.
 
-[^13]: 伊格尔顿. 二十世纪西方文学理论[M]. 伍晓明译. 北京:北京大学出版社,2007:209.
+[^13]: Eagleton, Terry 伊格尔顿. *Ershi shiji xifang wenxue lilun* 二十世纪西方文学理论 [*Literary Theory: An Introduction*]. Translated by Wu Xiaoming 伍晓明, Beijing Daxue Chubanshe, 2007, p. 209.
 
-[^14]: 鲁迅.我们现在怎样做父亲[M].鲁迅全集:第1卷,北京:人民文学出版社,1981.
+[^14]: Lu Xun 鲁迅. *Women xianzai zenyang zuo fuqin* 我们现在怎样做父亲 [*How Should We Be Fathers Today*]. Di 1 Juan, Beijing: Renmin Wenxue Chubanshe, 1981.
 
-[^15]: 朱自强.“儿童的发现”:周氏兄弟思想与文学的现代性[J].中国文学研究,2010(01):99-102.
+[^15]: Zhu Ziqiang 朱自强. “‘Ertong de faxian’: Zhoushi xiongdi sixiang yu wenxue de xiandaixing “儿童的发现”:周氏兄弟思想与文学的现代性 [‘The Discovery of the Child’: The Modernity of the Zhou Brothers’ Thought and Literature].” *Zhongguo wenxue yanjiu* 中国文学研究, no. 1, 2010, pp. 99–102.
 
-[^16]: 周作人.儿童文学小论[M]. 北京:商务印书馆,2018:46.
+[^16]: Zhou Zuoren 周作人. *Ertong wenxue xiaolun* 儿童文学小论 [*Short Essays on Children’s Literature*]. Shangwu Yinshuguan, 2018, p. 46.
 
-[^17]: 吴翔宇.跨学科拓展与中国儿童文学学科化的演进[J].西南民族大学学报(人文社会科学版),2021,42(03):175-182.
+[^17]: Wu Xiangyu 吴翔宇. “Kuaxueke tuozhan yu Zhongguo ertong wenxue xueke hua de yanjin 跨学科拓展与中国儿童文学学科化的演进 [Interdisciplinary Expansion and the Disciplinary Evolution of Chinese Children’s Literature].” *Xinan minzu daxue xuebao (renwen shehui kexue ban)* 西南民族大学学报(人文社会科学版), vol. 42, no. 3, 2021, pp. 175–182.
 
-[^18]: 姜文振. 中国文学理论现代性问题研究[M]. 北京:人民文学出版社,2005:76.
+[^18]: Jiang Wenzhen 姜文振. *Zhongguo wenxue lilun xiandaixing wenti yanjiu* 中国文学理论现代性问题研究 [*The Question of Modernity in Chinese Literary Theory*]. Renmin Wenxue Chubanshe, 2005, p. 76.
 
-[^19]: 蒋风.中国儿童文学史[M]. 上海:复旦大学出版社,2019:4,352-354.
+[^19]: Jiang Feng 蒋风. *Zhongguo ertong wenxueshi* 中国儿童文学史 [*A History of Chinese Children’s Literature*]. Fudan Daxue Chubanshe, 2019, pp. 4,352–354.
 
-[^20]: 赵霞.儿童文学:重新发现的难度与限度[J].南方文坛,2012(03):50-53.
+[^20]: Zhao Xia 赵霞. “Ertong wenxue: chongxin faxian de nandu yu xiandu 儿童文学:重新发现的难度与限度 [Children’s Literature: The Difficulty and Limits of Rediscovery].” *Nanfang wentan* 南方文坛, no. 3, 2012, pp. 50–53.
 
-[^21]: 吴其南. 20世纪中国儿童文学的文化阐释[M]. 北京:中国社会科学出版社,2012:6.
+[^21]: Wu Qinan 吴其南. *20 shiji Zhongguo ertong wenxue de wenhua chanshi* 20世纪中国儿童文学的文化阐释 [*A Cultural Interpretation of Twentieth-Century Chinese Children’s Literature*]. Zhongguo Shehui Kexue Chubanshe, 2012, p. 6.
 
-[^22]: 吴其南. 20世纪中国儿童文学的文化阐释[M]. 北京:中国社会科学出版社,2012:8.
+[^22]: Wu Qinan 吴其南. *20 shiji Zhongguo ertong wenxue de wenhua chanshi* 20世纪中国儿童文学的文化阐释 [*A Cultural Interpretation of Twentieth-Century Chinese Children’s Literature*]. Zhongguo Shehui Kexue Chubanshe, 2012, p. 8.
 
-[^23]: 杜传坤. 中国现代儿童文学史论[M]. 北京:中国社会科学出版社,2009.11:339-340.
+[^23]: Du Chuankun 杜传坤. *Zhongguo xiandai ertong wenxue shilun* 中国现代儿童文学史论 [*On the History of Modern Chinese Children’s Literature*]. Zhongguo Shehui Kexue Chubanshe, 2009, pp. 339–340.
 
-[^24]: 朱德发.创新型的儿童文学史书写——评杜传坤的《中国现代儿童文学史论》[J].山东社会科学,2010(12):179.
+[^24]: Zhu Defa 朱德发. “Chuangxinxing de ertong wenxueshi shuxie—ping Du Chuankun de Zhongguo xiandai ertong wenxue shilun 创新型的儿童文学史书写—评杜传坤的《中国现代儿童文学史论》 [An Innovative History of Children’s Literature: On Du Chuankun’s On the History of Modern Chinese Children’s Literature].” *Shandong shehui kexue* 山东社会科学, no. 12, 2010, p. 179.
 
-[^25]: 彼得·亨特. 理解儿童文学[M]. 郭建玲,周惠玲,代冬梅译. 上海:少年儿童出版社,2010:47.
+[^25]: Hunt, Peter 彼得·亨特. *Lijie ertong wenxue* 理解儿童文学 [*Understanding Children’s Literature*]. Translated by Guo Jianling 郭建玲, Zhou Huiling 周惠玲 and Dai Dongmei 代冬梅, Shaonian Ertong Chubanshe, 2010, p. 47.
 
-[^26]: 赵霞.童年的消逝与现代文化的危机 新媒介环境下当代童年文化问题的再反思[J].学术月刊,2014,46(04):106-114.
+[^26]: Zhao Xia 赵霞. “Tongnian de xiaoshi yu xiandai wenhua de weiji xin meijie huanjing xia dangdai tongnian wenhua wenti de zai fansi 童年的消逝与现代文化的危机 新媒介环境下当代童年文化问题的再反思.” *Xueshu yuekan* 学术月刊, vol. 46, no. 4, 2014, pp. 106–114.
 
-[^27]: 吴其南. 儿童文学是一种保守的文学?[J].吉首大学学报(社会科学版),2019,40(05):110-115.
+[^27]: Wu Qinan 吴其南. “Ertong wenxue shi yizhong baoshou de wenxue? 儿童文学是一种保守的文学?” *Jishou daxue xuebao (shehui kexue ban)* 吉首大学学报(社会科学版), vol. 40, no. 5, 2019, pp. 110–115.
 
-[^28]: 杜传坤. 中国现代儿童文学史论[M]. 北京:中国社会科学出版社,2009:344.
+[^28]: Du Chuankun 杜传坤. *Zhongguo xiandai ertong wenxue shilun* 中国现代儿童文学史论 [*On the History of Modern Chinese Children’s Literature*]. Zhongguo Shehui Kexue Chubanshe, 2009, p. 344.
 
-[^29]: 吴其南. 20世纪中国儿童文学的文化阐释[M]. 北京:中国社会科学出版社,2012:286.
+[^29]: Wu Qinan 吴其南. *20 shiji Zhongguo ertong wenxue de wenhua chanshi* 20世纪中国儿童文学的文化阐释 [*A Cultural Interpretation of Twentieth-Century Chinese Children’s Literature*]. Zhongguo Shehui Kexue Chubanshe, 2012, p. 286.
 
-[^30]: 杜传坤. 中国现代儿童文学史论[M]. 北京:中国社会科学出版社,2009:341.
+[^30]: Du Chuankun 杜传坤. *Zhongguo xiandai ertong wenxue shilun* 中国现代儿童文学史论 [*On the History of Modern Chinese Children’s Literature*]. Zhongguo Shehui Kexue Chubanshe, 2009, p. 341.
 
-[^31]: 朱自强.“反本质论”的学术后果——对中国儿童文学史重大问题的辨析[J].中国海洋大学学报(社会科学版),2013,(05):92-98.
+[^31]: Zhu Ziqiang 朱自强. “‘Fan benzhilun’ de xueshu houguo—dui Zhongguo ertong wenxueshi zhongda wenti de bianxi “反本质论”的学术后果—对中国儿童文学史重大问题的辨析 [The Scholarly Consequences of ‘Anti-Essentialism’: An Examination of Major Issues in the History of Chinese Children’s Literature].” *Zhongguo haiyang daxue xuebao (shehui kexue ban)* 中国海洋大学学报(社会科学版), no. 5, 2013, pp. 92–98.
 
-[^32]: 朱自强.论“儿童本位”论的合理性和实践效用[J].中国海洋大学学报(社会科学版),2014(03):109-117.
+[^32]: Zhu Ziqiang 朱自强. “Lun ‘ertong benwei’ lun de helixing he shijian xiaoyong 论“儿童本位”论的合理性和实践效用 [On the Rationality and Practical Efficacy of the ‘Child-Centred’ Theory].” *Zhongguo haiyang daxue xuebao (shehui kexue ban)* 中国海洋大学学报(社会科学版), no. 3, 2014, pp. 109–117.
 
-[^33]: 朱自强.“儿童文学”的知识考古——论中国儿童文学不是“古已有之”[J].中国文学研究,2014,(03):101-105.
+[^33]: Zhu Ziqiang 朱自强. “‘Ertong wenxue’ de zhishi kaogu—lun Zhongguo ertong wenxue bushi ‘gu yiyou zhi’ “儿童文学”的知识考古—论中国儿童文学不是“古已有之” [An Archaeology of Knowledge of ‘Children’s Literature’: Chinese Children’s Literature Did Not ‘Exist since Antiquity’].” *Zhongguo wenxue yanjiu* 中国文学研究, no. 3, 2014, pp. 101–105.
 
-[^34]: 朱自强.儿童文学理论:在“现代”与“后现代”之间[J].当代作家评论,2015(03):76-82.
+[^34]: Zhu Ziqiang 朱自强. “Ertong wenxue lilun: zai ‘xiandai’ yu ‘houxiandai’ zhijian 儿童文学理论:在“现代”与“后现代”之间 [Children’s Literature Theory: Between the ‘Modern’ and the ‘Postmodern’].” *Dangdai zuojia pinglun* 当代作家评论, no. 3, 2015, pp. 76–82.
 
-[^35]: 朱自强.“儿童本位”论的历史真义及其理论资源[J].南方文坛,2025,(03):13-18+30.
+[^35]: Zhu Ziqiang 朱自强. “‘Ertong benwei’ lun de lishi zhenyi jiqi lilun ziyuan “儿童本位”论的历史真义及其理论资源 [The True Historical Meaning of ‘Child-Centred’ Theory and Its Theoretical Resources].” *Nanfang wentan* 南方文坛, no. 3, 2025, pp. 13–18, 30.
 
-[^36]: 朱自强.论“儿童本位”论的合理性和实践效用[J].中国海洋大学学报(社会科学版),2014,(03):109-117.
+[^36]: Zhu Ziqiang 朱自强. “Lun ‘ertong benwei’ lun de helixing he shijian xiaoyong 论“儿童本位”论的合理性和实践效用 [On the Rationality and Practical Efficacy of the ‘Child-Centred’ Theory].” *Zhongguo haiyang daxue xuebao (shehui kexue ban)* 中国海洋大学学报(社会科学版), no. 3, 2014, pp. 109–117.
 
-[^37]: 郑远嘉.朱自强儿童文学思想梳议——以其“儿童本位”理念建构为中心[J].理论界,2021,(04):76-83.
+[^37]: Zheng Yuanjia 郑远嘉. “Zhu Ziqiang ertong wenxue sixiang shuyi—yi qi ‘ertong benwei’ linian jiangou wei zhongxin 朱自强儿童文学思想梳议—以其“儿童本位”理念建构为中心 [Zhu Ziqiang’s Thought on Children’s Literature: Centred on His Construction of the ‘Child-Centred’ Concept].” *Lilunjie* 理论界, no. 4, 2021, pp. 76–83.
 
-[^38]: 杜传坤.转变立场还是思维方式?——再论儿童文学中的“儿童本位论”[J].山东师范大学学报(人文社会科学版),2018,63(01):36-43.
+[^38]: Du Chuankun 杜传坤. “Zhuanbian lichang haishi siwei fangshi?—zailun ertong wenxue zhong de ‘ertong benwei lun’ 转变立场还是思维方式?—再论儿童文学中的“儿童本位论”.” *Shandong shifan daxue xuebao (renwen shehui kexue ban)* 山东师范大学学报(人文社会科学版), vol. 63, no. 1, 2018, pp. 36–43.
 
-[^39]: 王泉根.论中国儿童文学史研究的维度与难度[J].南方文坛,2025,(03):5-12
+[^39]: Wang Quangen 王泉根. “Lun Zhongguo ertong wenxueshi yanjiu de weidu yu nandu 论中国儿童文学史研究的维度与难度 [On the Dimensions and Difficulties of Research on the History of Chinese Children’s Literature].” *Nanfang wentan* 南方文坛, no. 3, 2025, pp. 5–12.
 
-[^40]: 吴翔宇.知识观重构与中国儿童文学的发生学逻辑[J].学术月刊,2023,55(08):166-176.
+[^40]: Wu Xiangyu 吴翔宇. “Zhishi guan chonggou yu Zhongguo ertong wenxue de fashengxue luoji 知识观重构与中国儿童文学的发生学逻辑 [The Reconstruction of Views of Knowledge and the Genetic Logic of Chinese Children’s Literature].” *Xueshu yuekan* 学术月刊, vol. 55, no. 8, 2023, pp. 166–176.
 
-[^41]: 吴翔宇.重审中国儿童文学与现当代文学的一体化[J].武汉大学学报(哲学社会科学版),2023,76(03):90-99.
+[^41]: Wu Xiangyu 吴翔宇. “Chongshen Zhongguo ertong wenxue yu xiandangdai wenxue de yitihua 重审中国儿童文学与现当代文学的一体化 [Re-examining the Integration of Chinese Children’s Literature with Modern and Contemporary Literature].” *Wuhan daxue xuebao (zhexue shehui kexue ban)* 武汉大学学报(哲学社会科学版), vol. 76, no. 3, 2023, pp. 90–99.
 
-[^42]: 吴翔宇.中国儿童文学自主知识体系建构的经验及反思[J].天津社会科学,2024,(06):57-64..
+[^42]: Wu Xiangyu 吴翔宇. “Zhongguo ertong wenxue zizhu zhishi tixi jiangou de jingyan ji fansi 中国儿童文学自主知识体系建构的经验及反思 [Experiences and Reflections on Building an Autonomous Knowledge System for Chinese Children’s Literature].” *Tianjin shehui kexue* 天津社会科学, no. 6, 2024, pp. 57–64.
 
-[^43]: 朱自强.“儿童本位”论的历史真义及其理论资源[J].南方文坛,2025,(03):13-18+30..
+[^43]: Zhu Ziqiang 朱自强. “‘Ertong benwei’ lun de lishi zhenyi jiqi lilun ziyuan “儿童本位”论的历史真义及其理论资源 [The True Historical Meaning of ‘Child-Centred’ Theory and Its Theoretical Resources].” *Nanfang wentan* 南方文坛, no. 3, 2025, pp. 13–18, 30.
 
-[^44]: 吴翔宇,周莹瑶.百年中国文学视域中儿童文学史研究的理据与路向[J].西南大学学报(社会科学版),2023,49(02):228-241.
+[^44]: Wu Xiangyu 吴翔宇, and Zhou Yingyao 周莹瑶. “Bainian Zhongguo wenxue shiyu zhong ertong wenxueshi yanjiu de liju yu luxiang 百年中国文学视域中儿童文学史研究的理据与路向 [The Rationale and Direction of Research on the History of Children’s Literature in the Perspective of a Century of Chinese Literature].” *Xinan daxue xuebao (shehui kexue ban)* 西南大学学报(社会科学版), vol. 49, no. 2, 2023, pp. 228–241.
 
-[^45]: 刘绪源. 儿童文学思辨录[M]. 北京:海豚出版社,2012:309.
+[^45]: Liu Xuyuan 刘绪源. *Ertong wenxue sibian lu* 儿童文学思辨录 [*Reflections on Children’s Literature*]. Haitun Chubanshe, 2012, p. 309.
 
-[^46]: 朱自强.“儿童文学”的知识考古——论中国儿童文学不是“古已有之”[J].中国文学研究,2014,(03):101-105.
+[^46]: Zhu Ziqiang 朱自强. “‘Ertong wenxue’ de zhishi kaogu—lun Zhongguo ertong wenxue bushi ‘gu yiyou zhi’ “儿童文学”的知识考古—论中国儿童文学不是“古已有之” [An Archaeology of Knowledge of ‘Children’s Literature’: Chinese Children’s Literature Did Not ‘Exist since Antiquity’].” *Zhongguo wenxue yanjiu* 中国文学研究, no. 3, 2014, pp. 101–105.
 
-[^47]: 杜传坤. 中国现代儿童文学史论[M]. 北京:中国社会科学出版社,2009:133.
+[^47]: Du Chuankun 杜传坤. *Zhongguo xiandai ertong wenxue shilun* 中国现代儿童文学史论 [*On the History of Modern Chinese Children’s Literature*]. Zhongguo Shehui Kexue Chubanshe, 2009, p. 133.
 
-[^48]: 朱自强. 儿童文学 学科与建构 朱自强学术自选集[M]. 北京:中国社会科学出版社,2016:187.
+[^48]: Zhu Ziqiang 朱自强. *Ertong wenxue: xueke yu jiangou—Zhu Ziqiang xueshu zixuanji* 儿童文学 学科与建构 朱自强学术自选集 [*Children’s Literature: Discipline and Construction—Selected Scholarly Writings of Zhu Ziqiang*]. Zhongguo Shehui Kexue Chubanshe, 2016, p. 187.
 
-[^49]: 让-保罗·萨特.存在主义是一种人道主义[M]. 周煦良,汤永宽译. 上海译文出版社,2005:6.
+[^49]: Sartre, Jean-Paul 让-保罗·萨特. *Cunzai zhuyi shi yizhong rendao zhuyi* 存在主义是一种人道主义 [*Existentialism Is a Humanism*]. Translated by Zhou Xuliang 周煦良 and Tang Yongkuan 汤永宽, Shanghai Yiwen Chubanshe, 2005, p. 6.
 
-[^50]: 方丽华.浅析萨特的存在主义哲学思想[J].重庆科技学院学报(社会科学版),2010,(13):34-36.
+[^50]: Fang Lihua 方丽华. “Qianxi Sate de cunzai zhuyi zhexue sixiang 浅析萨特的存在主义哲学思想 [A Brief Analysis of Sartre’s Existentialist Philosophy].” *Chongqing keji xueyuan xuebao (shehui kexue ban)* 重庆科技学院学报(社会科学版), no. 13, 2010, pp. 34–36.
 
-[^51]: 保罗·博格西昂. 对知识的恐惧 反相对主义和建构主义[M]. 刘鹏博,刘东等,译. 南京:译林出版社,2023:25.
+[^51]: Boghossian, Paul 保罗·博格西昂. *Dui zhishi de kongju fan xiangdui zhuyi he jiangou zhuyi* 对知识的恐惧 反相对主义和建构主义. Translated by Liu Pengbo 刘鹏博 and Liu Dong 刘东, Yilin Chubanshe, 2023, p. 25.
 
-[^52]: 保罗·博格西昂. 对知识的恐惧：反相对主义和建构主义[M]. 刘鹏博,刘东等,译. 南京:译林出版社,2023:35.
+[^52]: Boghossian, Paul 保罗·博格西昂. *Dui zhishi de kongju: fan xiangdui zhuyi he jiangou zhuyi* 对知识的恐惧：反相对主义和建构主义 [*Fear of Knowledge: Against Relativism and Constructivism*]. Translated by Liu Pengbo 刘鹏博 and Liu Dong 刘东, Yilin Chubanshe, 2023, p. 35.
 
-[^53]: 卡尔·波普尔. 猜想与反驳：科学知识的增长[M]. 傅季重译. 上海:上海译文出版社,2001:281.
+[^53]: Popper, Karl 卡尔·波普尔. *Caixiang yu fanbo: kexue zhishi de zengzhang* 猜想与反驳：科学知识的增长 [*Conjectures and Refutations: The Growth of Scientific Knowledge*]. Translated by Fu Jizhong 傅季重, Shanghai Yiwen Chubanshe, 2001, p. 281.
 
-[^54]: 盖斯 R. 批评理论的理念：哈贝马斯及法兰克福学派[M]. 汤云,杨顺利,译. 北京：商务印书馆，2018:128.
+[^54]: Geuss, Raymond 盖斯 R. *Piping lilun de linian: Habeimasi ji Falankefu xuepai* 批评理论的理念：哈贝马斯及法兰克福学派 [*The Idea of a Critical Theory: Habermas and the Frankfurt School*]. Translated by Tang Yun 汤云 and Yang Shunli 杨顺利, Shangwu Yinshuguan, 2018, p. 128.
 
-[^55]: 特里·伊格尔顿. 文学事件[M]. 阴志科译. 开封:河南大学出版社,2017:8.
+[^55]: Eagleton, Terry 特里·伊格尔顿. *Wenxue shijian* 文学事件 [*The Event of Literature*]. Translated by Yin Zhike 阴志科, Henan Daxue Chubanshe, 2017, p. 8.
 
-[^56]: 特里·伊格尔顿. 文学事件[M]. 阴志科译. 开封:河南大学出版社,2017:26.
+[^56]: Eagleton, Terry 特里·伊格尔顿. *Wenxue shijian* 文学事件 [*The Event of Literature*]. Translated by Yin Zhike 阴志科, Henan Daxue Chubanshe, 2017, p. 26.
 
-[^57]: 朱自强.“儿童本位”论的历史真义及其理论资源[J].南方文坛,2025,(03):13-18+30.
+[^57]: Zhu Ziqiang 朱自强. “‘Ertong benwei’ lun de lishi zhenyi jiqi lilun ziyuan “儿童本位”论的历史真义及其理论资源 [The True Historical Meaning of ‘Child-Centred’ Theory and Its Theoretical Resources].” *Nanfang wentan* 南方文坛, no. 3, 2025, pp. 13–18, 30.
 
-[^58]: 吴翔宇.中国儿童文学理论的基点、本体与方法[J].广东社会科学,2023,(04):162-172+287-288.
+[^58]: Wu Xiangyu 吴翔宇. “Zhongguo ertong wenxue lilun de jidian, benti yu fangfa 中国儿童文学理论的基点、本体与方法 [The Foundations, Ontology and Methods of Chinese Children’s Literature Theory].” *Guangdong shehui kexue* 广东社会科学, no. 4, 2023, pp. 162–172, 287–288.
 
-[^59]: 李利芳,江璧炜.儿童文学价值评价问题研究[J].湖南大学学报(社会科学版),2021,35(04):86-91.
+[^59]: Li Lifang 李利芳, and Jiang Biwei 江璧炜. “Ertong wenxue jiazhi pingjia wenti yanjiu 儿童文学价值评价问题研究 [The Question of Value Judgment in Children’s Literature].” *Hunan daxue xuebao (shehui kexue ban)* 湖南大学学报(社会科学版), vol. 35, no. 4, 2021, pp. 86–91.
 
-[^60]: 卡尔·波普尔. 猜想与反驳：科学知识的增长[M]. 傅季重译. 上海:上海译文出版社,2001:275.
+[^60]: Popper, Karl 卡尔·波普尔. *Caixiang yu fanbo: kexue zhishi de zengzhang* 猜想与反驳：科学知识的增长 [*Conjectures and Refutations: The Growth of Scientific Knowledge*]. Translated by Fu Jizhong 傅季重, Shanghai Yiwen Chubanshe, 2001, p. 275.
 
-[^61]: 李利芳.中国儿童文学价值论纲要[J].吉林大学社会科学学报,2022,62(05):118-131.
+[^61]: Li Lifang 李利芳. “Zhongguo ertong wenxue jiazhilun gangyao 中国儿童文学价值论纲要 [An Outline of the Theory of Value in Chinese Children’s Literature].” *Jilin daxue shehui kexue xuebao* 吉林大学社会科学学报, vol. 62, no. 5, 2022, pp. 118–131.
 
-[^62]: 李利芳.价值论视域中的儿童文学史研究[J].南京师大学报(社会科学版),2025,(02):148-159.
+[^62]: Li Lifang 李利芳. “Jiazhilun shiyu zhong de ertong wenxueshi yanjiu 价值论视域中的儿童文学史研究 [The History of Children’s Literature from the Perspective of Axiology].” *Nanjing shida xuebao (shehui kexue ban)* 南京师大学报(社会科学版), no. 2, 2025, pp. 148–159.
 
-[^63]: 特里·伊格尔顿. 文学事件[M]. 阴志科译. 开封:河南大学出版社,2017:22.
+[^63]: Eagleton, Terry 特里·伊格尔顿. *Wenxue shijian* 文学事件 [*The Event of Literature*]. Translated by Yin Zhike 阴志科, Henan Daxue Chubanshe, 2017, p. 22.
 
-[^64]: 吴翔宇.跨学科拓展与中国儿童文学学科化的演进[J].西南民族大学学报(人文社会科学版),2021,42(03):175-182.
+[^64]: Wu Xiangyu 吴翔宇. “Kuaxueke tuozhan yu Zhongguo ertong wenxue xueke hua de yanjin 跨学科拓展与中国儿童文学学科化的演进 [Interdisciplinary Expansion and the Disciplinary Evolution of Chinese Children’s Literature].” *Xinan minzu daxue xuebao (renwen shehui kexue ban)* 西南民族大学学报(人文社会科学版), vol. 42, no. 3, 2021, pp. 175–182.
 
 [^65]: Gerald Graff, Professing Literature: An Institutional History, Twentieth Anniversary Edition (Chicago: University of Chicago Press, 2007), xv.
 
-[^66]: 李利芳,江璧炜.儿童文学价值评价问题研究[J].湖南大学学报(社会科学版),2021,35(04):86-91.
+[^66]: Li Lifang 李利芳, and Jiang Biwei 江璧炜. “Ertong wenxue jiazhi pingjia wenti yanjiu 儿童文学价值评价问题研究 [The Question of Value Judgment in Children’s Literature].” *Hunan daxue xuebao (shehui kexue ban)* 湖南大学学报(社会科学版), vol. 35, no. 4, 2021, pp. 86–91.
 
-[^67]: 玛莎·C.努斯鲍姆. 爱的知识：写在哲学与文学之间[M]. 李怡霖,于世哲等,译. 桂林:广西师范大学出版社,2024:281.
+[^67]: Nussbaum, Martha C. 玛莎·C.努斯鲍姆. *Ai de zhishi: xie zai zhexue yu wenxue zhijian* 爱的知识：写在哲学与文学之间 [*Love’s Knowledge: Essays on Philosophy and Literature*]. Translated by Li Yilin 李怡霖, Yu Shizhe 于世哲, et al., Guangxi Shifan Daxue Chubanshe, 2024, p. 281.
 
-[^68]: 周作人.儿童文学小论[M]. 北京:商务印书馆,2018:68.
+[^68]: Zhou Zuoren 周作人. *Ertong wenxue xiaolun* 儿童文学小论 [*Short Essays on Children’s Literature*]. Shangwu Yinshuguan, 2018, p. 68.
 
-[^69]: 金伯利·雷诺兹.激进的儿童文学[M]. 朱自强,徐文丽译. 中国少年儿童新闻出版总社,2021:133.
+[^69]: Reynolds, Kimberley 金伯利·雷诺兹. *Jijin de ertong wenxue* 激进的儿童文学 [*Radical Children’s Literature: Future Visions and Aesthetic Transformations in Juvenile Fiction*]. Translated by Zhu Ziqiang 朱自强 and Xu Wenli 徐文丽, Zhongguo Shaonian Ertong Xinwen Chuban Zongshe, 2021, p. 133.
 
-[^70]: 谭旭东.百年中国儿童文学史论研究问题分析与价值思考[J].江淮论坛,2022,(06):173-180.
+[^70]: Tan Xudong 谭旭东. “Bainian Zhongguo ertong wenxue shilun yanjiu wenti fenxi yu jiazhi sikao 百年中国儿童文学史论研究问题分析与价值思考 [Problems and Value in a Century of Scholarship on the History of Chinese Children’s Literature].” *Jianghuai luntan* 江淮论坛, no. 6, 2022, pp. 173–180.

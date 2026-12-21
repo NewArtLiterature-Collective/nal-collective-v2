@@ -29,6 +29,10 @@ founded: 2026
 email: info@nal-ai.org
 base_url: https://www.nal-ai.org/journal
 
+# 英文版文章页的说明（有英文全文时）
+en_translation_note:
+  en: This English version was translated from the Chinese original by the editors with the assistance of artificial intelligence and reviewed by the editors. The English title, abstract and keywords were provided by the author and copyedited by the editors. In the notes and Works Cited, Chinese sources are given in pinyin with English translations of their titles. In case of discrepancy, the Chinese original prevails.
+
 # ISSN Canada 分配后填写，例如 "1234-5678"；空着时页面显示"申请中"
 issn_online: ""
 

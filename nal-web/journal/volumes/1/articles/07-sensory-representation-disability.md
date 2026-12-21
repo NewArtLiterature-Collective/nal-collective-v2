@@ -64,6 +64,44 @@ works_cited:
 - Zhou Tingting 周婷婷. *Qiangjiao de xiao Tingting* 墙角的小婷婷 [*Little Tingting in the Corner*]. Nanhai Chuban Gongsi, 2006.
 - Zhou Xiaofeng 周晓枫. *Long tianshi* 聋天使 [*Deaf Angel*]. Beijing Shiyue Wenyi Chubanshe, 2019.
 - 'Zhuang, Kuan Song. *A Voice of Our Own: Rethinking the Disabled in the Historical Imagination of Singapore*. 2010. National University of Singapore, Dissertation.'
+works_cited_en:
+- Adams, Rachel, et al., editors. *Keywords for Disability Studies*. New York University Press, 2015.
+- 'Bailes, Cynthia Neese. “Mandy: A Critical Look at the Portrayal of a Deaf Character in Children’s Literature.” *Multicultural Perspectives*, vol. 4, no. 4, 2002, pp. 3–9.'
+- 'Bao Yu, and Huang Yingying. “Cong piancha dao ‘tixian’: dui ‘canzhang’ yiyi de shehuixue lijie [From Deviance to ‘Embodiment’: A Sociological Understanding of the Meaning of ‘Disability’].” *Beijing shehui kexue*, no. 5, 2015, pp. 57–64.'
+- Bull, Michael, et al. “Introducing Sensory Studies.” *The Senses and Society*, vol. 1, no. 1, 2006, pp. 5–7.
+- Corker, Mairian. “Sensing Disability.” *Hypatia*, vol. 16, no. 4, 2001, pp. 34–52.
+- Davidson, I. F. W. K., et al. “Images of Disability in 19th Century British Children’s Literature.” *Disability & Society*, vol. 9, no. 1, 1994, pp. 33–46.
+- Dowker, Ann. “The Treatment of Disability in 19th and Early 20th Century Children’s Literature.” *Disability Studies Quarterly*, vol. 24, no. 1, 2004.
+- 'Gao Yan. “Shijue yinyu yu shijie de tuxiang hua—lun dangdai shijue wenhua de sixiang genyuan [Visual Metaphor and the Pictorialization of the World: On the Intellectual Roots of Contemporary Visual Culture].” *Zhongshan daxue xuebao (shehui kexue ban)*, vol. 52, no. 5, 2012, pp. 66–74.'
+- Hao Zhou. *Bai He* [*Bai He*]. Jiangsu Fenghuang Shaonian Ertong Chubanshe, 2020.
+- 'Howes, David. *The Sensory Studies Manifesto: Tracking the Sensorial Revolution in the Arts and Human Sciences*. University of Toronto Press, 2022.'
+- Jin Bo. *Kaikai de men* [*Kaikai’s Door*]. Xinlei Chubanshe, 2011.
+- Kant, Immanuel. *Shiyong renleixue* [*Anthropology from a Pragmatic Point of View*]. Translated by Deng Xiaomang, Shanghai Renmin Chubanshe, 2005.
+- Kern-Stähler, Annette, and Elizabeth Robertson, editors. *Literature and the Senses*. Oxford University Press, 2023.
+- 'Lerer, Seth. *Ertong wenxue shi: cong Yisuo yuyan dao Hali Bote* [*Children’s Literature: A Reader’s History, from Aesop to Harry Potter*]. Translated by Qimeng Bianyisuo, Huadong Shifan Daxue Chubanshe, 2019.'
+- Merleau-Ponty, Maurice. *Zhijue xianxiangxue* [*Phenomenology of Perception*]. Translated by Jiang Zhihui, Shangwu Yinshuguan, 2001.
+- 'Nikolajeva, Maria. “Recent Trends in Children’s Literature Research: Return to the Body.” *International Research in Children’s Literature*, vol. 9, no. 2, 2016, pp. 132–145.'
+- Niu Xinzhi. *Nihao xiao yanshu* [*Hello, Little Mole*]. Dalian Chubanshe, 2021.
+- Oliver, Michael. *Social Work with Disabled People*. Macmillan, 1983.
+- Purkiss, A. “The Ethical Responsibility of Representing Disability in Children’s Literature.” *The Sociological Review Magazine*, 24 July 2019.
+- 'Schillmeier, Michael. *Rethinking Disability: Bodies, Senses, and Things*. Routledge, 2010.'
+- 'Schulze, Holger. “The Body of Sound: Sounding out of the History of Science.” *SoundEffects: An Interdisciplinary Journal of Sound and Sound Experience*, vol. 2, no. 1, 2012, pp. 197–209.'
+- Shen Shixi. *Daomangquan Dike* [*Dick the Guide Dog*]. Zhejiang Shaonian Ertong Chubanshe, 2014.
+- Shu Huibo. *Tingjian guang* [*Hearing Light*]. Chenguang Chubanshe, 2024.
+- 'Wang Daqiao, and Liu Yang. “Yong shenti lingting: ganshouli yu ganjue pipan [Listening with the Body: Sensibility and the Critique of Sensation].” *Xibei minzu daxue xuebao (zhexue shehui kexue ban)*, no. 3, 2023, pp. 174–179.'
+- Wang Yanwen. *Xin shiqi ertong xiaoshuo de chuangzuo xinbian yanjiu* [*New Developments in Children’s Fiction of the New Period*]. 2021. Huazhong Shifan Daxue, Dissertation.
+- Xue Haojie. “Dangdai Yingmei wenxue de canji piping [Disability Criticism in Contemporary British and American Literature].” *Dangdai waiguo wenxue*, vol. 44, no. 3, 2023, pp. 136–143.
+- Xue Tao. *Lan piaodai* [*The Blue Ribbon*]. Zhejiang Shaonian Ertong Chubanshe, 2008.
+- 'Yang Guojing. “Xifang wenlun guanjianci canzhang yanjiu [Keywords in Western Literary Theory: Disability Studies].” *Waiguo wenxue*, no. 2, 2021, pp. 110–120.'
+- Yin Jianling. *Xiangjiaogu* [*The Elephant-Foot Drum*]. Tiantian Chubanshe, 2020.
+- 'Yu Xiayun. “Ganguan: haiwai Zhongguo xiandangdai wenxue yanjiu de xin qushi [The Senses: A New Trend in Overseas Studies of Modern and Contemporary Chinese Literature].” *Dangdai zuojia pinglun*, no. 4, 2024, pp. 118–125.'
+- 'Zhang Lianhai. “Ganguan minzuzhi: lilun, shijian yu biaozheng [Sensory Ethnography: Theory, Practice and Representation].” *Minzu yanjiu*, no. 2, 2015, pp. 55–67, 124–125.'
+- 'Zhang Meng, and Pan Dawei. “‘Can’ shifou biran daozhi ‘zhang’: fansi jianquan zhe zhongxin zhuyi [Does ‘Impairment’ Necessarily Lead to ‘Disability’? Rethinking Ableism].” *Yixue yu zhexue*, vol. 45, no. 10, 2024, pp. 1–6.'
+- 'Zhang Wanhong, and Ding Peng. “Cong canfei dao canzhang: xin shidai Zhongguo canzhang shiye huayu de zhuanbian [From ‘Crippled’ to ‘Disabled’: The Changing Discourse of Disability Affairs in China in the New Era].” *Renquan*, no. 3, 2018, pp. 92–98.'
+- Zhang Xini. *Jiaru wo shi Hailun* [*If I Were Helen*]. Renmin Wenxue Chubanshe, 2015.
+- Zhou Tingting. *Qiangjiao de xiao Tingting* [*Little Tingting in the Corner*]. Nanhai Chuban Gongsi, 2006.
+- Zhou Xiaofeng. *Long tianshi* [*Deaf Angel*]. Beijing Shiyue Wenyi Chubanshe, 2019.
+- 'Zhuang, Kuan Song. *A Voice of Our Own: Rethinking the Disabled in the Historical Imagination of Singapore*. 2010. National University of Singapore, Dissertation.'
 ---
 “残障儿童”指的是因生理或心理缺陷在成长过程中存在行为、认知、交往沟通等发展障碍的18岁以下的少年儿童。具体而言，残障类型主要包括最常见的视力障碍、听力障碍、语言障碍、智力障碍、肢体障碍和精神障碍这六类发展障碍。其中，视障与听障儿童的感官能力障碍直接导致了五感体验的特殊性，对这类儿童的感官书写在儿童文学中自觉发展出一种区别于健全儿童的感官经验表征范式。由于儿童文学中的残障儿童书写能帮助儿童正确认识残障与对待残障，引领儿童塑造积极健康的身体观与多元群体观，目前学界普遍认为“儿童文学作家在书写残障时承担着重要的道德责任”[^1]，对该特殊形象书写的探究蕴含着积极的现实意义。同时，随着当代感官研究的不断发展，一种对感官文化生活的高度关注正在兴起，并迅速成为席卷人文社会科学领域的重要研究趋势。[^2]由此，关切新世纪中国儿童文学残障儿童特殊感官经验书写能够拓宽儿童文学价值视野，既能体现儿童文学残障书写在新阶段的前进方向，又能揭示当代感官研究理论在中国儿童文学中的实践运用。
 
@@ -144,90 +182,90 @@ works_cited:
 
 
 
-[^1]: Purkiss, A.(2019,July 24).The Ethical Responsibility of Representing Disability in Child ren’s Literature [Online].The Sociological Review Magazine.
+[^1]: Purkiss, A. “The Ethical Responsibility of Representing Disability in Children’s Literature.” *The Sociological Review Magazine*, 24 July 2019.
 
-[^2]: David Howes.The Sensory Studies Manifesto: Tracking the Sensorial Revolution in the Arts and Human Sciences[M].Toronto:University of Toronto Press,2022:3.
+[^2]: Howes, David. *The Sensory Studies Manifesto: Tracking the Sensorial Revolution in the Arts and Human Sciences*. University of Toronto Press, 2022, p. 3.
 
-[^3]: 杨国静.西方文论关键词残障研究[J].外国文学,2021,(02):110-120.
+[^3]: Yang Guojing 杨国静. “Xifang wenlun guanjianci canzhang yanjiu 西方文论关键词残障研究 [Keywords in Western Literary Theory: Disability Studies].” *Waiguo wenxue* 外国文学, no. 2, 2021, pp. 110–120.
 
-[^4]: 张萌,潘大为.“残”是否必然导致“障”：反思健全者中心主义[J].医学与哲学,2024, 45(10):1-6.
+[^4]: Zhang Meng 张萌, and Pan Dawei 潘大为. “‘Can’ shifou biran daozhi ‘zhang’: fansi jianquan zhe zhongxin zhuyi “残”是否必然导致“障”：反思健全者中心主义 [Does ‘Impairment’ Necessarily Lead to ‘Disability’? Rethinking Ableism].” *Yixue yu zhexue* 医学与哲学, vol. 45, no. 10, 2024, pp. 1–6.
 
-[^5]: Zhuang Kuan Song.A voice of our own:Rethinking the disabled in the historical imagin ation of Singapore[D].National University of Singapore, 2010:31.
+[^5]: Zhuang, Kuan Song. *A Voice of Our Own: Rethinking the Disabled in the Historical Imagination of Singapore*. 2010. National University of Singapore, Dissertation, p. 31.
 
-[^6]: Michael Oliver.Social Work with Disabled People[M].London: Macmillan, 1983:23-27.
+[^6]: Oliver, Michael. *Social Work with Disabled People*. Macmillan, 1983, pp. 23–27.
 
-[^7]: 鲍雨,黄盈盈.从偏差到“体现”:对“残障”意义的社会学理解[J].北京社会科学,2015, (05):57-64.
+[^7]: Bao Yu 鲍雨, and Huang Yingying 黄盈盈. “Cong piancha dao ‘tixian’: dui ‘canzhang’ yiyi de shehuixue lijie 从偏差到“体现”:对“残障”意义的社会学理解 [From Deviance to ‘Embodiment’: A Sociological Understanding of the Meaning of ‘Disability’].” *Beijing shehui kexue* 北京社会科学, no. 5, 2015, pp. 57–64.
 
-[^8]: 张万洪,丁鹏.从残废到残障:新时代中国残障事业话语的转变[J].人权,2018,(03):92-98.
+[^8]: Zhang Wanhong 张万洪, and Ding Peng 丁鹏. “Cong canfei dao canzhang: xin shidai Zhongguo canzhang shiye huayu de zhuanbian 从残废到残障:新时代中国残障事业话语的转变 [From ‘Crippled’ to ‘Disabled’: The Changing Discourse of Disability Affairs in China in the New Era].” *Renquan* 人权, no. 3, 2018, pp. 92–98.
 
-[^9]: 薛皓洁.当代英美文学的残疾批评[J].当代外国文学,2023,44(03):136-143.
+[^9]: Xue Haojie 薛皓洁. “Dangdai Yingmei wenxue de canji piping 当代英美文学的残疾批评 [Disability Criticism in Contemporary British and American Literature].” *Dangdai waiguo wenxue* 当代外国文学, vol. 44, no. 3, 2023, pp. 136–143.
 
-[^10]: 塞思·勒若.启蒙编译所译.儿童文学史：从《伊索寓言》到《哈利波特》[M].上海：华东师范大学出版社，2019:9.
+[^10]: Lerer, Seth 塞思·勒若. *Ertong wenxue shi: cong Yisuo yuyan dao Hali Bote* 儿童文学史：从《伊索寓言》到《哈利波特》 [*Children’s Literature: A Reader’s History, from Aesop to Harry Potter*]. Translated by Qimeng Bianyisuo 启蒙编译所, Huadong Shifan Daxue Chubanshe, 2019, p. 9.
 
-[^11]: 余夏云.感官：海外中国现当代文学研究的新趋势[J].当代作家评论,2024,(04):118-125.
+[^11]: Yu Xiayun 余夏云. “Ganguan: haiwai Zhongguo xiandangdai wenxue yanjiu de xin qushi 感官：海外中国现当代文学研究的新趋势 [The Senses: A New Trend in Overseas Studies of Modern and Contemporary Chinese Literature].” *Dangdai zuojia pinglun* 当代作家评论, no. 4, 2024, pp. 118–125.
 
-[^12]: Michael Bull, Paul Gilroy, David Howes & Douglas Kahn.Introducing Sensory Studies[J].The Senses and Society, 2006, 1(1), 5-7.
+[^12]: Bull, Michael, et al. “Introducing Sensory Studies.” *The Senses and Society*, vol. 1, no. 1, 2006, pp. 5–7.
 
-[^13]: David Howes.The Sensory Studies Manifesto:Tracking the Sensorial Revolution in the Arts and Human Sciences[M].Toronto:University of Toronto Press,2022:3.
+[^13]: Howes, David. *The Sensory Studies Manifesto: Tracking the Sensorial Revolution in the Arts and Human Sciences*. University of Toronto Press, 2022, p. 3.
 
-[^14]: 伊曼努尔·康德.邓晓芒译.实用人类学[M].上海：上海人民出版社，2005：36-45.
+[^14]: Kant, Immanuel 伊曼努尔·康德. *Shiyong renleixue* 实用人类学 [*Anthropology from a Pragmatic Point of View*]. Translated by Deng Xiaomang 邓晓芒, Shanghai Renmin Chubanshe, 2005, pp. 36–45.
 
-[^15]: 莫里斯·梅洛-庞蒂.姜志辉译.知觉现象学[M].北京：商务印书馆，2001：299.
+[^15]: Merleau-Ponty, Maurice 莫里斯·梅洛-庞蒂. *Zhijue xianxiangxue* 知觉现象学 [*Phenomenology of Perception*]. Translated by Jiang Zhihui 姜志辉, Shangwu Yinshuguan, 2001, p. 299.
 
-[^16]: Holge Schulze.The Body of Sound: Sounding out of the History of Science[J].Soundeff ects-an Interdisciplinary Journal of Sound and Sound Experience, 2012,2(1), 197–209.
+[^16]: Schulze, Holger. “The Body of Sound: Sounding out of the History of Science.” *SoundEffects: An Interdisciplinary Journal of Sound and Sound Experience*, vol. 2, no. 1, 2012, pp. 197–209.
 
-[^17]: 张连海.感官民族志：理论、实践与表征[J].民族研究，2015,（02）:55-67，124-125.
+[^17]: Zhang Lianhai 张连海. “Ganguan minzuzhi: lilun, shijian yu biaozheng 感官民族志：理论、实践与表征 [Sensory Ethnography: Theory, Practice and Representation].” *Minzu yanjiu* 民族研究, no. 2, 2015, pp. 55–67, 124–125.
 
-[^18]: Annette Kern-Stähler and Elizabeth Robertson(eds).Literature and the Senses[M].Oxford: Oxford University Press,2023:431-508.
+[^18]: Kern-Stähler, Annette, and Elizabeth Robertson, editors. *Literature and the Senses*. Oxford University Press, 2023, pp. 431–508.
 
-[^19]: Rachel Adams, Benjamin Reiss and David Serlin(eds).Keywords for disability studies[M]. New York:New York University Press,2015:162.
+[^19]: Adams, Rachel, et al., editors. *Keywords for Disability Studies*. New York University Press, 2015, p. 162.
 
-[^20]: Mairian Corker.Sensing Disability[J].Hypatia,2001,16 (4):34-52.
+[^20]: Corker, Mairian. “Sensing Disability.” *Hypatia*, vol. 16, no. 4, 2001, pp. 34–52.
 
-[^21]: Michael Schillmeier:Rethinking Disability: Bodies, Senses, and Things[M].New York: R outledge,2010:6.
+[^21]: Schillmeier, Michael. *Rethinking Disability: Bodies, Senses, and Things*. Routledge, 2010, p. 6.
 
-[^22]: Rachel Adams, Benjamin Reiss and David Serlin(eds).Keywords for disability studies[M]. New York:New York University Press,2015:163.
+[^22]: Adams, Rachel, et al., editors. *Keywords for Disability Studies*. New York University Press, 2015, p. 163.
 
-[^23]: Davidson, I. F. W. K., Woodill, G., & Bredberg, E.. Images of Disability in 19th Cent ury British Children’s Literature[J]．Disability & Society,1994,9(1):33–46.
+[^23]: Davidson, I. F. W. K., et al. “Images of Disability in 19th Century British Children’s Literature.” *Disability & Society*, vol. 9, no. 1, 1994, pp. 33–46.
 
-[^24]: Dowker, Ann.The Treatment of Disability in 19th and Early 20th Century Children's Li terature[J].Disability Studies Quarterly, 2004,24(1).
+[^24]: Dowker, Ann. “The Treatment of Disability in 19th and Early 20th Century Children’s Literature.” *Disability Studies Quarterly*, vol. 24, no. 1, 2004.
 
-[^25]: 王艳文.新时期儿童小说的创作新变研究[D].武汉：华中师范大学，2021.
+[^25]: Wang Yanwen 王艳文. *Xin shiqi ertong xiaoshuo de chuangzuo xinbian yanjiu* 新时期儿童小说的创作新变研究 [*New Developments in Children’s Fiction of the New Period*]. 2021. Huazhong Shifan Daxue, Dissertation.
 
-[^26]: Maria Nikolajeva：Recent Trends in Children's Literature Research: Return to the Body[J].International Research in Children’s Literature,2016,9(2):132-145.
+[^26]: Nikolajeva, Maria. “Recent Trends in Children’s Literature Research: Return to the Body.” *International Research in Children’s Literature*, vol. 9, no. 2, 2016, pp. 132–145.
 
-[^27]: 高燕.视觉隐喻与世界的图像化——论当代视觉文化的思想根源[J].中山大学学报(社会科学版),2012,52(05):66-74.
+[^27]: Gao Yan 高燕. “Shijue yinyu yu shijie de tuxiang hua—lun dangdai shijue wenhua de sixiang genyuan 视觉隐喻与世界的图像化—论当代视觉文化的思想根源 [Visual Metaphor and the Pictorialization of the World: On the Intellectual Roots of Contemporary Visual Culture].” *Zhongshan daxue xuebao (shehui kexue ban)* 中山大学学报(社会科学版), vol. 52, no. 5, 2012, pp. 66–74.
 
-[^28]: 薛涛.蓝飘带[M]. 杭州：浙江少年儿童出版社，2008：139.
+[^28]: Xue Tao 薛涛. *Lan piaodai* 蓝飘带 [*The Blue Ribbon*]. Zhejiang Shaonian Ertong Chubanshe, 2008, p. 139.
 
-[^29]: 金波.开开的门[M].天津：新蕾出版社，2011：132.
+[^29]: Jin Bo 金波. *Kaikai de men* 开开的门 [*Kaikai’s Door*]. Xinlei Chubanshe, 2011, p. 132.
 
-[^30]: 周晓枫.聋天使[M].北京：北京十月文艺出版社，2019：17.
+[^30]: Zhou Xiaofeng 周晓枫. *Long tianshi* 聋天使 [*Deaf Angel*]. Beijing Shiyue Wenyi Chubanshe, 2019, p. 17.
 
-[^31]: Cynthia Neese Bailes.Mandy A Critical Look at the Portrayal of a Deaf Character in Children’s Literature[J]. Multicultural Perspectives,2002, 4(4):3-9.
+[^31]: Bailes, Cynthia Neese. “Mandy: A Critical Look at the Portrayal of a Deaf Character in Children’s Literature.” *Multicultural Perspectives*, vol. 4, no. 4, 2002, pp. 3–9.
 
-[^32]: 沈石溪.导盲犬迪克[M].杭州：浙江少年儿童出版社，2014：32.
+[^32]: Shen Shixi 沈石溪. *Daomangquan Dike* 导盲犬迪克 [*Dick the Guide Dog*]. Zhejiang Shaonian Ertong Chubanshe, 2014, p. 32.
 
-[^33]: 沈石溪.导盲犬迪克[M].杭州：浙江少年儿童出版社，2014：40.
+[^33]: Shen Shixi 沈石溪. *Daomangquan Dike* 导盲犬迪克 [*Dick the Guide Dog*]. Zhejiang Shaonian Ertong Chubanshe, 2014, p. 40.
 
-[^34]: 郝周.白禾[M].南京：江苏凤凰少年儿童出版社，2020：49.
+[^34]: Hao Zhou 郝周. *Bai He* 白禾 [*Bai He*]. Jiangsu Fenghuang Shaonian Ertong Chubanshe, 2020, p. 49.
 
-[^35]: 张悉妮.假如我是海伦[M].北京：人民文学出版社，2015：82.
+[^35]: Zhang Xini 张悉妮. *Jiaru wo shi Hailun* 假如我是海伦 [*If I Were Helen*]. Renmin Wenxue Chubanshe, 2015, p. 82.
 
-[^36]: 周婷婷.墙角的小婷婷[M].海口：南海出版公司，2006：29.
+[^36]: Zhou Tingting 周婷婷. *Qiangjiao de xiao Tingting* 墙角的小婷婷 [*Little Tingting in the Corner*]. Nanhai Chuban Gongsi, 2006, p. 29.
 
-[^37]: 郝周.白禾[M].南京：江苏凤凰少年儿童出版社，2020：96.
+[^37]: Hao Zhou 郝周. *Bai He* 白禾 [*Bai He*]. Jiangsu Fenghuang Shaonian Ertong Chubanshe, 2020, p. 96.
 
 [^38]: 舒辉波.听见光[M].昆明：晨光出版社，2024：9.
 
-[^39]: 牛鑫志.你好小鼹鼠[M]. 大连：大连出版社，2021：5.
+[^39]: Niu Xinzhi 牛鑫志. *Nihao xiao yanshu* 你好小鼹鼠 [*Hello, Little Mole*]. Dalian Chubanshe, 2021, p. 5.
 
-[^40]: 牛鑫志.你好小鼹鼠[M]. 大连：大连出版社，2021：5.
+[^40]: Niu Xinzhi 牛鑫志. *Nihao xiao yanshu* 你好小鼹鼠 [*Hello, Little Mole*]. Dalian Chubanshe, 2021, p. 5.
 
-[^41]: Cynthia Neese Bailes.Mandy A Critical Look at the Portrayal of a Deaf Character in Children’s Literature[J]. Multicultural Perspectives,2002, 4(4):3-9.
+[^41]: Bailes, Cynthia Neese. “Mandy: A Critical Look at the Portrayal of a Deaf Character in Children’s Literature.” *Multicultural Perspectives*, vol. 4, no. 4, 2002, pp. 3–9.
 
-[^42]: 殷健灵.象脚鼓[M].北京：天天出版社，2020:75.
+[^42]: Yin Jianling 殷健灵. *Xiangjiaogu* 象脚鼓 [*The Elephant-Foot Drum*]. Tiantian Chubanshe, 2020, p. 75.
 
-[^43]: 殷健灵.象脚鼓[M].北京：天天出版社，2020:77.
+[^43]: Yin Jianling 殷健灵. *Xiangjiaogu* 象脚鼓 [*The Elephant-Foot Drum*]. Tiantian Chubanshe, 2020, p. 77.
 
-[^44]: 王大桥,刘洋.用身体聆听：感受力与感觉批判[J].西北民族大学学报(哲学社会科学版), 2023,(03):174-179.
+[^44]: Wang Daqiao 王大桥, and Liu Yang 刘洋. “Yong shenti lingting: ganshouli yu ganjue pipan 用身体聆听：感受力与感觉批判 [Listening with the Body: Sensibility and the Critique of Sensation].” *Xibei minzu daxue xuebao (zhexue shehui kexue ban)* 西北民族大学学报(哲学社会科学版), no. 3, 2023, pp. 174–179.

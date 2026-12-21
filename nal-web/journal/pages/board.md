@@ -11,8 +11,8 @@ title: {zh: 编辑委员会, en: Editorial Board}
 
 <!-- en -->
 
-**Editor-in-Chief**　(to be announced) · Ontario, Canada
+**Editor-in-Chief** (to be announced) · Ontario, Canada
 
-**Editorial Board**　(to be announced)
+**Editorial Board** (to be announced)
 
-**Editorial Office**　NewArtLiterature Collective · info@nal-ai.org
+**Editorial Office** NewArtLiterature Collective · info@nal-ai.org

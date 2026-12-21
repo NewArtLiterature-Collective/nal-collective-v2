@@ -118,6 +118,96 @@ works_cited:
 - 'Zhengdong Dongman 正东动漫. *Aiguo zhuyi jiaoyu xilie meihuiban* 爱国主义教育系列·美绘版 [*Patriotic Education Series: Illustrated Edition*]. Beifang Funü Ertong Chubanshe, 2019.'
 - Zhou Yawen 周雅雯. *Xiaoyu hou* 小雨后 [*After the Light Rain*]. Renmin Wenxue Chubanshe, Tiantian Chubanshe, 2015.
 - Zhu Huiying 朱慧颖. *Nian* 年 [*Nian*]. Zhongguo Shaonian Ertong Chubanshe, 2015.
+works_cited_en:
+- Alexander, K., and K. Nelson. *The Undefeated*. Versify, 2019.
+- 'Arizpe, E. “Picturebooks and Situated Readers: The Intersections of Text, Image, Culture and Response.” *The Edinburgh Companion to Children’s Literature*, edited by C. Beauvais and M. Nikolajeva, Edinburgh University Press, 2017.'
+- 'Arizpe, E., et al., editors. *Picturebooks: Beyond the Borders of Art, Narrative and Culture*. Routledge, 2013.'
+- Assmann, J., and J. Czaplicka. “Collective Memory and Cultural Identity.” *New German Critique*, no. 65, 1995, pp. 125–133.
+- 'Bishop, R. S. “Reframing the Debate about Cultural Authenticity.” *Stories Matter: The Complexity of Cultural Authenticity in Children’s Literature*, edited by D. L. Fox and K. G. Short, National Council of Teachers of English, 2003.'
+- 'Bognomo, J. *Madoulina: A Girl Who Wanted to Go to School*. Boyds Mills Press, 1999.'
+- 'Buell, L. *Writing for an Endangered World: Literature, Culture, and Environment in the US and Beyond*. Harvard University Press, 2001.'
+- 'Cai, M. *Multicultural Literature for Children and Young Adults: Reflections on Critical Issues*. Greenwood Press, 2002.'
+- Chen Lianhua. *Xiaoman* [*Xiaoman (Grain Buds)*]. Edited by Tongqu Chuban Youxian Gongsi, Renmin Youdian Chubanshe, 2017.
+- Chen Yuru, and Chen Zhenpan. *Xiyang cai* [*Watercress*]. Translated by A Jia, Xinxing Chubanshe, 2022.
+- Coats, K. *The Bloomsbury Introduction to Children’s and Young Adult Literature*. Bloomsbury Academic, 2017.
+- '“Comments on the Book *Madoulina: A Girl Who Wanted to Go to School*.” *Amazon*, https://www.amazon.com/Madoulina-Story-West-Africa-Bognomo/dp/1563977699. Accessed 31 May 2026.'
+- Cui Yanbin, et al. *Weida de Zhongguo qiji xilie* [*Great Chinese Wonders Series*]. Beijing Kexue Jishu Chubanshe, 2021.
+- 'Dai Changzheng. “‘Renlei mingyun gongtongti’: tuidong shijie heping yu fazhan de zhongda linian chuangxin [‘A Community with a Shared Future for Humankind’: A Major Conceptual Innovation for World Peace and Development].” 15 Aug. 2025, http://www.nopss.gov.cn/n1/2025/0815/c219544-40543100.html. Accessed 31 May 2026.'
+- Davis, K. C., and P. Martin. *Don’t Know Much about the Presidents*. HarperCollins, 2009.
+- Dong Hongyou, and Zhang Wenqi. *Bingmayong, kuai pao* [*Run, Terracotta Warriors*]. Ershiyi Shiji Chubanshe, 2018.
+- Dong Xinyu, et al. *Zhongguo yuanchuang huiben jingpin xilie* [*Fine Original Chinese Picture Books Series*]. Zhejiang Shaonian Ertong Chubanshe, 2013–2024.
+- 'Edwards, G., and J. Saltman. *Picturing Canada: A History of Canadian Children’s Illustrated Books and Publishing*. University of Toronto Press, 2010.'
+- 'Evans, J., editor. *Challenging and Controversial Picturebooks: Creative and Critical Responses to Visual Texts*. Routledge, 2015.'
+- 'Fang, Z. “Illustrations, Text, and the Child Reader: What Are Pictures in Children’s Storybooks For?” *Reading Horizons*, vol. 37, no. 2, 1996, pp. 130–142.'
+- 'Farrell, M. A. “‘Jings! Crivens! Help Ma Boab!’—It’s a Scottish Picturebook.” *Picturebooks: Beyond the Borders of Art, Narrative and Culture*, edited by E. Arizpe, M. Farrell, and J. McAdam, Routledge, 2013.'
+- Feng Jiannan, et al. *Zhongguo tuhuashu diancang shuxi* [*Classic Chinese Picture Book Collection*]. Hubei Shaonian Ertong Chubanshe, 2011–2013.
+- 'Freedman, R. “Fact or Fiction.” *Using Nonfiction Trade Books in the Elementary Classroom: From Ants to Zeppelins*, edited by E. B. Freeman and D. G. Person, National Council of Teachers of English, 1992.'
+- Fu Peirong, et al. *Du xiaoku mingren zhuanji xilie* [*Duxiaoku Biographies of Famous People Series*]. Xinxing Chubanshe, 2016–2018.
+- Fu Wenzheng. *A Shi you kuai da huabu* [*A Shi’s Big Flowered Cloth*]. Zhejiang Shaonian Ertong Chubanshe, 2017.
+- 'Galway, E. *From Nursery Rhymes to Nationhood: Children’s Literature and the Construction of Canadian Identity*. Routledge, 2010.'
+- 'Gates, H. L. “‘Authenticity’ or the Lesson of Little Tree.” *Stories Matter: The Complexity of Cultural Authenticity in Children’s Literature*, edited by D. L. Fox and K. G. Short, National Council of Teachers of English, 2003, pp. 135–142.'
+- Gong Yanling. *Tian yi wufeng zhen* [*Seamless Stitches*]. Renmin Wenxue Chubanshe, Tiantian Chubanshe, 2015.
+- 'Gorfinkel, L. *Chinese Television and National Identity Construction: The Cultural Politics of Music-Entertainment Programmes*. Routledge, 2018.'
+- Hao Guangcai, and Keladiao. *Bimo zhiyan* [*Brush, Ink, Paper and Inkstone*]. Xinxing Chubanshe, 2022.
+- Hao Guangcai. *Baozi* [*Baozi*]. Xinxing Chubanshe, 2022.
+- 'Hu Jintao. *Jianding buyi yanzhe Zhongguo tese shehui zhuyi daolu qianjin wei quanmian jiancheng xiaokang shehui er fendou: zai Zhongguo Gongchandang dishi baci quanguo daibiao dahui shang de baogao* [*Firmly March on the Path of Socialism with Chinese Characteristics and Strive to Complete the Building of a Moderately Prosperous Society in All Respects: Report to the 18th National Congress of the Communist Party of China*]. Renmin Chubanshe, 2012.'
+- Jin Bo, et al. *Zhongguo jingdian minjian gushi tuhuashu* [*Picture Books of Classic Chinese Folk Tales*]. Zhongguo Shaonian Ertong Chubanshe, 2020.
+- Jiu’er. *Wo de jia* [*My Home*]. Guizhou Renmin Chubanshe, 2024.
+- Jobe, R. “Establishing Cultural Identity through Picture Books.” *Art, Narrative and Childhood*, edited by M. Styles and E. Bearne, Trentham Books, 2003.
+- 'Johnston, I., and J. Bainbridge, editors. *Reading Diversity through Canadian Picture Books: Preservice Teachers Explore Issues of Identity, Ideology, and Pedagogy*. University of Toronto Press, 2013.'
+- Keats, Ezra Jack. *Xiaxuetian* [*The Snowy Day*]. Translated by Shangyi Bianjibu, Mingtian Chubanshe, 2008.
+- 'Kiefer, B., and M. I. Wilson. “Nonfiction Literature for Children: Old Assumptions and New Directions.” *Handbook of Research on Children’s and Young Adult Literature*, edited by S. A. Wolf et al., Routledge, 2010.'
+- 'Li Yindou. “Cong Kaidike jiang tanqi: xiang zai yuanchuang tongshu zhong kandao de [Starting from the Caldecott Medal: What I Want to See in Original Chinese Children’s Books].” 4 Feb. 2021, https://mp.weixin.qq.com/s/5g0WAcZqNzUwetYn3LVDyQ. Accessed 31 May 2026.'
+- 'Liu Xiaoye, and Wang Zhuang. “Yuanchuang ertong tuhuashu kuawenhua chuanbo tedian, yingxiang yinsu yu fazhan jianyi [Cross-Cultural Communication of Original Chinese Children’s Picture Books: Characteristics, Influencing Factors and Recommendations].” *Chuban faxing yanjiu*, no. 8, 2019, pp. 85–88.'
+- Massey, D. *Space, Place and Gender*. Polity Press, 1994.
+- Meek, M., editor. *Children’s Literature and National Identity*. Trentham, 2001.
+- Merleau-Ponty, M. *Phenomenology of Perception*. Translated by C. Smith, Routledge & Kegan Paul, 1962.
+- Merleau-Ponty, M. *The Primacy of Perception*. Edited by J. M. Edie, Northwestern University Press, 1964.
+- Mou Aili, et al. *Zhongguo shenhua youyisi* [*Chinese Myths Are Fun*]. Zhongxin Chubanshe, 2020–2021.
+- Njeng, P. Y. *Vacation in the Village*. Boyds Mills Press, 1999.
+- 'Nussbaum, M. *For Love of Country: Debating the Limits of Patriotism*. Beacon Press, 1996.'
+- 'Richards, W. S. *Jamaican Children’s Literature: A Critical Multicultural Analysis of Text and Illustration in Jamaican Picturebooks for Children Published between 1997-2012*. 2013. University of Minnesota, PhD dissertation.'
+- Rosenblatt, L. M. *Literature as Exploration*. 5th ed., Modern Language Association of America, 1995.
+- Say, Allen. *Waigong de lücheng* [*Grandfather’s Journey*]. Translated by Kuang Yongmei, Nanhai Chuban Gongsi, 2011.
+- Segun, M. “The Importance of Illustration in Children’s Books.” *Illustrating for Children*, edited by M. Segun, CLAN, 1988, http://www.mabelsegun.com/Illustrating.pdf. Accessed 31 May 2026.
+- 'Shangshang Yinxiang. *Dongfang you long: yiben guanyu Zhongguo long de baike shu* [*There Are Dragons in the East: An Encyclopedia of the Chinese Dragon*]. Dianzi Gongye Chubanshe, 2024.'
+- 'Sipe, L. R. *Storytime: Young Children’s Literary Understanding in the Classroom*. Teachers College Press, 2008.'
+- Sis, P. *The Train of States*. Greenwillow, 2004.
+- 'Song, Xianlin, and G. Sigley. “Middle Kingdom Mentalities: Chinese Visions of National Characteristics in the 1990s.” *Communal/Plural*, vol. 8, no. 1, 2000, pp. 47–64.'
+- Spitz, E. H. *Inside Picture Books*. Yale University Press, 1999.
+- St. George, Judith, and David Small. *Ruguo ni xiang dang zongtong …* [*So You Want to Be President?*]. Translated by Yang Weidong, Xinxing Chubanshe, 2020.
+- Stephens, J. *Language and Ideology in Children’s Fiction*. Longman, 1992.
+- Stephens, John. *Ertong xiaoshuo zhong de yuyan yu yishi xingtai* [*Language and Ideology in Children’s Fiction*]. Translated by Zhang Gongshan and Huang Huiling, Anhui Shaonian Ertong Chubanshe, 2010.
+- 'Su Xiaorui. *Zhongguo lishi dili huiben Dunhuang* [*Picture Books of Chinese Historical Geography: Dunhuang*]. Zhongxin Chubanshe, 2020.'
+- 'Tan Fengxia. “Tuwei yu shufu: Zhongguo bentu tuhuashu de minzuhua daolu—guoji shiye zhong Xiong Liang deng de huiben chuangzuo lun [Breakthrough and Constraint: The National Path of Indigenous Chinese Picture Books—On the Work of Xiong Liang and Others in an International Perspective].” *Nanjing shida xuebao (shehui kexue ban)*, no. 2, 2012, pp. 148–153.'
+- 'Taxel, J. “Multicultural Literature and the Politics of Reaction.” *Stories Matter: The Complexity of Cultural Authenticity in Children’s Literature*, edited by D. L. Fox and K. G. Short, National Council of Teachers of English, 2003, pp. 143–164.'
+- Thomas, J. C., and F. Cooper. *Brown Honey in Broomwheat Tea*. HarperCollins, 1996.
+- Thomas, J. C., and F. Cooper. *The Blacker the Berry*. Joanna Cotler Books, 2008.
+- 'Tuan, Y. F. *Topophilia: A Study of Environmental Perception, Attitudes, and Values*. Prentice Hall, 1974.'
+- 'Tuan, Y. F. “Place: An Experiential Perspective.” *Geographical Review*, vol. 65, no. 2, 1975, pp. 151–165.'
+- 'Viroli, Maurizio. *Guanyu aiguo* [*For Love of Country: An Essay on Patriotism and Nationalism*]. Translated by Pan Yaling, Shanghai Renmin Chubanshe, 2016.'
+- 'Wan Yuxi, and Kunte Guosihaolizi. *Rengong tianhe: Zhongguo Hongqi Qu* [*A Man-Made River in the Sky: China’s Red Flag Canal*]. Zhongguo Shaonian Ertong Chubanshe, 2022.'
+- Wanwan, and Liu Xuechun. *Mama de jianying* [*Mother’s Silhouette*]. Zhongguo Heping Chubanshe, 2024.
+- 'Wee, S. J., et al. “Korean Culture as Portrayed in Young Children’s Picture Books: The Pursuit of Cultural Authenticity.” *Children’s Literature in Education*, vol. 46, no. 1, 2015, pp. 70–87.'
+- Wolf, S. A., et al., editors. *Handbook of Research on Children’s and Young Adult Literature*. Routledge, 2010.
+- 'Xi Jinping. “Juesheng quanmian jiancheng xiaokang shehui duoqu xin shidai Zhongguo tese shehui zhuyi weida shengli: zai Zhongguo Gongchandang dishi jiuci quanguo daibiao dahui shang de baogao [Secure a Decisive Victory in Building a Moderately Prosperous Society in All Respects and Strive for the Great Success of Socialism with Chinese Characteristics for a New Era: Report to the 19th National Congress of the Communist Party of China].” 27 Oct. 2017, https://www.gov.cn/zhuanti/2017-10/27/content_5234876.htm. Accessed 31 May 2026.'
+- Xiong Lei. “Zhujian fusu de Zhongguo huiben [The Gradual Revival of Chinese Picture Books].” *Huiben Zhongguo daodu shouce* [*A Reader’s Guide to Chinese Picture Books*], edited by Xiong Lei, Mingtian Chubanshe, 2007.
+- Xiong Liang. *He feng yiqi sanbu* [*A Walk with the Wind*]. Tianjin Renmin Chubanshe, 2016.
+- Yang Bojun, translator and annotator. *Lunyu yizhu* [*The Analects, Translated and Annotated*]. Zhonghua Shuju, 1980.
+- Yang Yongqing, et al. *Zhongguo mingjia jingdian yuanchuang tuhuashu le duben* [*Classic Original Picture Books by Renowned Chinese Artists*]. Qinghua Daxue Chubanshe, 2016–2017.
+- Yang Zhikun. *Doudou youzou de ershisi jieqi* [*Doudou’s Journey through the Twenty-Four Solar Terms*]. Edited by Tongqu Chuban Youxian Gongsi, Renmin Youdian Chubanshe, 2017.
+- 'Yenika-Agbaw, V. *Representing Africa in Children’s Literature: Old and New Ways of Seeing*. Routledge, 2007.'
+- Yiyi. *Dishang dixia de mimi* [*Secrets above and below Ground*]. Renmin Jiaoyu Chubanshe, 2014.
+- 'Yu Dawu. *Beijing: zhongzhouxian shang de chengshi* [*Beijing: A City on the Central Axis*]. Lianhuanhua Chubanshe, 2012.'
+- Yu Dawu. *Yitiao dahe* [*A Great River*]. Zhongguo Shaonian Ertong Chubanshe, 2019.
+- Yu Dawu. *Zhongguo* [*China*]. Zhongguo Shaonian Ertong Chubanshe, 2022.
+- Yu Hongcheng. *Shimian maifu* [*Ambush on All Sides*]. Zhongguo Shaonian Ertong Chubanshe, 2017.
+- Yu Liqiong, and Yang Zhicheng. *Wo yeye Lao Qiu* [*My Grandpa Old Qiu*]. Shaonian Ertong Chubanshe, 2024.
+- Yu Liqiong, and Zhu Chengliang. *Tuanyuan* [*Reunion*]. Mingtian Chubanshe, 2008.
+- Yuan Xiaofeng, and Gu Qiangling. *Zong you yige chi baozi de liyou* [*There Is Always a Reason to Eat Baozi*]. Guizhou Renmin Chubanshe, 2016.
+- 'Zhengdong Dongman. *Aiguo zhuyi jiaoyu xilie meihuiban* [*Patriotic Education Series: Illustrated Edition*]. Beifang Funü Ertong Chubanshe, 2019.'
+- Zhou Yawen. *Xiaoyu hou* [*After the Light Rain*]. Renmin Wenxue Chubanshe, Tiantian Chubanshe, 2015.
+- Zhu Huiying. *Nian* [*Nian*]. Zhongguo Shaonian Ertong Chubanshe, 2015.
 ---
 ## 引言：儿童图画书与民族和国家文化认同建构的理论问题
 
@@ -299,184 +389,184 @@ works_cited:
 
 
 
-[^1]: 约翰·史蒂芬斯. 儿童小说中的语言与意识形态[M]. 张公善, 黄惠玲, 译. 合肥: 安徽少年儿童出版社, 2010: 3.
+[^1]: Stephens, John 约翰·史蒂芬斯. *Ertong xiaoshuo zhong de yuyan yu yishi xingtai* 儿童小说中的语言与意识形态 [*Language and Ideology in Children’s Fiction*]. Translated by Zhang Gongshan 张公善 and Huang Huiling 黄惠玲, Anhui Shaonian Ertong Chubanshe, 2010, p. 3.
 
-[^2]: WOLF S A, COATS K, ENCISO P A, JENKINS C A, eds. Handbook of Research on Children’s and Young Adult Literature[M]. New York: Routledge, 2010: 360.
+[^2]: Wolf, S. A., et al., editors. *Handbook of Research on Children’s and Young Adult Literature*. Routledge, 2010, p. 360.
 
-[^3]: GALWAY E. From Nursery Rhymes to Nationhood: Children’s Literature and the Construction of Canadian Identity[M]. New York: Routledge, 2010: 175.
+[^3]: Galway, E. *From Nursery Rhymes to Nationhood: Children’s Literature and the Construction of Canadian Identity*. Routledge, 2010, p. 175.
 
-[^4]: MEEK M, ed. Children’s Literature and National Identity[M]. Stoke on Trent: Trentham, 2001: x.
+[^4]: Meek, M., editor. *Children’s Literature and National Identity*. Trentham, 2001, p. x.
 
-[^5]: ARIZPE E, FARRELL M, MCADAM J, eds. Picturebooks: Beyond the Borders of Art, Narrative and Culture[M]. Abingdon: Routledge, 2013: 1919-1921.
+[^5]: Arizpe, E., et al., editors. *Picturebooks: Beyond the Borders of Art, Narrative and Culture*. Routledge, 2013, pp. 1919–1921.
 
-[^6]: STEPHENS J. Language and Ideology in Children’s Fiction[M]. London: Longman, 1992: 67.
+[^6]: Stephens, J. *Language and Ideology in Children’s Fiction*. Longman, 1992, p. 67.
 
-[^7]: EDWARDS G, SALTMAN J. Picturing Canada: A History of Canadian Children’s Illustrated Books and Publishing[M]. Toronto: University of Toronto Press, 2010: 12.
+[^7]: Edwards, G., and J. Saltman. *Picturing Canada: A History of Canadian Children’s Illustrated Books and Publishing*. University of Toronto Press, 2010, p. 12.
 
-[^8]: SPITZ E H. Inside Picture Books[M]. New Haven: Yale University Press, 1999: 14.
+[^8]: Spitz, E. H. *Inside Picture Books*. Yale University Press, 1999, p. 14.
 
-[^9]: 艾兹拉·杰克·季兹. 下雪天[M]. 上谊编辑部, 译. 济南: 明天出版社, 2008.
+[^9]: Keats, Ezra Jack 艾兹拉·杰克·季兹. *Xiaxuetian* 下雪天 [*The Snowy Day*]. Translated by Shangyi Bianjibu 上谊编辑部, Mingtian Chubanshe, 2008.
 
-[^10]: 李茵豆. 从凯迪克奖谈起: 想在原创童书中看到的[EB/OL]. (2021-02-04)[2026-05-31]. https://mp.weixin.qq.com/s/5g0WAcZqNzUwetYn3LVDyQ.
+[^10]: Li Yindou 李茵豆. “Cong Kaidike jiang tanqi: xiang zai yuanchuang tongshu zhong kandao de 从凯迪克奖谈起: 想在原创童书中看到的 [Starting from the Caldecott Medal: What I Want to See in Original Chinese Children’s Books].” 4 Feb. 2021, https://mp.weixin.qq.com/s/5g0WAcZqNzUwetYn3LVDyQ. Accessed 31 May 2026.
 
-[^11]: JOBE R. Establishing cultural identity through picture books[C]//STYLES M, BEARNE E, eds. Art, Narrative and Childhood. Stoke on Trent: Trentham Books, 2003: 80.
+[^11]: Jobe, R. “Establishing Cultural Identity through Picture Books.” *Art, Narrative and Childhood*, edited by M. Styles and E. Bearne, Trentham Books, 2003, p. 80.
 
-[^12]: NUSSBAUM M. For Love of Country: Debating the Limits of Patriotism[M]. Boston: Beacon Press, 1996: 133.
+[^12]: Nussbaum, M. *For Love of Country: Debating the Limits of Patriotism*. Beacon Press, 1996, p. 133.
 
-[^13]: CAI M. Multicultural Literature for Children and Young Adults: Reflections on Critical Issues[M]. Westport: Greenwood Press, 2002.
+[^13]: Cai, M. *Multicultural Literature for Children and Young Adults: Reflections on Critical Issues*. Greenwood Press, 2002.
 
-[^14]: EVANS J, ed. Challenging and Controversial Picturebooks: Creative and Critical Responses to Visual Texts[M]. New York: Routledge, 2015: 255-256.
+[^14]: Evans, J., editor. *Challenging and Controversial Picturebooks: Creative and Critical Responses to Visual Texts*. Routledge, 2015, pp. 255–256.
 
-[^15]: ARIZPE E. Picturebooks and situated readers: the intersections of text, image, culture and response[C]//BEAUVAIS C, NIKOLAJEVA M, eds. The Edinburgh Companion to Children’s Literature. Edinburgh: Edinburgh University Press, 2017: 131.
+[^15]: Arizpe, E. “Picturebooks and Situated Readers: The Intersections of Text, Image, Culture and Response.” *The Edinburgh Companion to Children’s Literature*, edited by C. Beauvais and M. Nikolajeva, Edinburgh University Press, 2017, p. 131.
 
-[^16]: 冯健男, 杨永青, 等. 中国图画书典藏书系[M]. 武汉: 湖北少年儿童出版社, 2011-2013.
+[^16]: Feng Jiannan 冯健男, et al. *Zhongguo tuhuashu diancang shuxi* 中国图画书典藏书系 [*Classic Chinese Picture Book Collection*]. Hubei Shaonian Ertong Chubanshe, 2011–2013.
 
-[^17]: 董昕昱, 郑旭, 等. 中国原创绘本精品系列[M]. 杭州: 浙江少年儿童出版社, 2013-2024.
+[^17]: Dong Xinyu 董昕昱, et al. *Zhongguo yuanchuang huiben jingpin xilie* 中国原创绘本精品系列 [*Fine Original Chinese Picture Books Series*]. Zhejiang Shaonian Ertong Chubanshe, 2013–2024.
 
-[^18]: 杨永青, 武建华, 等. 中国名家经典原创图画书乐读本[M]. 北京: 清华大学出版社, 2016-2017.
+[^18]: Yang Yongqing 杨永青, et al. *Zhongguo mingjia jingdian yuanchuang tuhuashu le duben* 中国名家经典原创图画书乐读本 [*Classic Original Picture Books by Renowned Chinese Artists*]. Qinghua Daxue Chubanshe, 2016–2017.
 
-[^19]: 牟艾莉, 等. 中国神话有意思[M]. 北京: 中信出版社, 2020-2021.
+[^19]: Mou Aili 牟艾莉, et al. *Zhongguo shenhua youyisi* 中国神话有意思 [*Chinese Myths Are Fun*]. Zhongxin Chubanshe, 2020–2021.
 
-[^20]: 金波, 葛冰, 鲁风, 等. 中国经典民间故事图画书[M]. 北京: 中国少年儿童出版社, 2020.
+[^20]: Jin Bo 金波, et al. *Zhongguo jingdian minjian gushi tuhuashu* 中国经典民间故事图画书 [*Picture Books of Classic Chinese Folk Tales*]. Zhongguo Shaonian Ertong Chubanshe, 2020.
 
-[^21]: 袁晓峰, 顾强龄. 总有一个吃包子的理由[M]. 贵阳: 贵州人民出版社, 2016.
+[^21]: Yuan Xiaofeng 袁晓峰, and Gu Qiangling 顾强龄. *Zong you yige chi baozi de liyou* 总有一个吃包子的理由 [*There Is Always a Reason to Eat Baozi*]. Guizhou Renmin Chubanshe, 2016.
 
-[^22]: 郝广才, 克拉迪奥. 笔墨纸砚[M]. 北京: 新星出版社, 2022.
+[^22]: Hao Guangcai 郝广才, and Keladiao 克拉迪奥. *Bimo zhiyan* 笔墨纸砚 [*Brush, Ink, Paper and Inkstone*]. Xinxing Chubanshe, 2022.
 
-[^23]: GORFINKEL L. Chinese Television and National Identity Construction: The Cultural Politics of Music-Entertainment Programmes[M]. London: Routledge, 2018: 1.
+[^23]: Gorfinkel, L. *Chinese Television and National Identity Construction: The Cultural Politics of Music-Entertainment Programmes*. Routledge, 2018, p. 1.
 
-[^24]: SONG Xianlin, SIGLEY G. Middle Kingdom mentalities: Chinese visions of national characteristics in the 1990s[J]. Communal/Plural, 2000, 8(1): 47-64.
+[^24]: Song, Xianlin, and G. Sigley. “Middle Kingdom Mentalities: Chinese Visions of National Characteristics in the 1990s.” *Communal/Plural*, vol. 8, no. 1, 2000, pp. 47–64.
 
-[^25]: 杨伯峻, 译注. 论语译注[M]. 北京: 中华书局, 1980: 139.
+[^25]: Yang Bojun 杨伯峻, translator and annotator. *Lunyu yizhu* 论语译注 [*The Analects, Translated and Annotated*]. Zhonghua Shuju, 1980, p. 139.
 
-[^26]: WEE S J, PARK S, CHOI J S. Korean culture as portrayed in young children’s picture books: the pursuit of cultural authenticity[J]. Children’s Literature in Education, 2015, 46(1): 74.
+[^26]: Wee, S. J., et al. “Korean Culture as Portrayed in Young Children’s Picture Books: The Pursuit of Cultural Authenticity.” *Children’s Literature in Education*, vol. 46, no. 1, 2015, p. 74.
 
-[^27]: 余丽琼, 朱成梁. 团圆[M]. 济南: 明天出版社, 2008.
+[^27]: Yu Liqiong 余丽琼, and Zhu Chengliang 朱成梁. *Tuanyuan* 团圆 [*Reunion*]. Mingtian Chubanshe, 2008.
 
-[^28]: 九儿. 我的家[M]. 贵阳: 贵州人民出版社, 2024.
+[^28]: Jiu’er 九儿. *Wo de jia* 我的家 [*My Home*]. Guizhou Renmin Chubanshe, 2024.
 
-[^29]: 弯弯, 刘雪纯. 妈妈的剪影[M]. 北京: 中国和平出版社, 2024.
+[^29]: Wanwan 弯弯, and Liu Xuechun 刘雪纯. *Mama de jianying* 妈妈的剪影 [*Mother’s Silhouette*]. Zhongguo Heping Chubanshe, 2024.
 
-[^30]: MASSEY D. Space, Place and Gender[M]. Cambridge: Polity Press, 1994: 154.
+[^30]: Massey, D. *Space, Place and Gender*. Polity Press, 1994, p. 154.
 
-[^31]: BUELL L. Writing for an Endangered World: Literature, Culture, and Environment in the US and Beyond[M]. Boston: Harvard University Press, 2001: 69.
+[^31]: Buell, L. *Writing for an Endangered World: Literature, Culture, and Environment in the US and Beyond*. Harvard University Press, 2001, p. 69.
 
-[^32]: 李茵豆. 从凯迪克奖谈起: 想在原创童书中看到的[EB/OL]. (2021-02-04)[2026-05-31]. https://mp.weixin.qq.com/s/5g0WAcZqNzUwetYn3LVDyQ.
+[^32]: Li Yindou 李茵豆. “Cong Kaidike jiang tanqi: xiang zai yuanchuang tongshu zhong kandao de 从凯迪克奖谈起: 想在原创童书中看到的 [Starting from the Caldecott Medal: What I Want to See in Original Chinese Children’s Books].” 4 Feb. 2021, https://mp.weixin.qq.com/s/5g0WAcZqNzUwetYn3LVDyQ. Accessed 31 May 2026.
 
-[^33]: ROSENBLATT L M. Literature as Exploration[M]. 5th ed. New York: Modern Language Association of America, 1995: 30-31.
+[^33]: Rosenblatt, L. M. *Literature as Exploration*. 5th ed., Modern Language Association of America, 1995, pp. 30–31.
 
-[^34]: TUAN Y F. Place: an experiential perspective[J]. Geographical Review, 1975, 65(2): 161; TUAN Y F. Topophilia: A Study of Environmental Perception, Attitudes, and Values[M]. Princeton: Prentice Hall, 1974: 4.
+[^34]: Tuan, Y. F. “Place: An Experiential Perspective.” *Geographical Review*, 1975, 65(2): 161; TUAN Y F. Topophilia: A Study of Environmental Perception, Attitudes, and Values[M]. Princeton: Prentice Hall, 1974, p. 4.
 
-[^35]: GATES H L. “Authenticity” or the lesson of Little Tree[C]//FOX D L, SHORT K G, eds. Stories Matter: The Complexity of Cultural Authenticity in Children’s Literature. Urbana: National Council of Teachers of English, 2003: 135-142; TAXEL J. Multicultural literature and the politics of reaction[C]//FOX D L, SHORT K G, eds. Stories Matter: The Complexity of Cultural Authenticity in Children’s Literature. Urbana: National Council of Teachers of English, 2003: 143-164.
+[^35]: Gates, H. L. “‘Authenticity’ or the Lesson of Little Tree.” *Stories Matter: The Complexity of Cultural Authenticity in Children’s Literature. Urbana: National Council of Teachers of English, 2003: 135-142; TAXEL J. Multicultural Literature and the Politics of Reaction[C]//FOX D L, SHORT K G, Eds*, edited by D. L. Fox and K. G. Short, The Complexity of Cultural Authenticity in Children’s Literature. Urbana: National Council of Teachers of English, 2003, pp. 143–164.
 
-[^36]: BISHOP R S. Reframing the debate about cultural authenticity[C]//FOX D L, SHORT K G, eds. Stories Matter: The Complexity of Cultural Authenticity in Children’s Literature. Urbana: National Council of Teachers of English, 2003: 29.
+[^36]: Bishop, R. S. “Reframing the Debate about Cultural Authenticity.” *Stories Matter: The Complexity of Cultural Authenticity in Children’s Literature*, edited by D. L. Fox and K. G. Short, National Council of Teachers of English, 2003, p. 29.
 
-[^37]: 习近平. 决胜全面建成小康社会夺取新时代中国特色社会主义伟大胜利: 在中国共产党第十九次全国代表大会上的报告[R/OL]. (2017-10-27)[2026-05-31]. https://www.gov.cn/zhuanti/2017-10/27/content\_5234876.htm.
+[^37]: Xi Jinping 习近平. “Juesheng quanmian jiancheng xiaokang shehui duoqu xin shidai Zhongguo tese shehui zhuyi weida shengli: zai Zhongguo Gongchandang dishi jiuci quanguo daibiao dahui shang de baogao 决胜全面建成小康社会夺取新时代中国特色社会主义伟大胜利: 在中国共产党第十九次全国代表大会上的报告 [Secure a Decisive Victory in Building a Moderately Prosperous Society in All Respects and Strive for the Great Success of Socialism with Chinese Characteristics for a New Era: Report to the 19th National Congress of the Communist Party of China].” 27 Oct. 2017, https://www.gov.cn/zhuanti/2017-10/27/content_5234876.htm. Accessed 31 May 2026.
 
-[^38]: 郝广才. 包子[M]. 北京: 新星出版社, 2022.
+[^38]: Hao Guangcai 郝广才. *Baozi* 包子 [*Baozi*]. Xinxing Chubanshe, 2022.
 
-[^39]: JOHNSTON I, BAINBRIDGE J, eds. Reading Diversity through Canadian Picture Books: Preservice Teachers Explore Issues of Identity, Ideology, and Pedagogy[M]. Toronto: University of Toronto Press, 2013: 2656-2657.
+[^39]: Johnston, I., and J. Bainbridge, editors. *Reading Diversity through Canadian Picture Books: Preservice Teachers Explore Issues of Identity, Ideology, and Pedagogy*. University of Toronto Press, 2013, pp. 2656–2657.
 
-[^40]: 董宏猷, 张文绮. 兵马俑, 快跑[M]. 南昌: 二十一世纪出版社, 2018.
+[^40]: Dong Hongyou 董宏猷, and Zhang Wenqi 张文绮. *Bingmayong, kuai pao* 兵马俑, 快跑 [*Run, Terracotta Warriors*]. Ershiyi Shiji Chubanshe, 2018.
 
-[^41]: 董宏猷, 张文绮. 兵马俑, 快跑[M]. 南昌: 二十一世纪出版社, 2018.
+[^41]: Dong Hongyou 董宏猷, and Zhang Wenqi 张文绮. *Bingmayong, kuai pao* 兵马俑, 快跑 [*Run, Terracotta Warriors*]. Ershiyi Shiji Chubanshe, 2018.
 
-[^42]: SIPE L R. Storytime: Young Children’s Literary Understanding in the Classroom[M]. New York: Teachers College Press, 2008: 34.
+[^42]: Sipe, L. R. *Storytime: Young Children’s Literary Understanding in the Classroom*. Teachers College Press, 2008, p. 34.
 
-[^43]: 艾伦·塞伊. 外公的旅程[M]. 匡咏梅, 译. 海口: 南海出版公司, 2011.
+[^43]: Say, Allen 艾伦·塞伊. *Waigong de lücheng* 外公的旅程 [*Grandfather’s Journey*]. Translated by Kuang Yongmei 匡咏梅, Nanhai Chuban Gongsi, 2011.
 
-[^44]: 陈郁如, 陈振盼. 西洋菜[M]. 阿甲, 译. 北京: 新星出版社, 2022.
+[^44]: Chen Yuru 陈郁如, and Chen Zhenpan 陈振盼. *Xiyang cai* 西洋菜 [*Watercress*]. Translated by A Jia 阿甲, Xinxing Chubanshe, 2022.
 
-[^45]: 余丽琼, 杨志成. 我爷爷老丘[M]. 上海: 少年儿童出版社, 2024.
+[^45]: Yu Liqiong 余丽琼, and Yang Zhicheng 杨志成. *Wo yeye Lao Qiu* 我爷爷老丘 [*My Grandpa Old Qiu*]. Shaonian Ertong Chubanshe, 2024.
 
-[^46]: RICHARDS W S. Jamaican Children’s Literature: A Critical Multicultural Analysis of Text and Illustration in Jamaican Picturebooks for Children Published Between 1997-2012[D]. Minneapolis: University of Minnesota, 2013: 237.
+[^46]: Richards, W. S. *Jamaican Children’s Literature: A Critical Multicultural Analysis of Text and Illustration in Jamaican Picturebooks for Children Published between 1997-2012*. 2013. University of Minnesota, PhD dissertation, p. 237.
 
-[^47]: ALEXANDER K, NELSON K. The Undefeated[M]. Boston: Versify, 2019.
+[^47]: Alexander, K., and K. Nelson. *The Undefeated*. Versify, 2019.
 
-[^48]: THOMAS J C, COOPER F. Brown Honey in Broomwheat Tea[M]. New York: HarperCollins, 1996.
+[^48]: Thomas, J. C., and F. Cooper. *Brown Honey in Broomwheat Tea*. HarperCollins, 1996.
 
-[^49]: THOMAS J C, COOPER F. The Blacker the Berry[M]. New York: Joanna Cotler Books, 2008.
+[^49]: Thomas, J. C., and F. Cooper. *The Blacker the Berry*. Joanna Cotler Books, 2008.
 
-[^50]: MERLEAU-PONTY M. The Primacy of Perception[M]. EDIE J M, ed. Evanston: Northwestern University Press, 1964: 6.
+[^50]: Merleau-Ponty, M. *The Primacy of Perception*. Edited by J. M. Edie, Northwestern University Press, 1964, p. 6.
 
-[^51]: MERLEAU-PONTY M. Phenomenology of Perception[M]. SMITH C, trans. London: Routledge& Kegan Paul, 1962: 146.
+[^51]: Merleau-Ponty, M. *Phenomenology of Perception*. Translated by C. Smith, Routledge& Kegan Paul, 1962, p. 146.
 
-[^52]: COATS K. The Bloomsbury Introduction to Children’s and Young Adult Literature[M]. London: Bloomsbury Academic, 2017: 6610.
+[^52]: Coats, K. *The Bloomsbury Introduction to Children’s and Young Adult Literature*. Bloomsbury Academic, 2017, p. 6610.
 
-[^53]: FREEDMAN R. Fact or Fiction[C]//FREEMAN E B, PERSON D G, eds. Using Nonfiction Trade Books in the Elementary Classroom: From Ants to Zeppelins. Urbana: National Council of Teachers of English, 1992: 3.
+[^53]: Freedman, R. “Fact or Fiction.” *Using Nonfiction Trade Books in the Elementary Classroom: From Ants to Zeppelins*, edited by E. B. Freeman and D. G. Person, National Council of Teachers of English, 1992, p. 3.
 
-[^54]: SIS P. The Train of States[M]. New York: Greenwillow, 2004.
+[^54]: Sis, P. *The Train of States*. Greenwillow, 2004.
 
-[^55]: DAVIS K C, MARTIN P. Don’t Know Much About the Presidents[M]. New York: HarperCollins, 2009.
+[^55]: Davis, K. C., and P. Martin. *Don’t Know Much about the Presidents*. HarperCollins, 2009.
 
-[^56]: 朱蒂丝·圣乔治, 大卫·司摩. 如果你想当总统……[M]. 杨卫东, 译. 北京: 新星出版社, 2020.
+[^56]: St. George, Judith 朱蒂丝·圣乔治, and David Small 大卫·司摩. *Ruguo ni xiang dang zongtong …* 如果你想当总统…… [*So You Want to Be President?*]. Translated by Yang Weidong 杨卫东, Xinxing Chubanshe, 2020.
 
-[^57]: 于大武. 中国[M]. 北京: 中国少年儿童出版社, 2022.
+[^57]: Yu Dawu 于大武. *Zhongguo* 中国 [*China*]. Zhongguo Shaonian Ertong Chubanshe, 2022.
 
-[^58]: 于大武. 一条大河[M]. 北京: 中国少年儿童出版社, 2019.
+[^58]: Yu Dawu 于大武. *Yitiao dahe* 一条大河 [*A Great River*]. Zhongguo Shaonian Ertong Chubanshe, 2019.
 
-[^59]: 于大武. 北京: 中轴线上的城市[M]. 北京: 连环画出版社, 2012.
+[^59]: Yu Dawu 于大武. *Beijing: zhongzhouxian shang de chengshi* 北京: 中轴线上的城市 [*Beijing: A City on the Central Axis*]. Lianhuanhua Chubanshe, 2012.
 
-[^60]: 苏小芮. 中国历史地理绘本·敦煌[M]. 北京: 中信出版社, 2020.
+[^60]: Su Xiaorui 苏小芮. *Zhongguo lishi dili huiben Dunhuang* 中国历史地理绘本·敦煌 [*Picture Books of Chinese Historical Geography: Dunhuang*]. Zhongxin Chubanshe, 2020.
 
-[^61]: 万昱汐, 昆特·国斯浩里兹. 人工天河: 中国红旗渠[M]. 北京: 中国少年儿童出版社, 2022.
+[^61]: Wan Yuxi 万昱汐, and Kunte Guosihaolizi 昆特·国斯浩里兹. *Rengong tianhe: Zhongguo Hongqi Qu* 人工天河: 中国红旗渠 [*A Man-Made River in the Sky: China’s Red Flag Canal*]. Zhongguo Shaonian Ertong Chubanshe, 2022.
 
-[^62]: 崔彦斌, 许慧君, 李叶蔚, 张源峰. 伟大的中国奇迹系列[M]. 北京: 北京科学技术出版社, 2021.
+[^62]: Cui Yanbin 崔彦斌, et al. *Weida de Zhongguo qiji xilie* 伟大的中国奇迹系列 [*Great Chinese Wonders Series*]. Beijing Kexue Jishu Chubanshe, 2021.
 
-[^63]: KIEFER B, WILSON M I. Nonfiction literature for children: old assumptions and new directions[C]//WOLF S A, COATS K, ENCISO P A, JENKINS C A, eds. Handbook of Research on Children’s and Young Adult Literature. New York: Routledge, 2010: 290.
+[^63]: Kiefer, B., and M. I. Wilson. “Nonfiction Literature for Children: Old Assumptions and New Directions.” *Handbook of Research on Children’s and Young Adult Literature*, edited by S. A. Wolf et al., Routledge, 2010, p. 290.
 
-[^64]: NJENG P Y. Vacation in the Village[M]. New York: Boyds Mills Press, 1999.
+[^64]: Njeng, P. Y. *Vacation in the Village*. Boyds Mills Press, 1999.
 
-[^65]: YENIKA-AGBAW V. Representing Africa in Children’s Literature: Old and New Ways of Seeing[M]. Abingdon: Routledge, 2007: 2260.
+[^65]: Yenika-Agbaw, V. *Representing Africa in Children’s Literature: Old and New Ways of Seeing*. Routledge, 2007, p. 2260.
 
-[^66]: BOGNOMO J. Madoulina: A Girl Who Wanted to Go to School[M]. New York: Boyds Mills Press, 1999.
+[^66]: Bognomo, J. *Madoulina: A Girl Who Wanted to Go to School*. Boyds Mills Press, 1999.
 
-[^67]: Madoulina: A Girl Who Wanted to Go to School[EB/OL]. [2026-05-31]. https://www.amazon.com/Madoulina-Story-West-Africa-Bognomo/dp/1563977699/ref=sr\_1\_1?crid=11L5F4TU3M5OT&dib=eyJ2IjoiMSJ9.G-944z3qgxrx4StLReYwfA.LdCaSMF5PFNu24az8Q\_HKPNKy5Bfbxntd1RWeMULn90&dib\_tag=se&keywords=Madoulina%3A+A+Girl+Who+Wanted+to+Go+to+School&qid=1756421790&s=books&sprefix=madoulina+a+girl+who+wanted+to+go+to+school%2Cstripbooks-intl-ship%2C650&sr=1-1.
+[^67]: Madoulina: A Girl Who Wanted to Go to School[EB/OL]. *[2026-05-31]*. https://www.amazon.com/Madoulina-Story-West-Africa-Bognomo/dp/1563977699/ref=sr_1_1?crid=11L5F4TU3M5OT&dib=eyJ2IjoiMSJ9.G-944z3qgxrx4StLReYwfA.LdCaSMF5PFNu24az8Q_HKPNKy5Bfbxntd1RWeMULn90&dib_tag=se&keywords=Madoulina%3A, A, Girl, Who, Wanted, to, Go, to, School&qid=1756421790&s=books&sprefix=madoulina, a, girl, who, wanted, to, go, to, school%2Cstripbooks-intl-ship%2C650&sr=1-1.
 
-[^68]: YENIKA-AGBAW V. Representing Africa in Children’s Literature: Old and New Ways of Seeing[M]. Abingdon: Routledge, 2007: 2268.
+[^68]: Yenika-Agbaw, V. *Representing Africa in Children’s Literature: Old and New Ways of Seeing*. Routledge, 2007, p. 2268.
 
-[^69]: 正东动漫. 爱国主义教育系列·美绘版[M]. 长春: 北方妇女儿童出版社, 2019.
+[^69]: Zhengdong Dongman 正东动漫. *Aiguo zhuyi jiaoyu xilie meihuiban* 爱国主义教育系列·美绘版 [*Patriotic Education Series: Illustrated Edition*]. Beifang Funü Ertong Chubanshe, 2019.
 
-[^70]: 龚燕翎. 天衣无缝针[M]. 北京: 人民文学出版社, 天天出版社, 2015.
+[^70]: Gong Yanling 龚燕翎. *Tian yi wufeng zhen* 天衣无缝针 [*Seamless Stitches*]. Renmin Wenxue Chubanshe, Tiantian Chubanshe, 2015.
 
-[^71]: 杨智坤. 豆豆游走的二十四节气[M]. 童趣出版有限公司, 编. 北京: 人民邮电出版社, 2017.
+[^71]: Yang Zhikun 杨智坤. *Doudou youzou de ershisi jieqi* 豆豆游走的二十四节气 [*Doudou’s Journey through the Twenty-Four Solar Terms*]. Edited by Tongqu Chuban Youxian Gongsi 童趣出版有限公司, Renmin Youdian Chubanshe, 2017.
 
-[^72]: 朱慧颖. 年[M]. 北京: 中国少年儿童出版社, 2015.
+[^72]: Zhu Huiying 朱慧颖. *Nian* 年 [*Nian*]. Zhongguo Shaonian Ertong Chubanshe, 2015.
 
-[^73]: 依依. 地上地下的秘密[M]. 北京: 人民教育出版社, 2014.
+[^73]: Yiyi 依依. *Dishang dixia de mimi* 地上地下的秘密 [*Secrets above and below Ground*]. Renmin Jiaoyu Chubanshe, 2014.
 
-[^74]: 周雅雯. 小雨后[M]. 北京: 人民文学出版社, 天天出版社, 2015.
+[^74]: Zhou Yawen 周雅雯. *Xiaoyu hou* 小雨后 [*After the Light Rain*]. Renmin Wenxue Chubanshe, Tiantian Chubanshe, 2015.
 
-[^75]: 熊亮. 和风一起散步[M]. 天津: 天津人民出版社, 2016.
+[^75]: Xiong Liang 熊亮. *He feng yiqi sanbu* 和风一起散步 [*A Walk with the Wind*]. Tianjin Renmin Chubanshe, 2016.
 
-[^76]: 符文征. 阿诗有块大花布[M]. 杭州: 浙江少年儿童出版社, 2017.
+[^76]: Fu Wenzheng 符文征. *A Shi you kuai da huabu* 阿诗有块大花布 [*A Shi’s Big Flowered Cloth*]. Zhejiang Shaonian Ertong Chubanshe, 2017.
 
-[^77]: 于虹呈. 十面埋伏[M]. 北京: 中国少年儿童出版社, 2017.
+[^77]: Yu Hongcheng 于虹呈. *Shimian maifu* 十面埋伏 [*Ambush on All Sides*]. Zhongguo Shaonian Ertong Chubanshe, 2017.
 
-[^78]: 陈莲华. 小满[M]. 童趣出版有限公司, 编. 北京: 人民邮电出版社, 2017.
+[^78]: Chen Lianhua 陈莲华. *Xiaoman* 小满 [*Xiaoman (Grain Buds)*]. Edited by Tongqu Chuban Youxian Gongsi 童趣出版有限公司, Renmin Youdian Chubanshe, 2017.
 
-[^79]: 熊磊. 逐渐复苏的中国绘本[C]//熊磊, 主编. 绘本中国导读手册. 济南: 明天出版社, 2007: 5.
+[^79]: Xiong Lei 熊磊. “Zhujian fusu de Zhongguo huiben 逐渐复苏的中国绘本 [The Gradual Revival of Chinese Picture Books].” *Huiben Zhongguo daodu shouce* 绘本中国导读手册 [*A Reader’s Guide to Chinese Picture Books*], edited by Xiong Lei 熊磊, Mingtian Chubanshe, 2007, p. 5.
 
-[^80]: 谈凤霞. 突围与束缚: 中国本土图画书的民族化道路——国际视野中熊亮等的绘本创作论[J].南京师大学报(社会科学版), 2012(2): 150.
+[^80]: Tan Fengxia 谈凤霞. “Tuwei yu shufu: Zhongguo bentu tuhuashu de minzuhua daolu—guoji shiye zhong Xiong Liang deng de huiben chuangzuo lun 突围与束缚: 中国本土图画书的民族化道路—国际视野中熊亮等的绘本创作论 [Breakthrough and Constraint: The National Path of Indigenous Chinese Picture Books—On the Work of Xiong Liang and Others in an International Perspective].” *Nanjing shida xuebao (shehui kexue ban)* 南京师大学报(社会科学版), no. 2, 2012, p. 150.
 
-[^81]: FANG Z. Illustrations, text, and the child reader: what are pictures in children’s storybooks for?[J]. Reading Horizons, 1996, 37(2): 130-142.
+[^81]: Fang, Z. “Illustrations, Text, and the Child Reader: What Are Pictures in Children’s Storybooks For?” *Reading Horizons*, vol. 37, no. 2, 1996, pp. 130–142.
 
-[^82]: SEGUN M. The importance of illustration in children’s books[C/OL]//SEGUN M, ed. Illustrating for Children. Ibadan: CLAN, 1988: 27[2026-05-31]. http://www.mabelsegun.com/Illustrating.pdf.
+[^82]: Segun, M. “The Importance of Illustration in Children’s Books.” *Illustrating for Children*, edited by M. Segun, CLAN, 1988, http://www.mabelsegun.com/Illustrating.pdf. Accessed 31 May 2026.
 
-[^83]: FARRELL M A. “Jings! Crivens! Help ma Boab!”—It’s a Scottish picturebook[C]//ARIZPE E, FARRELL M, MCADAM J, eds. Picturebooks: Beyond the Borders of Art, Narrative and Culture. Abingdon: Routledge, 2013: 99.
+[^83]: Farrell, M. A. “‘Jings! Crivens! Help Ma Boab!’—It’s a Scottish Picturebook.” *Picturebooks: Beyond the Borders of Art, Narrative and Culture*, edited by E. Arizpe, M. Farrell, and J. McAdam, Routledge, 2013, p. 99.
 
-[^84]: ASSMANN J, CZAPLICKA J. Collective memory and cultural identity[J]. New German Critique, 1995(65): 133.
+[^84]: Assmann, J., and J. Czaplicka. “Collective Memory and Cultural Identity.” *New German Critique*, no. 65, 1995, p. 133.
 
-[^85]: 刘晓晔, 王壮. 原创儿童图画书跨文化传播特点、影响因素与发展建议[J]. 出版发行研究, 2019(8): 87.
+[^85]: Liu Xiaoye 刘晓晔, and Wang Zhuang 王壮. “Yuanchuang ertong tuhuashu kuawenhua chuanbo tedian, yingxiang yinsu yu fazhan jianyi 原创儿童图画书跨文化传播特点、影响因素与发展建议 [Cross-Cultural Communication of Original Chinese Children’s Picture Books: Characteristics, Influencing Factors and Recommendations].” *Chuban faxing yanjiu* 出版发行研究, no. 8, 2019, p. 87.
 
-[^86]: 习近平. 决胜全面建成小康社会夺取新时代中国特色社会主义伟大胜利: 在中国共产党第十九次全国代表大会上的报告[R/OL]. (2017-10-27)[2026-05-31]. https://www.gov.cn/zhuanti/2017-10/27/content\_5234876.htm.
+[^86]: Xi Jinping 习近平. “Juesheng quanmian jiancheng xiaokang shehui duoqu xin shidai Zhongguo tese shehui zhuyi weida shengli: zai Zhongguo Gongchandang dishi jiuci quanguo daibiao dahui shang de baogao 决胜全面建成小康社会夺取新时代中国特色社会主义伟大胜利: 在中国共产党第十九次全国代表大会上的报告 [Secure a Decisive Victory in Building a Moderately Prosperous Society in All Respects and Strive for the Great Success of Socialism with Chinese Characteristics for a New Era: Report to the 19th National Congress of the Communist Party of China].” 27 Oct. 2017, https://www.gov.cn/zhuanti/2017-10/27/content_5234876.htm. Accessed 31 May 2026.
 
-[^87]: 毛里齐奥·维罗里. 关于爱国[M]. 潘亚玲, 译. 上海: 上海人民出版社, 2016: 108.
+[^87]: Viroli, Maurizio 毛里齐奥·维罗里. *Guanyu aiguo* 关于爱国 [*For Love of Country: An Essay on Patriotism and Nationalism*]. Translated by Pan Yaling 潘亚玲, Shanghai Renmin Chubanshe, 2016, p. 108.
 
-[^88]: 胡锦涛. 坚定不移沿着中国特色社会主义道路前进为全面建成小康社会而奋斗: 在中国共产党第十八次全国代表大会上的报告[R]. 北京: 人民出版社, 2012: 46-47.
+[^88]: Hu Jintao 胡锦涛. *Jianding buyi yanzhe Zhongguo tese shehui zhuyi daolu qianjin wei quanmian jiancheng xiaokang shehui er fendou: zai Zhongguo Gongchandang dishi baci quanguo daibiao dahui shang de baogao* 坚定不移沿着中国特色社会主义道路前进为全面建成小康社会而奋斗: 在中国共产党第十八次全国代表大会上的报告 [*Firmly March on the Path of Socialism with Chinese Characteristics and Strive to Complete the Building of a Moderately Prosperous Society in All Respects: Report to the 18th National Congress of the Communist Party of China*]. Renmin Chubanshe, 2012, pp. 46–47.
 
-[^89]: 戴长征. “人类命运共同体”: 推动世界和平与发展的重大理念创新[EB/OL]. (2025-08-15)[2026-05-31]. http://www.nopss.gov.cn/n1/2025/0815/c219544-40543100.html.
+[^89]: Dai Changzheng 戴长征. “‘Renlei mingyun gongtongti’: tuidong shijie heping yu fazhan de zhongda linian chuangxin “人类命运共同体”: 推动世界和平与发展的重大理念创新 [‘A Community with a Shared Future for Humankind’: A Major Conceptual Innovation for World Peace and Development].” 15 Aug. 2025, http://www.nopss.gov.cn/n1/2025/0815/c219544-40543100.html. Accessed 31 May 2026.
 
-[^90]: 上尚印象. 东方有龙: 一本关于中国龙的百科书[M]. 北京: 电子工业出版社, 2024.
+[^90]: Shangshang Yinxiang 上尚印象. *Dongfang you long: yiben guanyu Zhongguo long de baike shu* 东方有龙: 一本关于中国龙的百科书 [*There Are Dragons in the East: An Encyclopedia of the Chinese Dragon*]. Dianzi Gongye Chubanshe, 2024.
 
-[^91]: 傅佩荣, 陈文美, 等. 读小库·名人传记系列[M]. 北京: 新星出版社, 2016-2018.
+[^91]: Fu Peirong 傅佩荣, et al. *Du xiaoku mingren zhuanji xilie* 读小库·名人传记系列 [*Duxiaoku Biographies of Famous People Series*]. Xinxing Chubanshe, 2016–2018.

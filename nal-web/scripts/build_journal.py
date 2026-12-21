@@ -72,6 +72,8 @@ def load():
         for a in sorted((vdir / "articles").glob("*.md")):
             meta, body = read_front(a)
             meta["body"] = body
+            enf = vdir / "articles" / "en" / f"{meta.get('slug')}.md"
+            meta["body_en"] = enf.read_text(encoding="utf-8") if enf.exists() else None
             meta["volume"] = v["number"]
             arts.append(meta)
         arts.sort(key=lambda x: (x.get("order", 99), x.get("slug", "")))
@@ -86,6 +88,15 @@ def bi(d, tag="span", cls=""):
     """中英文各一份，按当前界面语言显示其中一份。"""
     c = f" {cls}" if cls else ""
     return f'<{tag} class="zh{c}">{d["zh"]}</{tag}><{tag} class="en{c}">{d["en"]}</{tag}>'
+
+
+HAN_RE = re.compile(r"[\u3400-\u9fff]")
+
+
+def strip_han(s):
+    """英文版用：去掉含汉字的片段（MLA 条目里的原文题名、作者原名等）。"""
+    s = re.sub(r"\s*[\u3400-\u9fff][\u3400-\u9fff0-9·—…《》〈〉“”‘’（）：，、！？；．]*", "", s)
+    return re.sub(r"\s+([,.\]])", r"\1", s)
 
 
 def T(zh, en, tag="span"):
@@ -137,7 +148,7 @@ HEAD_JS = ("(function(){var l=null;try{l=new URLSearchParams(location.search).ge
 
 def layout(j, *, title, body, canonical, meta="", noindex=False, active=""):
     t_zh = f"{title['zh']} · {j['title']['zh']}" if title else f"{j['title']['zh']} | {j['title']['en']}"
-    t_en = f"{title['en']} · {j['title']['en']}" if title else f"{j['title']['en']} | {j['title']['zh']}"
+    t_en = f"{title['en']} · {j['title']['en']}" if title else j['title']['en']
     robots = '<meta name="robots" content="noindex, nofollow">' if (noindex or j.get("draft")) else ""
     nav_items = [("", T("本卷", "Current Issue")), ("archive", T("过刊", "Archive")),
                  ("about", T("关于本刊", "About")), ("board", T("编委会", "Editorial Board")),
@@ -163,12 +174,12 @@ def layout(j, *, title, body, canonical, meta="", noindex=False, active=""):
 <body data-title-zh="{esc(t_zh)}" data-title-en="{esc(t_en)}">
 <div class="topbar"><div class="wrap">
   <a href="/" class="home">{T("新艺文社 NAL", "NewArtLiterature Collective")}</a>
-  <span class="langsw"><button data-lang="zh">中文</button><span>/</span><button data-lang="en">English</button></span>
+  <span class="langsw"><button data-lang="zh"><span class="zh">中文</span><span class="en">Chinese</span></button><span>/</span><button data-lang="en">English</button></span>
 </div></div>
 {draft}
 <header class="mast"><div class="wrap">
   <a href="{URL_PREFIX}/" class="jt">
-    <span class="jt-zh">{esc(j['title']['zh'])}</span>
+    <span class="jt-zh zh">{esc(j['title']['zh'])}</span>
     <span class="jt-en">{esc(j['title']['en'])}</span>
   </a>
   <div class="jsub">{bi(j['subtitle'])} · {issn_line(j)}</div>
@@ -178,7 +189,7 @@ def layout(j, *, title, body, canonical, meta="", noindex=False, active=""):
 {body}
 </main>
 <footer class="foot"><div class="wrap">
-  <div><b>{esc(j['title']['zh'])}</b> · <i>{esc(j['title']['en'])}</i></div>
+  <div><b class="zh">{esc(j['title']['zh'])} · </b><i>{esc(j['title']['en'])}</i></div>
   <div>{T("出版", "Published by")} {bi(j['publisher'])} · {bi(j['place'])} · {bi(j['frequency'])} · {issn_line(j)}</div>
   <div>{bi(j['copyright'])} <a href="mailto:{esc(j['email'])}">{esc(j['email'])}</a></div>
 </div></footer>
@@ -200,8 +211,8 @@ def toc(vol):
             names = "、".join(x["name_zh"] for x in a.get("authors", []))
             names_en = ", ".join(x["name_en"] for x in a.get("authors", []))
             tag = f'<span class="tag">{T("样张", "Sample")}</span>' if a.get("sample") else ""
-            out.append(f"""<li><a href="{art_url(a)}" class="t-zh">{esc(a['title']['zh'])}</a>{tag}
-  <div class="t-en">{esc(a['title'].get('en', ''))}</div>
+            out.append(f"""<li><a href="{art_url(a)}" class="t-zh zh">{esc(a['title']['zh'])}</a><a href="{art_url(a)}" class="t-zh en">{esc(a['title'].get('en', ''))}</a>{tag}
+  <div class="t-en zh">{esc(a['title'].get('en', ''))}</div>
   <div class="au"><span class="zh">{esc(names)}</span><span class="en">{esc(names_en)}</span></div></li>""")
         out.append("</ol>")
     if not vol["articles"]:
@@ -289,17 +300,34 @@ def page_article(j, vol, a):
     pdf = a.get("pdf")
     if not pdf and (SRC / "volumes" / str(vol["number"]) / "media" / a["slug"] / f"{a['slug']}.pdf").exists():
         pdf = f"{URL_PREFIX}/v{vol['number']}/{a['slug']}/{a['slug']}.pdf"
-    pdf_btn = (f'<a class="btn" href="{esc(pdf)}">{T("下载 PDF", "Download PDF")}</a>' if pdf
-               else f'<span class="btn off">{T("PDF 即将提供", "PDF forthcoming")}</span>')
+    pdf_en = None
+    if (SRC / "volumes" / str(vol["number"]) / "media" / a["slug"] / f"{a['slug']}.en.pdf").exists():
+        pdf_en = f"{URL_PREFIX}/v{vol['number']}/{a['slug']}/{a['slug']}.en.pdf"
+    off = lambda t: f'<span class="btn off">{t}</span>'
+    pdf_btn = ((f'<a class="btn zh" href="{esc(pdf)}">下载 PDF</a>' if pdf else off('<span class="zh">PDF 即将提供</span>').replace('class="btn off"', 'class="btn off zh"'))
+               + (f'<a class="btn en" href="{esc(pdf_en)}">Download PDF</a>' if pdf_en else '<span class="btn off en">PDF forthcoming</span>'))
     works = a.get("works_cited") or []
-    works_html = (f'<section class="refs"><h2>{T("参考文献", "Works Cited")}</h2><ul>'
-                  + "".join(f"<li>{md_inline(w)}</li>" for w in works) + "</ul></section>") if works else ""
+    works_en = a.get("works_cited_en") or [strip_han(w) for w in works]
+    works_html = (f'<section class="refs"><h2>{T("参考文献", "Works Cited")}</h2>'
+                  + '<ul class="zh">' + "".join(f"<li>{md_inline(w)}</li>" for w in works) + "</ul>"
+                  + '<ul class="en">' + "".join(f"<li>{md_inline(w)}</li>" for w in works_en) + "</ul></section>") if works else ""
     cite = mla_citation(j, a, vol)
+    site_ = esc(j["base_url"].rstrip("/").rsplit("/journal", 1)[0])
+    au_en = esc(mla_authors([{"mla": x.get("name_en"), "name_en": x.get("name_en")} for x in a.get("authors", [])]).rstrip("."))
+    cite_en = (f'{au_en}. “{esc(a["title"].get("en", "")).rstrip(".")}.” <i>{esc(j["title"]["en"])}</i>, vol. {vol["number"]}, '
+               f'{vol["year"]}, {site_}{art_url(a)}.')
     sample = (f'<div class="samplebar">{T("排版样张：本页仅用于展示版式，不是正式发表的文章。", "Layout sample: this page only demonstrates the layout and is not a published article.")}</div>'
               if a.get("sample") else "")
     body_html = md(a["body"])
     # markdown 的脚注区块加上标题
-    body_html = body_html.replace('<div class="footnote">', f'<div class="footnote"><h2>{T("注释", "Notes")}</h2>', 1)
+    body_html = body_html.replace('<div class="footnote">', '<div class="footnote"><h2>注释</h2>', 1)
+    if a.get("body_en"):
+        en_html = md(a["body_en"]).replace('<div class="footnote">', '<div class="footnote"><h2>Notes</h2>', 1)
+        en_html = en_html.replace('id="fn:', 'id="fnen:').replace('href="#fn:', 'href="#fnen:') \
+                         .replace('id="fnref:', 'id="fnrefen:').replace('href="#fnref:', 'href="#fnrefen:')
+    else:
+        en_html = '<p class="muted">English translation in preparation.</p>'
+    body_html = f'<div class="zh">{body_html}</div><div class="en" lang="en">{en_html}</div>'
 
     pubdate = a.get("published") or vol.get("published") or ""
     pd = str(pubdate).replace("-", "/") if pubdate else str(vol["year"])
@@ -324,30 +352,31 @@ def page_article(j, vol, a):
     body = f"""{sample}
 <div class="crumb"><a href="{URL_PREFIX}/v{vol['number']}/">{bi(vol['label'])}</a>{(' · ' + bi(sec)) if sec else ''}</div>
 <article class="art">
-  <h1 class="at-zh">{esc(a['title']['zh'])}</h1>
-  <div class="at-en">{esc(a['title'].get('en', ''))}</div>
+  <h1 class="at-zh zh">{esc(a['title']['zh'])}</h1>
+  <h1 class="at-zh at-en-main en">{esc(a['title'].get('en', ''))}</h1>
+  <div class="at-en zh">{esc(a['title'].get('en', ''))}</div>
   <div class="authors">{au_html}</div>
   <div class="affs">{aff_html}</div>
   <div class="dates">{dates}</div>
   <div class="actions">{pdf_btn}<a class="btn ghost" href="#cite">{T("引用本文", "Cite this article")}</a></div>
 
   <section class="abs">
-    <h2>摘要</h2><p>{esc(a.get('abstract', {}).get('zh', ''))}</p>
-    <p class="kw"><b>关键词：</b>{'；'.join(esc(k) for k in kw.get('zh', []))}</p>
+    <div class="zh"><h2>摘要</h2><p>{esc(a.get('abstract', {}).get('zh', ''))}</p>
+    <p class="kw"><b>关键词：</b>{'；'.join(esc(k) for k in kw.get('zh', []))}</p></div>
     <h2 lang="en">Abstract</h2><p lang="en">{esc(a.get('abstract', {}).get('en', ''))}</p>
     <p class="kw" lang="en"><b>Keywords:</b> {'; '.join(esc(k) for k in kw.get('en', []))}</p>
-    <p class="ainote">{bi(a.get('translation_note') or j['ai_translation_note'])}</p>
+    <p class="ainote"><span class="zh">{(a.get('translation_note') or j['ai_translation_note'])['zh']}</span><span class="en">{(j['en_translation_note']['en'] if a.get('body_en') else (a.get('translation_note') or j['ai_translation_note'])['en'])}</span></p>
   </section>
 
   <div class="prose body">
-    <p class="langnote">{lang_note}</p>
     {body_html}
   </div>
   {works_html}
 
   <section class="cite" id="cite">
     <h2>{T("引用本文（MLA）", "Cite this article (MLA)")}</h2>
-    <p class="citetext">{cite}</p>
+    <p class="citetext zh">{cite}</p>
+    <p class="citetext en">{cite_en}</p>
     <button class="btn ghost copy" data-copy=".citetext">{T("复制", "Copy")}</button>
   </section>
   <p class="rights">{bi(j['copyright'])} {bi(j['access'])}</p>

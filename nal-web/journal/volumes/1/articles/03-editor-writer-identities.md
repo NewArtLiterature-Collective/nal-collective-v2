@@ -81,6 +81,59 @@ works_cited:
 - Zhou Bowen 周博文. *Ye Shengtao yu Zhongguo xiandai ertong wenxue* 叶圣陶与中国现代儿童文学 [*Ye Shengtao and Modern Chinese Children’s Literature*]. Anhui Daxue Chubanshe, 2018.
 - 'Zhu Ziqiang 朱自强. *1908—2012: Zhongguo ertong wenxue yu xiandaihua jincheng* 1908—2012：中国儿童文学与现代化进程 [*1908–2012: Chinese Children’s Literature and the Process of Modernization*]. Ershiyi Shiji Chubanshe, 2015.'
 - Zhu Ziqiang 朱自强. *Xiandai ertong wenxue wenlun jieshuo* 现代儿童文学文论解说 [*Commentaries on Modern Writings on Children’s Literature*]. Haitun Chubanshe, 2014.
+works_cited_en:
+- A Ying. *Wanqing wenxueshi* [*A History of Late Qing Literature*]. Jiangsu Wenyi Chubanshe, 2009.
+- Fan Boqun. “Bao Tianxiao, Zhou Shoujuan, Xu Zhuodai de wenxue fanyi dui xiaoshuo chuangzuo zhi cujin [How the Literary Translations of Bao Tianxiao, Zhou Shoujuan and Xu Zhuodai Promoted Their Fiction Writing].” *Jianghai xuekan*, no. 6, 1996.
+- Fang Hanqi. *Zhongguo jindai baokanshi* [*A History of Modern Chinese Newspapers and Periodicals*]. Vol. 1, Shanxi Renmin Chubanshe, 1981.
+- Fang Weiping. *Zhongguo ertong wenxue lilun fazhanshi* [*A History of the Development of Chinese Children’s Literature Theory*]. Shaonian Ertong Chubanshe, 2007.
+- Guo Yanli. *Zhongguo jindai wenxue fazhanshi* [*A History of the Development of Modern Chinese Literature*]. Gaodeng Jiaoyu Chubanshe, 2001.
+- Hu Congjing. *Wanqing ertong wenxue gouchen* [*Recovering Late Qing Children’s Literature*]. Shaonian Ertong Chubanshe, 1982.
+- 'Huang Fayou. “Wenxue bianji de wenxueshi yiyi—yi Zhongguo xiandangdai wenxue wei zhongxin [The Literary-Historical Significance of Literary Editors: Centred on Modern and Contemporary Chinese Literature].” *Zhongguo shehui kexue*, no. 12, 2022.'
+- Jian Ping. *Shanghai shaonian ertong baokan jianshi* [*A Brief History of Children’s Newspapers and Periodicals in Shanghai*]. Shaonian Ertong Chubanshe, 2010.
+- Jin Yanyu. *Mao Dun de tongxin* [*Mao Dun’s Childlike Heart*]. Nanjing Chubanshe, 1990.
+- Kuang Xinnian. “Minzu guojia xiangxiang yu Zhongguo xiandai wenxue [Imagining the Nation-State and Modern Chinese Literature].” *Wenxue pinglun*, no. 1, 2003.
+- Li Chunyu, and Liu Yong. “Jinxiandai zuojia zhiyehua zhuanbian de wenxueshi yiyi [The Literary-Historical Significance of the Professionalization of Modern Chinese Writers].” *Zhongguo wenxue yanjiu*, no. 3, 2006.
+- 'Li Chunyu, and Liu Yong. “Xiandai zuojia duozhong shenfen hurong hudong de kaocha—yige ben ying shoudao zhongshi de wenti [The Interfusion and Interaction of Modern Writers’ Multiple Identities: A Question That Deserves Attention].” *Hainan shifan xueyuan xuebao*, no. 2, 2006.'
+- Li Chunyu. *Chuban wenhua yu Zhongguo wenxue de xiandai zhuanxing* [*Publishing Culture and the Modern Transformation of Chinese Literature*]. Beijing Yuyan Daxue Chubanshe, 2011.
+- Li Jinhui. *Li Jinhui he ertong wenxue* [*Li Jinhui and Children’s Literature*]. Edited by Li Zerong, Shaonian Ertong Chubanshe, 1996.
+- Li Lifang. *Zhongguo fasheng qi ertong wenxue lilun bentuhua jincheng yanjiu* [*The Localization of Children’s Literature Theory in China’s Formative Period*]. Zhongguo Shehui Kexue Chubanshe, 2007.
+- Lian Yantang. *Liang Qichao yu wanqing wenxue geming* [*Liang Qichao and the Late Qing Literary Revolution*]. Lijiang Chubanshe, 1991.
+- Liang Qichao. *Liang Qichao quanji* [*The Complete Works of Liang Qichao*]. Beijing Chubanshe, 1999.
+- Liu Hecheng. *Sun Yuxiu pingzhuan* [*A Critical Biography of Sun Yuxiu*]. Shanghai Renmin Chubanshe, 2011.
+- 'Lu Xiangyuan. *Gaochou zenyang jiaodong wentan—shichang jingji yu Zhongguo jinxiandai wenxue* [*How Payment for Writing Stirred the Literary World: The Market Economy and Modern Chinese Literature*]. Hongqi Chubanshe, 1998.'
+- Ma Li. *Tonghua xue tonglun* [*A General Introduction to the Study of Fairy Tales*]. Liaoning Daxue Chubanshe, 1998.
+- Mao Dun. *Mao Dun he ertong wenxue* [*Mao Dun and Children’s Literature*]. Edited by Kong Haizhu, Shaonian Ertong Chubanshe, 1990.
+- 'Shang Jinlin. *Zhongguo chubanjia Ye Shengtao* [*Chinese Publishers: Ye Shengtao*]. Renmin Chubanshe, 2017.'
+- Shi Zhonghua. *Zuozhe shenfen yu Zhongguo gudai wenxue huodong* [*Authorship and Literary Activity in Premodern China*]. 2012. Huazhong Shifan Daxue, PhD dissertation.
+- Sun Jianguo. “Lun qingmo minchu Zhongguo ertong wenxue de xiandai zhuanxing [On the Modern Transformation of Chinese Children’s Literature in the Late Qing and Early Republic].” *Zhongguo ertong wenxue*, Spring 2011.
+- Sun Jinan. *Li Jinhui pingzhuan* [*A Critical Biography of Li Jinhui*]. Renmin Yinyue Chubanshe, 1993.
+- 'Sun Yongli. “Xiandai ertong wenxue de mengyaqi yanjiu—cong wanqing dao Wusi [The Germination of Modern Children’s Literature: From the Late Qing to May Fourth].” *Zhongguo xiandai wenxue yanjiu congkan*, no. 1, 1997.'
+- Tan Fengxia. *20 shiji chu Zhongguo ertong wenxue de shenmei jincheng (1903—1927)* [*The Aesthetic Development of Chinese Children’s Literature in the Early Twentieth Century (1903–1927)*]. 2002. Nanjing Shifan Daxue, MA thesis.
+- Tan Fengxia. “Qimeng sixiang yu Zhongguo xiandai ertong wenxue zhi fasheng [Enlightenment Thought and the Emergence of Modern Chinese Children’s Literature].” *Nanjing shehui kexue*, no. 8, 2008.
+- Wang Di. “Qingmo xinzheng yu jindai xuetang de xingqi [The Late Qing New Policies and the Rise of Modern Schools].” *Jindaishi yanjiu*, no. 3, 1987.
+- Wang Hui. “Women ruhe chengwei ‘xiandai de’ [How We Became ‘Modern’].” *Zhongguo xiandai wenxue yanjiu congkan*, no. 1, 1996.
+- 'Wang Jingjing. *Xinjiu zhijian—Bao Tianxiao de wenxue chuangzuo yu wenxue huodong yanjiu* [*Between Old and New: Bao Tianxiao’s Literary Writing and Activities*]. 2012. Shanghai Shifan Daxue, PhD dissertation.'
+- Wang Lijun. “Zheng Zhenduo yu Zhongguo tuhuashu de fasheng [Zheng Zhenduo and the Emergence of the Chinese Picture Book].” *Lu Xun yanjiu yuekan*, no. 9, 2014.
+- Wang Quangen. *Bainian ertong wenxue biannianshi (1900—2006)* [*A Chronicle of a Century of Children’s Literature (1900–2006)*]. Hunan Shaonian Ertong Chubanshe, 2017.
+- 'Wang Yichuan. *Zhongguo xiandaixing tiyan de fasheng: qingmo minchu wenhua zhuanxing yu wenxue* [*The Emergence of the Chinese Experience of Modernity: Cultural Transformation and Literature in the Late Qing and Early Republic*]. Beijing Shifan Daxue Chubanshe, 2001.'
+- 'Wu Fuhui. “Zuojia de duozhong shenfen: Xiao Qian caixie Jiujinshan Lianheguo chengli dahui xinwen [A Writer’s Multiple Identities: Xiao Qian’s Reporting on the Founding Conference of the United Nations in San Francisco].” *Hanyuyan wenxue yanjiu*, no. 3, 2012.'
+- Wu Xiangyu, and Xu Jianhao. *Zhongguo ertong wenxue biannianshi* [*A Chronicle of Chinese Children’s Literature*]. Nanjing Daxue Chubanshe, 2019.
+- Wu Xiangyu. *Wusi ertong wenxue de Zhongguo xiangxiang yanjiu* [*Imaginings of China in May Fourth Children’s Literature*]. Beijing Shifan Daxue Chubanshe, 2014.
+- Xia Xiaohong. *Wanqing de meili* [*The Charm of the Late Qing*]. Baihua Wenyi Chubanshe, 2001.
+- Xia Xiaohong. *Wanqing shehui yu wenhua* [*Late Qing Society and Culture*]. Hubei Jiaoyu Chubanshe, 2001.
+- 'Xiang Min. *Zhongguo chubanjia Zheng Zhenduo* [*Chinese Publishers: Zheng Zhenduo*]. Renmin Chubanshe, 2017.'
+- 'Xu Pengxu, and Chen Xia. “Xiandai Zhongguo zuojia jian fanyijia xianxiang yanjiu—fanyi wenxue, xiandai hanyu yu xiandai wenxue hudong guanxi kaocha [The Phenomenon of Modern Chinese Writer-Translators: The Interaction of Translated Literature, Modern Chinese and Modern Literature].” *Dongfang luntan*, no. 3, 2005.'
+- 'Zeng Lijun. “Jindai baoren xiaoshuojia qunti de daiji xingti yu shidai tezheng—yi Shanghai huodong zhongxin wei li [Generational Succession and Period Characteristics of Modern Journalist-Novelists: The Case of Shanghai].” *Qiushi xuekan*, no. 4, 2016.'
+- Zhai Ruiqing. “Xiandai zuojia he bianji zhiye de hudong guanxi yanjiu [The Interaction between the Professions of Writer and Editor in Modern China].” *Hainan shifan daxue xuebao (shehui kexue ban)*, no. 6, 2010.
+- Zhang Ting, and Zuo Jian. “Xiaoshuo yuebao (1921—1931) yuanchuang ertong wenxue chuban yanjiu [Original Children’s Literature Published in The Short Story Magazine (1921–1931)].” *Zhongguo chubanshi yanjiu*, no. 3, 2020.
+- Zhang Xianghai. *Zhongguo ertong wenxueshi* [*A History of Chinese Children’s Literature*]. Zhejiang Shaonian Ertong Chubanshe, 1988.
+- Zhang Yongjian. *20 shiji Zhongguo ertong wenxueshi* [*A History of Twentieth-Century Chinese Children’s Literature*]. Liaoning Shaonian Ertong Chubanshe, 2006.
+- Zhang Zhiwei. *Zhongguo xiandai ertong wenxue shigao* [*A Draft History of Modern Chinese Children’s Literature*]. Huadong Shifan Daxue Chubanshe, 1993.
+- Zheng Zhenduo. *Zheng Zhenduo he ertong wenxue* [*Zheng Zhenduo and Children’s Literature*]. Edited by Zheng Erkang et al., Shaonian Ertong Chubanshe, 1982.
+- Zheng Zhenduo. *Zheng Zhenduo quanji* [*The Complete Works of Zheng Zhenduo*]. Huashan Wenyi Chubanshe, 1998.
+- Zhou Bowen. *Ye Shengtao yu Zhongguo xiandai ertong wenxue* [*Ye Shengtao and Modern Chinese Children’s Literature*]. Anhui Daxue Chubanshe, 2018.
+- 'Zhu Ziqiang. *1908—2012: Zhongguo ertong wenxue yu xiandaihua jincheng* [*1908–2012: Chinese Children’s Literature and the Process of Modernization*]. Ershiyi Shiji Chubanshe, 2015.'
+- Zhu Ziqiang. *Xiandai ertong wenxue wenlun jieshuo* [*Commentaries on Modern Writings on Children’s Literature*]. Haitun Chubanshe, 2014.
 ---
 在近现代中国儿童文学的孕育与发生阶段（1897-1937），编辑身份与作家身份的叠合，是一种颇为普遍的文学现象。从清末民初的梁启超、吴趼人、周桂笙、包天笑、徐念慈、孙毓修，到新文化运动以后的茅盾、叶圣陶、郑振铎、黎锦晖、赵景深、陈伯吹等知识分子，都曾以“编辑”与“作家”的双重角色介入（泛）儿童文学的生产[^1]。
 
@@ -244,4 +297,4 @@ works_cited:
 
 [^32]: 赵景深、周作人：《关于童话的讨论》，《晨报副镌》，1922年。
 
-[^33]: 张婷、左健：《&lt;小说月报> (1921—1931)原创儿童文学出版研究》,《中国出版史研究》2020年第3期。
+[^33]: Zhang Ting 张婷, and Zuo Jian 左健. “& Lt; Xiaoshuo yuebao > (1921—1931) yuanchuang ertong wenxue chuban yanjiu &lt;小说月报> (1921—1931)原创儿童文学出版研究.” *Zhongguo chubanshi yanjiu* 中国出版史研究, no. 3, 2020.

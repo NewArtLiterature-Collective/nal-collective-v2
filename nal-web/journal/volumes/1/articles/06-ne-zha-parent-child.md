@@ -44,6 +44,24 @@ works_cited:
 - '*Zhonghua renmin gongheguo jiating jiaoyu cujin fa* 中华人民共和国家庭教育促进法 [*Family Education Promotion Law of the People’s Republic of China*]. 2021, http://www.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_qtxgfl/202110/t20211025_574749.html.'
 - 'Zhou Feizhou 周飞舟. “Yiben yu yiti: Zhongguo shehui lilun de jichu 一本与一体：中国社会理论的基础 [One Root and One Body: The Foundations of Chinese Social Theory].” *Shehui* 社会, vol. 41, no. 4, 2021, pp. 1–29.'
 - Zhu Yiting 朱贻庭. “Xiandai jiating lunli yu chuantong qinzi, fuqi lunli de xiandai jiazhi 现代家庭伦理与传统亲子、夫妻伦理的现代价值 [Modern Family Ethics and the Modern Value of Traditional Parent–Child and Marital Ethics].” *Huadong shifan daxue xuebao (zhexue shehui kexue ban)* 华东师范大学学报(哲学社会科学版), no. 2, 1998, pp. 20–24, 32.
+works_cited_en:
+- Ciccarelli, Saundra K., and J. Noland White. *Xinlixue zuijia rumen (di wu ban)* [*The Best Introduction to Psychology*, 5th ed.]. Translated by Zhou Renlai, Zhongguo Fangzhi Chubanshe, 2021, https://weread.qq.com/web/reader/5ac32180727950015ac8cc6k2a3327002582a38a4a932bf.
+- 'Huang Runlong. “Zhongguo dusheng zinü: shuliang, jiegou ji fengxian [China’s Only Children: Numbers, Structure and Risks].” *Nanjing renkou guanli ganbu xueyuan xuebao*, no. 1, 2009, pp. 5–10.'
+- 'Liao Qifa. “Xin Zhongguo 70 nian yiwu jiaoyu de fazhan licheng yu chengjiu—jianji puji jiaoyu [Seventy Years of Compulsory Education in New China: Development and Achievements, with Reference to Universal Education].” *Xinan daxue xuebao (shehui kexue ban)*, vol. 45, no. 5, 2019, pp. 5–13, 197.'
+- 'Liu Jieyu, and Wang Guohui. “Zhongguo chengshi jumin de tongnian shenghuo yu ertong jiazhi bianqian: laizi sandairen de suoying [Childhood and the Changing Value of Children among Chinese Urban Residents: A Microcosm of Three Generations].” *Kaifang shidai*, no. 4, 2024, pp. 10–11, 184–197.'
+- Liu, Fengshu. “The Rise of the ‘Priceless’ Child in China.” *Comparative Education Review*, vol. 60, no. 1, 2016, pp. 105–130.
+- Lu Xun [Tang Si]. “Women xianzai zenyang zuo fuqin [How Should We Be Fathers Today].” *Xin qingnian*, vol. 6, no. 6, 1919.
+- 'Mead, Margaret. *Wenhua yu chengnuo: yixiang youguan daigou wenti de yanjiu* [*Culture and Commitment: A Study of the Generation Gap*]. Translated by Zhou Xiaohong and Zhou Yi, Hebei Renmin Chubanshe, 1987.'
+- Ni Chunxia. “Huigu licheng bawo mailuo buduan wanshan kunjing ertong fuwu baozhang tixi [Reviewing the Course, Grasping the Thread, and Continuously Improving the Service and Protection System for Children in Difficulty].” *Zhongguo shehui bao*, 2 Feb. 2026.
+- Qin Yuyou, and Zeng Wenjing. “Nongcun xuexiao chebing de shehui daijia fansi [Reflections on the Social Costs of Rural School Consolidation].” *Jiaoyu fazhan yanjiu*, vol. 33, no. 10, 2014, pp. 39–44.
+- Wang Tianfu, et al. “Tudi jitihua yu nongcun chuantong dajiating de jiegou zhuanxing [Land Collectivization and the Structural Transformation of the Traditional Rural Extended Family].” *Zhongguo shehui kexue*, no. 2, 2015, pp. 41–60, 203.
+- 'Wang Yajing. “Lunli guixun dao dexing gongsheng: ertong qunxiang chonggou yu jiaoyu fanshi zhuanxing [From Ethical Discipline to Virtuous Coexistence: Reconstructing Images of Children and the Transformation of Educational Paradigms].” *Dangdai jiaoyu kexue*, no. 1, 2025, pp. 11–17.'
+- 'Xu Anqi. “Jiating jiegou yu daiji guanxi yanjiu—yi Shanghai wei li de shizheng fenxi [Family Structure and Intergenerational Relations: An Empirical Analysis of Shanghai].” *Jiangsu shehui kexue*, no. 2, 2001, pp. 150–154.'
+- Xu Zhonglin. *Fengshen yanyi* [*The Investiture of the Gods*]. Tiandi Chubanshe, 2019.
+- Zhang Huiyan. *Tujie wei xingwei* [*Micro-Behaviours Illustrated*]. Beijing Lianhe Chuban Gongsi, 2017, https://book.qq.com/book-read/33810262/111.
+- '*Zhonghua renmin gongheguo jiating jiaoyu cujin fa* [*Family Education Promotion Law of the People’s Republic of China*]. 2021, http://www.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_qtxgfl/202110/t20211025_574749.html.'
+- 'Zhou Feizhou. “Yiben yu yiti: Zhongguo shehui lilun de jichu [One Root and One Body: The Foundations of Chinese Social Theory].” *Shehui*, vol. 41, no. 4, 2021, pp. 1–29.'
+- Zhu Yiting. “Xiandai jiating lunli yu chuantong qinzi, fuqi lunli de xiandai jiazhi [Modern Family Ethics and the Modern Value of Traditional Parent–Child and Marital Ethics].” *Huadong shifan daxue xuebao (zhexue shehui kexue ban)*, no. 2, 1998, pp. 20–24, 32.
 ---
 在中国神话谱系中，哪吒是独特的存在，是少有的“儿童战神”。他既是战神，具有比肩成人的外部实力，又是儿童，拥有尚未成熟的心智，接受成人的把关与照顾。双重身份使哪吒与父母之间的互动充满张力，这种张力生发出可改编和可叙述的空间。以明代《封神演义》为源文本，从1979年的《哪吒闹海》到2019年的“魔童”系列，哪吒及其父母形象被不断重塑，其人物间关系以及亲子矛盾内核也随之发生根本性转变。亲子关系是儿童映照自我，建立自我认知与情感逻辑，学习社会规范的重要途径，其反映社会对未来公民的深层期待，映射特定时代的伦理逻辑和情感结构。《哪吒闹海》至“魔童”系列的创作跨度，恰好覆盖新中国成立以后的几个重要历史阶段，通过探究哪吒与父母的亲子关系流变，可以窥见各时期社会价值、文化理念与情感模式的变迁轨迹。
 
@@ -55,7 +73,7 @@ works_cited:
 
 在2003年的《哪吒传奇》中，亲代作为保护者和教育者的身份被进一步深化，其内涵发生细微变化。《哪吒闹海》中的哪吒是各事件主要责任承担人，李靖只是在旁的劝说者，而在《哪吒传奇》中，李靖则替哪吒担下主要责任。当纣王、申公豹、龙王讨伐哪吒，李靖替哪吒出面。当纣王寻查射出轩辕箭的“罪犯”，李靖冒领罪责。当龙王水淹陈塘关，李靖愿扛下责任，以命谢罪。李靖选择成为哪吒的责任人，将哪吒护在羽翼之下。从《封神演义》到《哪吒闹海》，再到《哪吒传奇》，能明显看到“责任”逐渐从子代身上，转移到亲代身上。这一亲子关系呼应1991年颁发的《未成年人保护法》中的监护关系。自古以来，我国就有“子不教，父之过”的观念，但这一观念与监护观念存在细微差别。前者认为亲代的责任在“教”上，对子代的错误负连带责任，而后者除了认为亲代需担负等同于“教”的“监”责，还负有“护”的责任，直接承担子代的法律义务。此外，独生子女政策的实施又让家庭重心转移到子代身上。[^12]20世纪80、90年代的独生子女家庭中，甚至出现亲代过度承担子代责任的情况，催生出过度溺爱的“小皇帝”。李靖对哪吒的保护，正映射出当时社会中的亲子责任分配情况。与此同时，亲代也明确意识到并有意承担教育责任。当李靖面见纣王，他责备自己“是臣施教不力。”当哪吒犯错，李靖会使用家法惩罚他。当太乙真人拿出“玲珑塔”作为威慑哪吒的工具，李靖欣然接受，并认为，“孩子没有约束，不知道惹出什么事端。”李靖对哪吒的“保护”和“教育”在影片中被强调，两者成为李靖与哪吒间亲子伦理关系的核心基础。当哪吒用莲花重塑肉身后，他仍回到原来的家。他与父母之间不存在被切断的血缘债务，他仍被看作李靖和殷夫人的孩子，李靖与殷夫人仍然在保护和教育哪吒。
 
-在2019年上映的《哪吒之魔童降世》以及2025年上映的《哪吒之魔童闹海》中，李靖与殷夫人则在保护和教育哪吒之外，还展现出“接纳”的亲子伦理观念。《哪吒闹海》和《哪吒传奇》中，当李靖发现殷夫人生了个肉球，便想砍掉或扔掉肉球，当肉球幻化成人，李靖才接纳他。但“魔童”系列电影中的李靖和殷夫人却是在哪吒一诞生，明知哪吒是魔丸的前提下，依然接受和接纳哪吒，并阻止太乙真人伤害他。殷夫人接纳哪吒力大无穷，踢个毽子都会对自己造成伤害。她甚至不要求哪吒改变，而是自己改变，自己穿上盔甲与哪吒踢键子。李靖告诉哪吒，不要在意别人看法，你是谁自己说了才算。传统社会伦理体系被认为由“一本”和“一体”的社会意识构成。[^13]这种“接纳”一方面延展了“亲子一体”的伦理意识内涵，亲子的粘合剂由血缘债务，变成保护和教育的义务，又加上无条件接纳；另一方面，它尊重子代个体的主体性，让子代能够发展不同于亲代的独立自我，使亲子关系具有多种可能性，并让家庭和子代能够向多种可能的方向发展。“改革开放催生了个体价值的觉醒”，到了20世纪90年代初，“儿童教育开始关注个性差异，儿童的社会属性与个体属性有了初步平衡。”新世纪以后，儿童教育更加注重创新能力培养，[^14]从“十一五”到“十四五”（2006-2025），儿童保障体系从保生存转向促发展[^15]。2022年颁布的《家庭教育促进法》明确要求亲代尊重子代个体差异。[^16]自2003年版《哪吒传奇》发行到2019年版“魔童”系列上映，恰好横跨“十一五”到“十四五”时段。二三十年来的教育思想转变体现在两部作品的亲子关系中。对儿童差异性的尊重和个性化培养逐渐成为社会共识。同一时期的动画电影，如《笨鸟大冒险》（2021）《茶啊二中》（2023）等作品，也展现出对儿童个体的接纳和尊重。
+在2019年上映的《哪吒之魔童降世》以及2025年上映的《哪吒之魔童闹海》中，李靖与殷夫人则在保护和教育哪吒之外，还展现出“接纳”的亲子伦理观念。《哪吒闹海》和《哪吒传奇》中，当李靖发现殷夫人生了个肉球，便想砍掉或扔掉肉球，当肉球幻化成人，李靖才接纳他。但“魔童”系列电影中的李靖和殷夫人却是在哪吒一诞生，明知哪吒是魔丸的前提下，依然接受和接纳哪吒，并阻止太乙真人伤害他。殷夫人接纳哪吒力大无穷，踢个毽子都会对自己造成伤害。她甚至不要求哪吒改变，而是自己改变，自己穿上盔甲与哪吒踢毽子。李靖告诉哪吒，不要在意别人看法，你是谁自己说了才算。传统社会伦理体系被认为由“一本”和“一体”的社会意识构成。[^13]这种“接纳”一方面延展了“亲子一体”的伦理意识内涵，亲子的粘合剂由血缘债务，变成保护和教育的义务，又加上无条件接纳；另一方面，它尊重子代个体的主体性，让子代能够发展不同于亲代的独立自我，使亲子关系具有多种可能性，并让家庭和子代能够向多种可能的方向发展。“改革开放催生了个体价值的觉醒”，到了20世纪90年代初，“儿童教育开始关注个性差异，儿童的社会属性与个体属性有了初步平衡。”新世纪以后，儿童教育更加注重创新能力培养，[^14]从“十一五”到“十四五”（2006-2025），儿童保障体系从保生存转向促发展[^15]。2022年颁布的《家庭教育促进法》明确要求亲代尊重子代个体差异。[^16]自2003年版《哪吒传奇》发行到2019年版“魔童”系列上映，恰好横跨“十一五”到“十四五”时段。二三十年来的教育思想转变体现在两部作品的亲子关系中。对儿童差异性的尊重和个性化培养逐渐成为社会共识。同一时期的动画电影，如《笨鸟大冒险》（2021）《茶啊二中》（2023）等作品，也展现出对儿童个体的接纳和尊重。
 
 ## 二、单向支配权力模式瓦解与以“子代”为中心的权力结构建构
 
@@ -79,62 +97,62 @@ works_cited:
 
 
 
-[^1]: 许仲琳.封神演义[M].成都，天地出版社，2019:78.
+[^1]: Xu Zhonglin 许仲琳. *Fengshen yanyi* 封神演义 [*The Investiture of the Gods*]. Tiandi Chubanshe, 2019, p. 78.
 
-[^2]: 许仲琳.封神演义[M].成都，天地出版社，2019:81.
+[^2]: Xu Zhonglin 许仲琳. *Fengshen yanyi* 封神演义 [*The Investiture of the Gods*]. Tiandi Chubanshe, 2019, p. 81.
 
-[^3]: 许仲琳.封神演义[M].成都，天地出版社，2019:80.
+[^3]: Xu Zhonglin 许仲琳. *Fengshen yanyi* 封神演义 [*The Investiture of the Gods*]. Tiandi Chubanshe, 2019, p. 80.
 
-[^4]: 鲁迅(署名唐俟).我们现在怎样做父亲[J].新青年,1919,6(6).
+[^4]: Lu Xun 鲁迅 [Tang Si 唐俟]. “Women xianzai zenyang zuo fuqin 我们现在怎样做父亲 [How Should We Be Fathers Today].” *Xin qingnian* 新青年, vol. 6, no. 6, 1919.
 
-[^5]: 许仲琳.封神演义[M].成都，天地出版社，2019:78.
+[^5]: Xu Zhonglin 许仲琳. *Fengshen yanyi* 封神演义 [*The Investiture of the Gods*]. Tiandi Chubanshe, 2019, p. 78.
 
-[^6]: 许仲琳.封神演义[M].成都，天地出版社，2019:70.
+[^6]: Xu Zhonglin 许仲琳. *Fengshen yanyi* 封神演义 [*The Investiture of the Gods*]. Tiandi Chubanshe, 2019, p. 70.
 
-[^7]: 许仲琳.封神演义[M].成都，天地出版社，2019:75-76.
+[^7]: Xu Zhonglin 许仲琳. *Fengshen yanyi* 封神演义 [*The Investiture of the Gods*]. Tiandi Chubanshe, 2019, pp. 75–76.
 
-[^8]: 许仲琳.封神演义[M].成都，天地出版社，2019:76.
+[^8]: Xu Zhonglin 许仲琳. *Fengshen yanyi* 封神演义 [*The Investiture of the Gods*]. Tiandi Chubanshe, 2019, p. 76.
 
-[^9]: 许仲琳.封神演义[M].成都，天地出版社，2019:74.
+[^9]: Xu Zhonglin 许仲琳. *Fengshen yanyi* 封神演义 [*The Investiture of the Gods*]. Tiandi Chubanshe, 2019, p. 74.
 
-[^10]: 秦玉友,曾文婧.农村学校撤并的社会代价反思[J].教育发展研究,2014,33(10):39-44.
+[^10]: Qin Yuyou 秦玉友, and Zeng Wenjing 曾文婧. “Nongcun xuexiao chebing de shehui daijia fansi 农村学校撤并的社会代价反思 [Reflections on the Social Costs of Rural School Consolidation].” *Jiaoyu fazhan yanjiu* 教育发展研究, vol. 33, no. 10, 2014, pp. 39–44.
 
-[^11]: 廖其发.新中国70年义务教育的发展历程与成就——兼及普及教育[J].西南大学学报(社会科学版),2019,45(5):5-13+197.
+[^11]: Liao Qifa 廖其发. “Xin Zhongguo 70 nian yiwu jiaoyu de fazhan licheng yu chengjiu—jianji puji jiaoyu 新中国70年义务教育的发展历程与成就—兼及普及教育 [Seventy Years of Compulsory Education in New China: Development and Achievements, with Reference to Universal Education].” *Xinan daxue xuebao (shehui kexue ban)* 西南大学学报(社会科学版), vol. 45, no. 5, 2019, pp. 5–13, 197.
 
-[^12]: 朱贻庭.现代家庭伦理与传统亲子、夫妻伦理的现代价值[J].华东师范大学学报(哲学社会科学版),1998,(2):20-24+32.
+[^12]: Zhu Yiting 朱贻庭. “Xiandai jiating lunli yu chuantong qinzi, fuqi lunli de xiandai jiazhi 现代家庭伦理与传统亲子、夫妻伦理的现代价值 [Modern Family Ethics and the Modern Value of Traditional Parent–Child and Marital Ethics].” *Huadong shifan daxue xuebao (zhexue shehui kexue ban)* 华东师范大学学报(哲学社会科学版), no. 2, 1998, pp. 20–24, 32.
 
-[^13]: 周飞舟.一本与一体：中国社会理论的基础[J].社会,2021,41(4):1-29.
+[^13]: Zhou Feizhou 周飞舟. “Yiben yu yiti: Zhongguo shehui lilun de jichu 一本与一体：中国社会理论的基础 [One Root and One Body: The Foundations of Chinese Social Theory].” *Shehui* 社会, vol. 41, no. 4, 2021, pp. 1–29.
 
-[^14]: 王亚晶. 伦理规训到德性共生：儿童群像重构与教育范式转型[J]. 当代教育科学,2025,(1):11-17.
+[^14]: Wang Yajing 王亚晶. “Lunli guixun dao dexing gongsheng: ertong qunxiang chonggou yu jiaoyu fanshi zhuanxing 伦理规训到德性共生：儿童群像重构与教育范式转型 [From Ethical Discipline to Virtuous Coexistence: Reconstructing Images of Children and the Transformation of Educational Paradigms].” *Dangdai jiaoyu kexue* 当代教育科学, no. 1, 2025, pp. 11–17.
 
-[^15]: 倪春霞.回顾历程 把握脉络 不断完善困境儿童服务保障体系[N]. 中国社会报，2026-02-02(1).
+[^15]: Ni Chunxia 倪春霞. “Huigu licheng bawo mailuo buduan wanshan kunjing ertong fuwu baozhang tixi 回顾历程 把握脉络 不断完善困境儿童服务保障体系 [Reviewing the Course, Grasping the Thread, and Continuously Improving the Service and Protection System for Children in Difficulty].” *Zhongguo shehui bao* 中国社会报, 2 Feb. 2026, p. 1.
 
-[^16]: 中华人民共和国家庭教育促进法,2021. http://www.moe.gov.cn/jyb\_sjzl/sjzl\_zcfg/zcfg\_qtxgfl/202110/t20211025\_574749.html
+[^16]: *Zhonghua renmin gongheguo jiating jiaoyu cujin fa* 中华人民共和国家庭教育促进法 [*Family Education Promotion Law of the People’s Republic of China*]. 2021, http://www.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_qtxgfl/202110/t20211025_574749.html.
 
-[^17]: 张卉研.图解微行为[M]，北京：北京联合出版公司，2017. https://book.qq.com/book-read/33810262/111
+[^17]: Zhang Huiyan 张卉研. *Tujie wei xingwei* 图解微行为 [*Micro-Behaviours Illustrated*]. Beijing Lianhe Chuban Gongsi, 2017, https://book.qq.com/book-read/33810262/111.
 
-[^18]: (美)玛格丽特·米德.文化与承诺:一项有关代沟问题的研究[M].周晓虹，周怡译.石家庄:河北人民出版社，1987：7.
+[^18]: Mead, Margaret 玛格丽特·米德. *Wenhua yu chengnuo: yixiang youguan daigou wenti de yanjiu* 文化与承诺：一项有关代沟问题的研究 [*Culture and Commitment: A Study of the Generation Gap*]. Translated by Zhou Xiaohong 周晓虹 and Zhou Yi 周怡, Hebei Renmin Chubanshe, 1987, p. 7.
 
-[^19]: 王天夫,王飞,唐有财,等.土地集体化与农村传统大家庭的结构转型[J].中国社会科学,2015,(2):41-60+203.
+[^19]: Wang Tianfu 王天夫, et al. “Tudi jitihua yu nongcun chuantong dajiating de jiegou zhuanxing 土地集体化与农村传统大家庭的结构转型 [Land Collectivization and the Structural Transformation of the Traditional Rural Extended Family].” *Zhongguo shehui kexue* 中国社会科学, no. 2, 2015, pp. 41–60, 203.
 
-[^20]: 徐安琪. 家庭结构与代际关系研究— — 以上海为例的实证分析[J]. 江苏社会科学,2001,(2):150-154.
+[^20]: Xu Anqi 徐安琪. “Jiating jiegou yu daiji guanxi yanjiu—yi Shanghai wei li de shizheng fenxi 家庭结构与代际关系研究— — 以上海为例的实证分析 [Family Structure and Intergenerational Relations: An Empirical Analysis of Shanghai].” *Jiangsu shehui kexue* 江苏社会科学, no. 2, 2001, pp. 150–154.
 
-[^21]: (美)玛格丽特·米德.文化与承诺:一项有关代沟问题的研究[M].周晓虹，周怡译.石家庄:河北人民出版社，1987：93
+[^21]: Mead, Margaret 玛格丽特·米德. *Wenhua yu chengnuo: yixiang youguan daigou wenti de yanjiu* 文化与承诺：一项有关代沟问题的研究 [*Culture and Commitment: A Study of the Generation Gap*]. Translated by Zhou Xiaohong 周晓虹 and Zhou Yi 周怡, Hebei Renmin Chubanshe, 1987, p. 93.
 
-[^22]: 黄润龙.中国独生子女:数量、结构及风险[J].南京人口管理干部学院学报,2009,(1):5-10.
+[^22]: Huang Runlong 黄润龙. “Zhongguo dusheng zinü: shuliang, jiegou ji fengxian 中国独生子女:数量、结构及风险 [China’s Only Children: Numbers, Structure and Risks].” *Nanjing renkou guanli ganbu xueyuan xuebao* 南京人口管理干部学院学报, no. 1, 2009, pp. 5–10.
 
-[^23]: 许仲琳.封神演义[M].成都，天地出版社，2019:71.
+[^23]: Xu Zhonglin 许仲琳. *Fengshen yanyi* 封神演义 [*The Investiture of the Gods*]. Tiandi Chubanshe, 2019, p. 71.
 
-[^24]: 许仲琳.封神演义[M].成都，天地出版社，2019:79.
+[^24]: Xu Zhonglin 许仲琳. *Fengshen yanyi* 封神演义 [*The Investiture of the Gods*]. Tiandi Chubanshe, 2019, p. 79.
 
-[^25]: 许仲琳.封神演义[M].成都，天地出版社，2019:71.
+[^25]: Xu Zhonglin 许仲琳. *Fengshen yanyi* 封神演义 [*The Investiture of the Gods*]. Tiandi Chubanshe, 2019, p. 71.
 
-[^26]: 刘捷玉,王国辉.中国城市居民的童年生活与儿童价值变迁：来自三代人的缩影[J].开放时代,2024,(4):10-11+184-197.
+[^26]: Liu Jieyu 刘捷玉, and Wang Guohui 王国辉. “Zhongguo chengshi jumin de tongnian shenghuo yu ertong jiazhi bianqian: laizi sandairen de suoying 中国城市居民的童年生活与儿童价值变迁：来自三代人的缩影 [Childhood and the Changing Value of Children among Chinese Urban Residents: A Microcosm of Three Generations].” *Kaifang shidai* 开放时代, no. 4, 2024, pp. 10–11, 184–197.
 
-[^27]: Fengshu Liu, “The Rise of the ‘Priceless’ Child in China,” Comparative Education Review, Vol. 60, No. 1, (2016), pp. 105-130.
+[^27]: Liu, Fengshu. “The Rise of the ‘Priceless’ Child in China.” *Comparative Education Review*, vol. 60, no. 1, 2016, pp. 105–130.
 
-[^28]: (加)桑德拉·切卡莱丽，(加)诺兰·怀特.心理学最佳入门(第五版)[M].周仁来译.北京：中国纺织出版社，2021. https://weread.qq.com/web/reader/5ac32180727950015ac8cc6k2a3327002582a38a4a932bf
+[^28]: Ciccarelli, Saundra K. 桑德拉·切卡莱丽, and J. Noland White 诺兰·怀特. *Xinlixue zuijia rumen (di wu ban)* 心理学最佳入门（第五版） [*The Best Introduction to Psychology*, 5th ed.]. Translated by Zhou Renlai 周仁来, Zhongguo Fangzhi Chubanshe, 2021, https://weread.qq.com/web/reader/5ac32180727950015ac8cc6k2a3327002582a38a4a932bf.
 
-[^px1]: 鲁迅(署名唐俟).我们现在怎样做父亲[J].新青年,1919,6(6).
+[^px1]: Lu Xun 鲁迅 [Tang Si 唐俟]. “Women xianzai zenyang zuo fuqin 我们现在怎样做父亲 [How Should We Be Fathers Today].” *Xin qingnian* 新青年, vol. 6, no. 6, 1919.
 
-[^px2]: 许仲琳.封神演义[M].成都，天地出版社，2019:74.
+[^px2]: Xu Zhonglin 许仲琳. *Fengshen yanyi* 封神演义 [*The Investiture of the Gods*]. Tiandi Chubanshe, 2019, p. 74.

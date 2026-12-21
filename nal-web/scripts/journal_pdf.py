@@ -45,25 +45,27 @@ def main():
             meta = yaml.safe_load(f.read_text(encoding="utf-8").split("---", 2)[1])
             if meta.get("sample") or (only and meta["slug"] != only):
                 continue
-            jobs.append((vol, meta))
+            jobs.append((vol, meta, "zh"))
+            if (vdir / "articles" / "en" / f"{meta['slug']}.md").exists():
+                jobs.append((vol, meta, "en"))
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         page = browser.new_page()
-        for vol, meta in jobs:
+        for vol, meta, lang in jobs:
             slug, n = meta["slug"], vol["number"]
-            url = f"http://127.0.0.1:{port}/journal/v{n}/{slug}/?lang=zh"
+            url = f"http://127.0.0.1:{port}/journal/v{n}/{slug}/?lang={lang}"
             page.goto(url, wait_until="networkidle")
             page.evaluate("""async () => {
                 document.querySelectorAll('img[loading=lazy]').forEach(i => i.loading = 'eager');
                 await Promise.all([...document.images].map(i => i.complete ? 1 : new Promise(r => { i.onload = i.onerror = r; })));
             }""")
             header = (f'<div style="width:100%;font-size:8px;color:#6d655b;padding:0 20mm;display:flex;justify-content:space-between;'
-                      f'font-family:Noto Serif CJK SC,serif"><span>{j["title"]["zh"]} · {j["title"]["en"]}</span>'
-                      f'<span>{vol["label"]["zh"]}</span></div>')
+                      f'font-family:Noto Serif CJK SC,serif"><span>{(j["title"]["zh"] + " · ") if lang == "zh" else ""}{j["title"]["en"]}</span>'
+                      f'<span>{vol["label"][lang]}</span></div>')
             footer = (f'<div style="width:100%;font-size:8px;color:#6d655b;padding:0 20mm;display:flex;justify-content:space-between;'
                       f'font-family:Noto Serif CJK SC,serif"><span>{base}/v{n}/{slug}/</span>'
                       f'<span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>')
-            out = SRC / "volumes" / str(n) / "media" / slug / f"{slug}.pdf"
+            out = SRC / "volumes" / str(n) / "media" / slug / (f"{slug}.pdf" if lang == "zh" else f"{slug}.en.pdf")
             out.parent.mkdir(parents=True, exist_ok=True)
             page.pdf(path=str(out), format="A4", print_background=True, display_header_footer=True,
                      header_template=header, footer_template=footer,

@@ -76,6 +76,10 @@ table.mastinfo th { width: 34%; color: var(--muted); font-weight: 500; }
 .art { max-width: 760px; }
 .at-zh { font: 700 30px/1.45 var(--serif-zh); margin: 0; }
 .at-en { font: italic 19px/1.5 var(--serif-en); color: var(--muted); margin-top: 8px; }
+.at-en-main { font: 700 29px/1.35 var(--serif-en); }
+.lang-en .jt-en { font: 700 34px/1.25 var(--serif-en); color: var(--ink); margin-top: 0; }
+.lang-en .t-zh { font-family: var(--serif-en); }
+.lang-en .body { font-family: var(--serif-en); line-height: 1.8; }
 .authors { margin-top: 18px; font-size: 17px; display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .authors sup, .affs sup { color: var(--accent); font-size: 11px; }
 .orcid { font: 11px var(--sans); background: #a6ce39; color: #fff; padding: 1px 5px; border-radius: 3px; }

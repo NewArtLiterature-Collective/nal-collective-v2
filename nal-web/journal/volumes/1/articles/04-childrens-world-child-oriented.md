@@ -56,6 +56,38 @@ works_cited:
 - Zhu Ziqiang 朱自强. *Zhongguo ertong wenxue yu xiandaihua jincheng* 中国儿童文学与现代化进程 [*Chinese Children’s Literature and the Process of Modernization*]. Zhejiang Shaonian Ertong Chubanshe, 2000.
 - Zhu Ziqiang 朱自强. “Lun ‘ertong benwei’ lun de helixing he shijian xiaoyong 论“儿童本位”论的合理性和实践效用 [On the Rationality and Practical Efficacy of the ‘Child-Centred’ Theory].” *Zhongguo haiyang daxue xuebao (shehui kexue ban)* 中国海洋大学学报(社会科学版), no. 3, 2014.
 - 'Zuo Yuhe 左玉河. “Cong ‘gaizheng shuo’ dao ‘feijiu li’—yangli jiqi jieri zai minguo shiqi de yanbian 从“改正朔”到“废旧历”——阳历及其节日在民国时期的演变 [From ‘Reforming the Calendar’ to ‘Abolishing the Old Calendar’: The Solar Calendar and Its Festivals in the Republican Era].” *Minjian wenhua luntan* 民间文化论坛, no. 2, 2005.'
+works_cited_en:
+- 'Asano Noriko. *Zhongri xiandai ertong wenxue fasheng qi pingxing bijiao yanjiu—yi Zhongguo Ertong shijie yu Riben Akai tori wei hexin* [*A Parallel Comparative Study of the Formative Periods of Modern Chinese and Japanese Children’s Literature: Centred on China’s Children’s World and Japan’s Akai Tori*]. 2008. Beijing Shifan Daxue, Dissertation.'
+- Chen Bochui. *Ertong wenxue jianlun* [*A Brief Introduction to Children’s Literature*]. Changjiang Wenyi Chubanshe, 1982.
+- 'Hu Xiaolian. *Minguo shiqi xiaoxue kewai duwu zhong de ertong qimeng sixiang ji dangxia qishi yanjiu—yi Ertong shijie (1922–1927) wei duixiang* [*Ideas of Enlightening Children in Republican-Era Extracurricular Readers for Primary Schools and Their Present Relevance: The Case of Children’s World (1922–1927)*]. 2022. Hangzhou Shifan Daxue, Dissertation.'
+- Jiang Feng. *Zhongguo ertong wenxueshi* [*A History of Chinese Children’s Literature*]. Huadong Shifan Daxue Chubanshe, 2018.
+- 'Li Jing, and Chang Zeyu. “Zai xiangxiang yu shijian zhijian de meijie—kangzhan qianxi minguo ertong kanwu de shenfen goujian kaocha [Media between Imagination and Practice: Identity Construction in Republican Children’s Periodicals on the Eve of the War of Resistance].” *Xiandai chuanbo (Zhongguo chuanmei daxue xuebao)*, no. 2, 2021.'
+- 'Li Lifang. “Yu tongnian duihua—lun ertong wenxue de zhuti jianxing [In Dialogue with Childhood: On Intersubjectivity in Children’s Literature].” *Lanzhou daxue xuebao*, no. 1, 2005.'
+- Li Linjing. *Ertong shijie zazhi tanxi (1922–1941 nian)* [*An Analysis of the Magazine Children’s World (1922–1941)*]. 2014. Jilin Daxue, Dissertation.
+- Liu Xuyuan. “‘Zhanzheng zhong de haizi’ he ‘haizi de zhanzheng’ [‘Children in War’ and ‘Children’s War’].” *Dongwu xueshu*, no. 4, 2013.
+- 'Lu Yang. “Chuangshang ruhe kejian: Xiao Hong xiaoshuo yu ruoxiao zhe de zhanshi qinggan jingyan [How Trauma Becomes Visible: Xiao Hong’s Fiction and the Wartime Emotional Experience of the Weak].” *Funü yanjiu luncong*, no. 6, 2023.'
+- 'Mi, A. L. “Pedagogical Engines: Train Anthropomorphism in 1930s Chinese Children’s Magazines.” *Modern Chinese Literature and Culture*, vol. 36, no. 2, 2024, pp. 217–246.'
+- Peng Siyuan. “Tonghua niren tanyuan [On the Origins of Personification in Fairy Tales].” *Chongqing jiaoyu xueyuan xuebao*, vol. 16, no. 1, 2003.
+- Shangwu Yinshuguan Shanhou Banshichu. *Shanghai Shangwu Yinshuguan bei huiji* [*A Record of the Destruction of the Commercial Press in Shanghai*]. Shangwu Yinshuguan, 2016.
+- Tan Fengxia. *20 shiji chu Zhongguo ertong wenxue de shenmei jincheng (1903—1927)* [*The Aesthetic Development of Chinese Children’s Literature in the Early Twentieth Century (1903–1927)*]. 2002. Nanjing Shifan Daxue, Dissertation.
+- Wang Aisong. “Lun sanshi niandai sanwen sanpai [On Three Schools of Prose in the 1930s].” *Zhongguo xiandai wenxue yanjiu congkan*, no. 2, 1996.
+- Wang Quangen. *Minguo ertong wenxue wenlun jiping* [*Selected Republican-Era Writings on Children’s Literature, with Commentary*]. Xiwang Chubanshe, 2015.
+- Wang Quangen. *Zhongguo xiandai ertong wenxue wenlun xuan* [*Selected Modern Chinese Writings on Children’s Literature*]. Guangxi Renmin Chubanshe, 1989.
+- Wang Quangen. “Lüelun Wenxue Yanjiuhui de ‘ertong wenxue yundong’ [A Brief Discussion of the Literary Association’s ‘Children’s Literature Movement’].” *Guizhou shehui kexue*, no. 10, 1987.
+- 'Xin Ping, and Zhang Kun. “Zhengsu guanxi shiye xia de minguo ‘xinnian’ zhi zheng—yi Shenbao wei zhongxin [The Republican-Era Debate over the ‘New Year’ from the Perspective of Politics and Custom: Centred on Shenbao].” *Jiangsu shehui kexue*, no. 2, 2014.'
+- 'Xu Lanjun. *Ertong yu zhanzheng: guozu, jiaoyu ji dazhong wenhua* [*Children and War: Nation, Education and Mass Culture*]. Beijing Daxue Chubanshe, 2015.'
+- Xu Yungen. “Shanghai Shangwu Yinshuguan bei zha jishi [A Factual Account of the Bombing of the Commercial Press in Shanghai].” *Shanghai gemingshi ziliao yu yanjiu*, 2014.
+- Yang Weitong. *Xu Yingchang zhubian shiqi Ertong shijie de ertong wenxue guan lishi liubian yanjiu* [*The Evolution of Ideas of Children’s Literature in Children’s World under the Editorship of Xu Yingchang*]. 2021. Ha’erbin Shifan Daxue, Dissertation.
+- Zhai Yihan. *Ertong shijie zazhi zhong de Zhongguo xiangxiang yu guomin gaizao* [*Imagining China and Reforming Citizens in the Magazine Children’s World*]. 2023. Nankai Daxue, Dissertation.
+- Zhang Guolong. “Lun bainian Zhongguo ertong wenxue wenti yanjin de jiazhi suqiu [On the Value Claims in the Evolution of Genres in a Century of Chinese Children’s Literature].” *Hunan shifan daxue shehui kexue xuebao*, no. 2, 2025.
+- 'Zhang Mei. *Ling yizhong xiandaixing suqiu—1875–1937 ertong wenxue zhong de tuxiang xushi* [*Another Claim to Modernity: Visual Narrative in Children’s Literature, 1875–1937*]. 2011. Shandong Shifan Daxue, Dissertation.'
+- 'Zhang Renfeng. “Wei guonan xisheng, wei wenhua fendou: kangri shiqi de Shangwu Yinshuguan [Sacrifice for the Nation, Struggle for Culture: The Commercial Press during the War of Resistance against Japan].” *Shangwu Yinshuguan yibainian* [*A Hundred Years of the Commercial Press*], Shangwu Yinshuguan, 1997.'
+- 'Zheng Zijing. *Zhongguo xiandai ertong de faxian yu faming: Wenxue Yanjiuhui ‘ertong wenxue yundong’ yanjiu* [*The Discovery and Invention of the Modern Chinese Child: The Literary Association’s ‘Children’s Literature Movement’*]. 2022. Suzhou Daxue, Dissertation.'
+- Zhou Zuoren, and Liu Xuyuan. *Zhou Zuoren lun ertong wenxue* [*Zhou Zuoren on Children’s Literature*]. Haitun Chubanshe, 2012.
+- Zhu Dingyuan. “Ertong wenxue gailun [An Introduction to Children’s Literature].” *Minguo shiqi de ertong wenxue yanjiu* [*Children’s Literature Studies in the Republican Era*], edited by Wang Quangen, Xiwang Chubanshe, 2020.
+- Zhu Ziqiang. *Zhongguo ertong wenxue yu xiandaihua jincheng* [*Chinese Children’s Literature and the Process of Modernization*]. Zhejiang Shaonian Ertong Chubanshe, 2000.
+- Zhu Ziqiang. “Lun ‘ertong benwei’ lun de helixing he shijian xiaoyong [On the Rationality and Practical Efficacy of the ‘Child-Centred’ Theory].” *Zhongguo haiyang daxue xuebao (shehui kexue ban)*, no. 3, 2014.
+- 'Zuo Yuhe. “Cong ‘gaizheng shuo’ dao ‘feijiu li’—yangli jiqi jieri zai minguo shiqi de yanbian [From ‘Reforming the Calendar’ to ‘Abolishing the Old Calendar’: The Solar Calendar and Its Festivals in the Republican Era].” *Minjian wenhua luntan*, no. 2, 2005.'
 ---
 ## 一、《儿童世界》与“儿童本位”论的历史实践
 
@@ -305,69 +337,69 @@ works_cited:
 
 
 
-[^1]: “缩小的成人”这一表述取自郑振铎于1934年5月20日《大公报》发表的《儿童读物问题》一文：“把‘成人’的读物全盘地喂给了儿童，那是不合理的；即把它们‘缩小’了给儿童，也还是不合理的。我们应该明白儿童并不是‘缩小’的成人。”王泉根. 民国儿童文学文论辑评: 上[M]. 太原: 希望出版社, 2015: 131.
+[^1]: ‘Suoxiao De Chengren’ Zhe Yi Biaoshu Quzi Zheng Zhenduo Yu 1934 Nian 5 Yue 20 Ri Dagongbao Fabiao De Ertong Duwu Wenti Yiwen: ‘Ba ‘Chengren’ De Duwu Quanpan Di Weigei Le Ertong “缩小的成人”这一表述取自郑振铎于1934年5月20日《大公报》发表的《儿童读物问题》一文：“把‘成人’的读物全盘地喂给了儿童, et al. *Minguo ertong wenxue wenlun jiping: shang* 民国儿童文学文论辑评: 上. Xiwang Chubanshe, 2015, p. 131.
 
-[^2]: 郑姿靓. 中国现代儿童的发现与发明：文学研究会“儿童文学运动”研究[D]. 苏州: 苏州大学, 2022.
+[^2]: Zheng Zijing 郑姿靓. *Zhongguo xiandai ertong de faxian yu faming: Wenxue Yanjiuhui ‘ertong wenxue yundong’ yanjiu* 中国现代儿童的发现与发明：文学研究会“儿童文学运动”研究 [*The Discovery and Invention of the Modern Chinese Child: The Literary Association’s ‘Children’s Literature Movement’*]. 2022. Suzhou Daxue, Dissertation.
 
-[^3]: 王泉根. 略论文学研究会的“儿童文学运动”[J]. 贵州社会科学, 1987(10).
+[^3]: Wang Quangen 王泉根. “Lüelun Wenxue Yanjiuhui de ‘ertong wenxue yundong’ 略论文学研究会的“儿童文学运动” [A Brief Discussion of the Literary Association’s ‘Children’s Literature Movement’].” *Guizhou shehui kexue* 贵州社会科学, no. 10, 1987.
 
-[^4]: 王泉根. 中国现代儿童文学文论选[M]. 南宁: 广西人民出版社, 1989: 69.
+[^4]: Wang Quangen 王泉根. *Zhongguo xiandai ertong wenxue wenlun xuan* 中国现代儿童文学文论选 [*Selected Modern Chinese Writings on Children’s Literature*]. Guangxi Renmin Chubanshe, 1989, p. 69.
 
-[^5]: 郑振铎. 《儿童世界》宣言[M]//王泉根. 中国现代儿童文学文论选. 南宁: 广西人民出版社, 1989: 65.
+[^5]: Zheng Zhenduo 郑振铎. “Ertong shijie Xuan Yan 《儿童世界》宣言.” *Zhongguo xiandai ertong wenxue wenlun xuan* 中国现代儿童文学文论选 [*Selected Modern Chinese Writings on Children’s Literature*], edited by Wang Quangen 王泉根, Guangxi Renmin Chubanshe, 1989, p. 65.
 
-[^6]: 郑振铎. 第三卷的本志[J]. 儿童世界, 1922, 2(13).
+[^6]: Zheng Zhenduo 郑振铎. “Disanjuan de benzhi 第三卷的本志.” *Ertong shijie* 儿童世界, vol. 2, no. 13, 1922.
 
-[^7]: 郑振铎. 第三卷的本志[J]. 儿童世界, 1922, 2(13).
+[^7]: Zheng Zhenduo 郑振铎. “Disanjuan de benzhi 第三卷的本志.” *Ertong shijie* 儿童世界, vol. 2, no. 13, 1922.
 
-[^8]: 郑振铎. 中国儿童读物的分析[M]//王泉根. 民国儿童文学文论辑评: 上. 太原: 希望出版社, 2015: 470.
+[^8]: Zheng Zhenduo 郑振铎. “Zhongguo ertong duwu de fenxi 中国儿童读物的分析.” *Minguo ertong wenxue wenlun jiping: shang* 民国儿童文学文论辑评: 上, edited by Wang Quangen 王泉根, Xiwang Chubanshe, 2015, p. 470.
 
-[^9]: 蒋风. 中国儿童文学史[M]. 上海: 华东师范大学出版社, 2018.
+[^9]: Jiang Feng 蒋风. *Zhongguo ertong wenxueshi* 中国儿童文学史 [*A History of Chinese Children’s Literature*]. Huadong Shifan Daxue Chubanshe, 2018.
 
-[^10]: 朱自强. 中国儿童文学与现代化进程[M]. 杭州: 浙江少年儿童出版社, 2000: 6.
+[^10]: Zhu Ziqiang 朱自强. *Zhongguo ertong wenxue yu xiandaihua jincheng* 中国儿童文学与现代化进程 [*Chinese Children’s Literature and the Process of Modernization*]. Zhejiang Shaonian Ertong Chubanshe, 2000, p. 6.
 
-[^11]: 郑振铎. 第三卷的本志[J]. 儿童世界, 1922, 2(13).
+[^11]: Zheng Zhenduo 郑振铎. “Disanjuan de benzhi 第三卷的本志.” *Ertong shijie* 儿童世界, vol. 2, no. 13, 1922.
 
-[^12]: 郑振铎. 第三卷的本志[J]. 儿童世界, 1922, 2(13).
+[^12]: Zheng Zhenduo 郑振铎. “Disanjuan de benzhi 第三卷的本志.” *Ertong shijie* 儿童世界, vol. 2, no. 13, 1922.
 
-[^13]: 郑振铎. 儿童文学的教授法[J]. 福建论坛(文史哲版), 1984(2).
+[^13]: Zheng Zhenduo 郑振铎. “Ertong wenxue de jiaoshoufa 儿童文学的教授法.” *Fujian luntan (Wen Shizhe ban)* 福建论坛(文史哲版), no. 2, 1984.
 
-[^14]: 郑振铎. 儿童文学的教授法[J]. 福建论坛(文史哲版), 1984(2).
+[^14]: Zheng Zhenduo 郑振铎. “Ertong wenxue de jiaoshoufa 儿童文学的教授法.” *Fujian luntan (Wen Shizhe ban)* 福建论坛(文史哲版), no. 2, 1984.
 
-[^15]: 郑姿靓. 中国现代儿童的发现与发明：文学研究会“儿童文学运动”研究[D]. 苏州: 苏州大学, 2022.
+[^15]: Zheng Zijing 郑姿靓. *Zhongguo xiandai ertong de faxian yu faming: Wenxue Yanjiuhui ‘ertong wenxue yundong’ yanjiu* 中国现代儿童的发现与发明：文学研究会“儿童文学运动”研究 [*The Discovery and Invention of the Modern Chinese Child: The Literary Association’s ‘Children’s Literature Movement’*]. 2022. Suzhou Daxue, Dissertation.
 
-[^16]: 郑姿靓. 中国现代儿童的发现与发明：文学研究会“儿童文学运动”研究[D]. 苏州: 苏州大学, 2022.
+[^16]: Zheng Zijing 郑姿靓. *Zhongguo xiandai ertong de faxian yu faming: Wenxue Yanjiuhui ‘ertong wenxue yundong’ yanjiu* 中国现代儿童的发现与发明：文学研究会“儿童文学运动”研究 [*The Discovery and Invention of the Modern Chinese Child: The Literary Association’s ‘Children’s Literature Movement’*]. 2022. Suzhou Daxue, Dissertation.
 
-[^17]: 徐兰君. 儿童与战争：国族、教育及大众文化[M]. 北京: 北京大学出版社, 2015:7.
+[^17]: Xu Lanjun 徐兰君. *Ertong yu zhanzheng: guozu, jiaoyu ji dazhong wenhua* 儿童与战争：国族、教育及大众文化 [*Children and War: Nation, Education and Mass Culture*]. Beijing Daxue Chubanshe, 2015, p. 7.
 
-[^18]: 翟翊含. 《儿童世界》杂志中的中国想象与国民改造[D]. 天津: 南开大学, 2023.
+[^18]: Zhai Yihan 翟翊含. *Ertong shijie zazhi zhong de Zhongguo xiangxiang yu guomin gaizao* 《儿童世界》杂志中的中国想象与国民改造 [*Imagining China and Reforming Citizens in the Magazine Children’s World*]. 2023. Nankai Daxue, Dissertation.
 
-[^19]: 徐兰君. 儿童与战争：国族、教育及大众文化[M]. 北京: 北京大学出版社, 2015:4.
+[^19]: Xu Lanjun 徐兰君. *Ertong yu zhanzheng: guozu, jiaoyu ji dazhong wenhua* 儿童与战争：国族、教育及大众文化 [*Children and War: Nation, Education and Mass Culture*]. Beijing Daxue Chubanshe, 2015, p. 4.
 
-[^20]: 徐兰君. 儿童与战争：国族、教育及大众文化[M]. 北京: 北京大学出版社, 2015:8.
+[^20]: Xu Lanjun 徐兰君. *Ertong yu zhanzheng: guozu, jiaoyu ji dazhong wenhua* 儿童与战争：国族、教育及大众文化 [*Children and War: Nation, Education and Mass Culture*]. Beijing Daxue Chubanshe, 2015, p. 8.
 
-[^21]: 郑振铎. 儿童文学读物问题[M]//王泉根. 民国儿童文学文论辑评·上. 太原: 希望出版社, 2015: 132.
+[^21]: Zheng Zhenduo 郑振铎. “Ertong wenxue duwu wenti 儿童文学读物问题.” *Minguo ertong wenxue wenlun jiping shang* 民国儿童文学文论辑评·上, edited by Wang Quangen 王泉根, Xiwang Chubanshe, 2015, p. 132.
 
 [^22]: 编辑者话[J]. 儿童世界, 1934, 33(4).
 
 [^23]: “作为修辞学的拟人，是把非人的一切物质客观存在，或作为意识形态的一切精神现象，当成人来描摹的一种修辞手段。既然属修辞范畴，拟人的表现形态必然是只言片语，而与文章或文学作品的整体没有必然联系。”见彭斯远. 童话拟人探源[J]. 重庆教育学院学报, 2003, 16(1).
 
-[^24]: 彭斯远. 童话拟人探源[J]. 重庆教育学院学报, 2003, 16(1).
+[^24]: Peng Siyuan 彭斯远. “Tonghua niren tanyuan 童话拟人探源 [On the Origins of Personification in Fairy Tales].” *Chongqing jiaoyu xueyuan xuebao* 重庆教育学院学报, vol. 16, no. 1, 2003.
 
-[^25]: 彭斯远. 童话拟人探源[J]. 重庆教育学院学报, 2003, 16(1).
+[^25]: Peng Siyuan 彭斯远. “Tonghua niren tanyuan 童话拟人探源 [On the Origins of Personification in Fairy Tales].” *Chongqing jiaoyu xueyuan xuebao* 重庆教育学院学报, vol. 16, no. 1, 2003.
 
-[^26]: 陈伯吹. 儿童文学简论[M]. 武汉: 长江文艺出版社, 1982.
+[^26]: Chen Bochui 陈伯吹. *Ertong wenxue jianlun* 儿童文学简论 [*A Brief Introduction to Children’s Literature*]. Changjiang Wenyi Chubanshe, 1982.
 
-[^27]: 赵侣青, 徐迥千. 儿童文学研究[M]//王泉根. 民国时期的儿童文学研究. 太原: 希望出版社, 2020: 383.
+[^27]: Zhao Lüqing 赵侣青, and Xu Jiongqian 徐迥千. “Ertong wenxue yanjiu 儿童文学研究.” *Minguo shiqi de ertong wenxue yanjiu* 民国时期的儿童文学研究 [*Children’s Literature Studies in the Republican Era*], edited by Wang Quangen 王泉根, Xiwang Chubanshe, 2020, p. 383.
 
-[^28]: MI A L. Pedagogical engines: train anthropomorphism in 1930s Chinese children’s magazines[J]. Modern Chinese Literature and Culture, 2024, 36(2): 217-246.
+[^28]: Mi, A. L. “Pedagogical Engines: Train Anthropomorphism in 1930s Chinese Children’s Magazines.” *Modern Chinese Literature and Culture*, vol. 36, no. 2, 2024, pp. 217–246.
 
-[^29]: MI A L. Pedagogical engines: train anthropomorphism in 1930s Chinese children’s magazines[J]. Modern Chinese Literature and Culture, 2024, 36(2): 217-246.
+[^29]: Mi, A. L. “Pedagogical Engines: Train Anthropomorphism in 1930s Chinese Children’s Magazines.” *Modern Chinese Literature and Culture*, vol. 36, no. 2, 2024, pp. 217–246.
 
 [^30]: 新火车头的歌[J]. 儿童世界, 1934, 34(11).
 
 [^31]: 火车头夜谈话[J]. 儿童世界, 1937, 38(2).
 
-[^32]: MI A L. Pedagogical engines: train anthropomorphism in 1930s Chinese children’s magazines[J]. Modern Chinese Literature and Culture, 2024, 36(2): 217-246.
+[^32]: Mi, A. L. “Pedagogical Engines: Train Anthropomorphism in 1930s Chinese Children’s Magazines.” *Modern Chinese Literature and Culture*, vol. 36, no. 2, 2024, pp. 217–246.
 
 [^33]: 衣家四弟兄[J]. 儿童世界, 1923, 8(3).
 
@@ -377,31 +409,31 @@ works_cited:
 
 [^36]: 新年哥哥的庆祝会[J]. 儿童世界, 1931, 27(1).
 
-[^37]: 谈凤霞. 20世纪初中国儿童文学的审美进程（1903—1927）[D]. 南京: 南京师范大学, 2002.
+[^37]: Tan Fengxia 谈凤霞. *20 shiji chu Zhongguo ertong wenxue de shenmei jincheng (1903—1927)* 20世纪初中国儿童文学的审美进程（1903—1927） [*The Aesthetic Development of Chinese Children’s Literature in the Early Twentieth Century (1903–1927)*]. 2002. Nanjing Shifan Daxue, Dissertation.
 
 [^38]: 《儿童世界》对插图的重视贯穿始终，早期例如：1922年第2卷第13期末所载《第三卷的本志》宣布编例的变更，第四条为“图画较前加多，每期并加彩色的图画两幅以上”；同年第3卷第4期刊登的《儿童世界社特别启示》：“增加彩色插图。除封面外，封面里页亦改为彩图。书中还有彩色插图两幅，俱是极美丽极有趣味的”；1923年第8卷第13期《明年的儿童世界》：“彩色插画和单色插画也加多。…逢着每卷的第一期，我们附送彩色画一大张”。至徐应昶主编时期，1925年第14卷1期为“图画特刊”，不仅与情节相配的插画更加密集，还增加了与绘画艺术相关的内容；1926年第18卷25期“动物特刊号”预告：“有极美丽的彩色封面和许多悦目的插画”。除此之外，与《儿童世界》相关的推介语也常提及插图一事，如徐应昶引申报民国十一年一月十三日“书报介绍”栏所载：“儿童世界为商务印书馆最近出版之一种周刊，内容极饶兴趣，并插有极多极美的图画，甚合儿童心理。”
 
-[^39]: 张梅. 另一种现代性诉求——1875-1937儿童文学中的图像叙事[D]. 济南: 山东师范大学, 2011.
+[^39]: Zhang Mei 张梅. *Ling yizhong xiandaixing suqiu—1875–1937 ertong wenxue zhong de tuxiang xushi* 另一种现代性诉求—1875-1937儿童文学中的图像叙事 [*Another Claim to Modernity: Visual Narrative in Children’s Literature, 1875–1937*]. 2011. Shandong Shifan Daxue, Dissertation.
 
 [^40]: 取消二十一条[J]. 儿童世界, 1927, 19(17).
 
-[^41]: 朱鼎元. 儿童文学概论[M]//王泉根. 民国时期的儿童文学研究. 太原: 希望出版社, 2020: 96.
+[^41]: Zhu Dingyuan 朱鼎元. “Ertong wenxue gailun 儿童文学概论 [An Introduction to Children’s Literature].” *Minguo shiqi de ertong wenxue yanjiu* 民国时期的儿童文学研究 [*Children’s Literature Studies in the Republican Era*], edited by Wang Quangen 王泉根, Xiwang Chubanshe, 2020, p. 96.
 
-[^42]: 朱鼎元. 儿童文学概论[M]//王泉根. 民国时期的儿童文学研究. 太原: 希望出版社, 2020: 97.
+[^42]: Zhu Dingyuan 朱鼎元. “Ertong wenxue gailun 儿童文学概论 [An Introduction to Children’s Literature].” *Minguo shiqi de ertong wenxue yanjiu* 民国时期的儿童文学研究 [*Children’s Literature Studies in the Republican Era*], edited by Wang Quangen 王泉根, Xiwang Chubanshe, 2020, p. 97.
 
-[^43]: 朱鼎元. 儿童文学概论[M]//王泉根. 民国时期的儿童文学研究. 太原: 希望出版社, 2020: 97.
+[^43]: Zhu Dingyuan 朱鼎元. “Ertong wenxue gailun 儿童文学概论 [An Introduction to Children’s Literature].” *Minguo shiqi de ertong wenxue yanjiu* 民国时期的儿童文学研究 [*Children’s Literature Studies in the Republican Era*], edited by Wang Quangen 王泉根, Xiwang Chubanshe, 2020, p. 97.
 
 [^44]: 编辑者话[J]. 儿童世界, 1925, 14(10).
 
 [^45]: 编辑者话[J]. 儿童世界, 1925, 14(1).
 
-[^46]: 胡小莲. 民国时期小学课外读物中的儿童启蒙思想及当下启示研究——以《儿童世界》（1922-1927）为对象[D]. 杭州: 杭州师范大学, 2022.
+[^46]: Hu Xiaolian 胡小莲. *Minguo shiqi xiaoxue kewai duwu zhong de ertong qimeng sixiang ji dangxia qishi yanjiu—yi Ertong shijie (1922–1927) wei duixiang* 民国时期小学课外读物中的儿童启蒙思想及当下启示研究—以《儿童世界》（1922-1927）为对象 [*Ideas of Enlightening Children in Republican-Era Extracurricular Readers for Primary Schools and Their Present Relevance: The Case of Children’s World (1922–1927)*]. 2022. Hangzhou Shifan Daxue, Dissertation.
 
-[^47]: 郑振铎. 儿童文学的教授法[J]. 福建论坛（文史哲版）, 1984(2).
+[^47]: Zheng Zhenduo 郑振铎. “Ertong wenxue de jiaoshoufa 儿童文学的教授法.” *Fujian luntan (Wen Shizhe ban)* 福建论坛（文史哲版）, no. 2, 1984.
 
-[^48]: 王人路. 儿童读物的分类与选择[M]//王泉根. 民国儿童文学文论辑评: 上. 太原: 希望出版社, 2015: 415.
+[^48]: Wang Renlu 王人路. “Ertong duwu de fenlei yu xuanze 儿童读物的分类与选择.” *Minguo ertong wenxue wenlun jiping: shang* 民国儿童文学文论辑评: 上, edited by Wang Quangen 王泉根, Xiwang Chubanshe, 2015, p. 415.
 
-[^49]: 1923年出版魏寿镛、周侯予编《儿童文学概论》“儿童文学的分类”一章中，于“童话”大类之下又分出“动植物故事”这一子类，认为其“叙述事实，本是科学的现象，科学的程序，但是不失文学的色彩和意味。”1924年朱鼎元在《儿童文学概论》中则将“故事”以下分为“神仙故事——神话，荒唐话”“实际生活故事——寓言，传记，小说，游记，笑话”与“科学的故事——物话”。1933年赵侣青、徐迥千合著《儿童文学研究》在第九章专门探讨“儿童文学与常识科的关系怎样”，亦提及“一部书而以常识标题，其内容充满理智，缺少思想、想象、情感等要素，其形式大抵为说明文，间有采用记叙及议论的笔法，亦多崇尚客观，不易引人人胜”，而为了改变儿童对此类作品不感兴趣的状况，则“惟有应用文学的手段，将是项书籍，重新编述，尽量掺入主观成分、使之经过一回儿童文学化”。王泉根.民国时期的儿童文学研究[M]. 太原: 希望出版社, 2020.
+[^49]: 1923 Nian Chuban Wei Shouyong 1923年出版魏寿镛, et al. *Minguo shiqi de ertong wenxue yanjiu* 民国时期的儿童文学研究 [*Children’s Literature Studies in the Republican Era*]. Xiwang Chubanshe, 2020.
 
 [^50]: 编辑者话[J]. 儿童世界, 1928, 22(2).
 
@@ -409,7 +441,7 @@ works_cited:
 
 [^52]: 暑假里的卫生[J]. 儿童世界, 1924, 11(1).
 
-[^53]: 王爱松. 论三十年代散文三派[J]. 中国现代文学研究丛刊, 1996(2).
+[^53]: Wang Aisong 王爱松. “Lun sanshi niandai sanwen sanpai 论三十年代散文三派 [On Three Schools of Prose in the 1930s].” *Zhongguo xiandai wenxue yanjiu congkan* 中国现代文学研究丛刊, no. 2, 1996.
 
 [^54]: 童子军是怎样的[J]. 儿童世界, 1924, 11(9).
 
@@ -419,21 +451,21 @@ works_cited:
 
 [^57]: 实行大兄弟主义的提案[J]. 儿童世界, 1924, 11(13).
 
-[^58]: 杨炜彤. 徐应昶主编时期《儿童世界》的儿童文学观历史流变研究[D]. 哈尔滨: 哈尔滨师范大学, 2021.
+[^58]: Yang Weitong 杨炜彤. *Xu Yingchang zhubian shiqi Ertong shijie de ertong wenxue guan lishi liubian yanjiu* 徐应昶主编时期《儿童世界》的儿童文学观历史流变研究 [*The Evolution of Ideas of Children’s Literature in Children’s World under the Editorship of Xu Yingchang*]. 2021. Ha’erbin Shifan Daxue, Dissertation.
 
 [^59]: 编辑者话[J]. 儿童世界, 1929, 23(11).
 
-[^60]: 张国龙. 论百年中国儿童文学文体演进的价值诉求[J]. 湖南师范大学社会科学学报, 2025(2).
+[^60]: Zhang Guolong 张国龙. “Lun bainian Zhongguo ertong wenxue wenti yanjin de jiazhi suqiu 论百年中国儿童文学文体演进的价值诉求 [On the Value Claims in the Evolution of Genres in a Century of Chinese Children’s Literature].” *Hunan shifan daxue shehui kexue xuebao* 湖南师范大学社会科学学报, no. 2, 2025.
 
-[^61]: 在中国现代儿童文学理论批评史上，已有学者针对“童话”与“儿童小说”在文体上的区别做出辨析。1948年9月出版的《儿童读物研究》上刊载金近所作文论，其中谈及儿童小说与童话、故事的差异。他这样定义儿童小说——“通过形象，刻画人物的性格和描写实际事物来发展故事”；童话则是“尽可以把故事中的事物夸大得超出自然的范围，诸如鸡鸭会说话，桌子要走路”；至于儿童故事，“只要把故事内容从头到尾平铺直叙地讲出来就行了”。通过三者之间的对比，我们可以简要提炼出儿童小说这一概念的构成要素：一是注重人物形象塑造，“要很细腻地刻画出人物的典型”；二是强调现实性，“取材于真实故事，并且和儿童所生存的这个世界有着很密切的关系”。与此同时，儿童小说作为一种“教育工具”，还包含着“使儿童读了犹如亲历其境”“儿童的感情往往随着小说中主人公的表现而起变化”“凭着极合情理而又极自然的感情来赢得儿童的信任”的读者期待，即通过召唤儿童的共情式代入，进而实现文本的教育意义。金近. 关于儿童小说[M]//王泉根. 民国儿童文学文论辑评·下. 太原: 希望出版社, 2015:770.
+[^61]: Zai Zhongguo Xiandai Ertong Wenxue Lilun Piping Shi Shang 在中国现代儿童文学理论批评史上, et al. “Guanyu ertong xiaoshuo 关于儿童小说.” *Minguo ertong wenxue wenlun jiping xia* 民国儿童文学文论辑评·下, edited by Wang Quangen 王泉根, Xiwang Chubanshe, 2015, p. 770.
 
-[^62]: 张国龙. 论百年中国儿童文学文体演进的价值诉求[J]. 湖南师范大学社会科学学报, 2025(2).
+[^62]: Zhang Guolong 张国龙. “Lun bainian Zhongguo ertong wenxue wenti yanjin de jiazhi suqiu 论百年中国儿童文学文体演进的价值诉求 [On the Value Claims in the Evolution of Genres in a Century of Chinese Children’s Literature].” *Hunan shifan daxue shehui kexue xuebao* 湖南师范大学社会科学学报, no. 2, 2025.
 
 [^63]: 经统计，1922年标为“童话”体裁的作品占比达到了25.1%，远超其他文体，由此可知《儿童世界》在创刊初期格外重视“童话”。浅野法子. 中日现代儿童文学发生期平行比较研究——以中国《儿童世界》与日本《赤鸟》为核心[D]. 北京: 北京师范大学, 2008.
 
-[^64]: 李林静. 《儿童世界》杂志探析（1922-1941年）[D]. 长春: 吉林大学, 2014.
+[^64]: Li Linjing 李林静. *Ertong shijie zazhi tanxi (1922–1941 nian)* 《儿童世界》杂志探析（1922-1941年） [*An Analysis of the Magazine Children’s World (1922–1941)*]. 2014. Jilin Daxue, Dissertation.
 
-[^65]: 杨炜彤. 徐应昶主编时期《儿童世界》的儿童文学观历史流变研究[D]. 哈尔滨: 哈尔滨师范大学, 2021.
+[^65]: Yang Weitong 杨炜彤. *Xu Yingchang zhubian shiqi Ertong shijie de ertong wenxue guan lishi liubian yanjiu* 徐应昶主编时期《儿童世界》的儿童文学观历史流变研究 [*The Evolution of Ideas of Children’s Literature in Children’s World under the Editorship of Xu Yingchang*]. 2021. Ha’erbin Shifan Daxue, Dissertation.
 
 [^66]: 你们痛吗？[J]. 儿童世界, 1925, 14(12).
 
@@ -441,17 +473,17 @@ works_cited:
 
 [^68]: 儿童世界新一百号纪念[J]. 儿童世界, 1936, 37(9).
 
-[^69]: 周作人. 关于儿童的书[M]//周作人, 刘绪源. 周作人论儿童文学. 北京: 海豚出版社, 2012:204.
+[^69]: Zhou Zuoren 周作人. “Guanyu ertong de shu 关于儿童的书.” *Zhou Zuoren lun ertong wenxue* 周作人论儿童文学 [*Zhou Zuoren on Children’s Literature*], edited by Zhou Zuoren 周作人 and Liu Xuyuan 刘绪源, Haitun Chubanshe, 2012, p. 204.
 
-[^70]: 朱自强. 论“儿童本位”论的合理性和实践效用[J]. 中国海洋大学学报(社会科学版), 2014(3).
+[^70]: Zhu Ziqiang 朱自强. “Lun ‘ertong benwei’ lun de helixing he shijian xiaoyong 论“儿童本位”论的合理性和实践效用 [On the Rationality and Practical Efficacy of the ‘Child-Centred’ Theory].” *Zhongguo haiyang daxue xuebao (shehui kexue ban)* 中国海洋大学学报(社会科学版), no. 3, 2014.
 
 [^71]: 贺新年[J]. 儿童世界, 1923, 5(1).
 
-[^72]: 孙中山. 临时大总统改历改元通电[M]//孙中山全集: 第2卷. 北京: 中华书局, 1982:5.
+[^72]: Sun Zhongshan 孙中山. “Linshi dazongtong gaili gaiyuan tongdian 临时大总统改历改元通电.” *Sun Zhongshan quanji: di 2 juan* 孙中山全集: 第2卷, Zhonghua Shuju, 1982, p. 5.
 
-[^73]: 左玉河. 从“改正朔”到“废旧历”——阳历及其节日在民国时期的演变[J]. 民间文化论坛, 2005(2).
+[^73]: Zuo Yuhe 左玉河. “Cong ‘gaizheng shuo’ dao ‘feijiu li’—yangli jiqi jieri zai minguo shiqi de yanbian 从“改正朔”到“废旧历”—阳历及其节日在民国时期的演变 [From ‘Reforming the Calendar’ to ‘Abolishing the Old Calendar’: The Solar Calendar and Its Festivals in the Republican Era].” *Minjian wenhua luntan* 民间文化论坛, no. 2, 2005.
 
-[^74]: 左玉河. 从“改正朔”到“废旧历”——阳历及其节日在民国时期的演变[J]. 民间文化论坛, 2005(2).
+[^74]: Zuo Yuhe 左玉河. “Cong ‘gaizheng shuo’ dao ‘feijiu li’—yangli jiqi jieri zai minguo shiqi de yanbian 从“改正朔”到“废旧历”—阳历及其节日在民国时期的演变 [From ‘Reforming the Calendar’ to ‘Abolishing the Old Calendar’: The Solar Calendar and Its Festivals in the Republican Era].” *Minjian wenhua luntan* 民间文化论坛, no. 2, 2005.
 
 [^75]: 秘密宝库[J]. 儿童世界, 1923, 5(1).
 
@@ -463,11 +495,11 @@ works_cited:
 
 [^79]: 什么是阳历什么是阴历？[J]. 儿童世界, 1928, 21(1).
 
-[^80]: 1913年2月12日《申报》上刊《旧历新年诗》，诗云：“旧历新年一旦逢，亦新亦旧说难通。维新政策风趋白，守旧人家色尚红。”这首诗反映出，对待阴历新年的态度是当时舆论判断维新还是守旧的重要标准之一。忻平, 张坤. 政俗关系视野下的民国“新年”之争——以《申报》为中心[J]. 江苏社会科学, 2014(2).
+[^80]: 1913 Nian 2 Yue 12 Ri Shenbao Shangkan Jiuli Xinnian Shi 1913年2月12日《申报》上刊《旧历新年诗》, et al. “Zhengsu guanxi shiye xia de minguo ‘xinnian’ zhi zheng—yi Shenbao wei zhongxin 政俗关系视野下的民国“新年”之争—以《申报》为中心 [The Republican-Era Debate over the ‘New Year’ from the Perspective of Politics and Custom: Centred on Shenbao].” *Jiangsu shehui kexue* 江苏社会科学, no. 2, 2014.
 
 [^81]: 阳历[J]. 儿童世界, 1928, 23(6).
 
-[^82]: 孙中山. 临时大总统改历改元通电[M]//孙中山全集: 第2卷. 北京: 中华书局, 1982:5.
+[^82]: Sun Zhongshan 孙中山. “Linshi dazongtong gaili gaiyuan tongdian 临时大总统改历改元通电.” *Sun Zhongshan quanji: di 2 juan* 孙中山全集: 第2卷, Zhonghua Shuju, 1982, p. 5.
 
 [^83]: 新年哥哥的庆祝会[J]. 儿童世界, 1931, 27(1).
 
@@ -500,7 +532,7 @@ works_cited:
 
 [^98]: 童子军宣言[J]. 儿童世界, 1924, 11(8).
 
-[^99]: 翟翊含. 《儿童世界》杂志中的中国想象与国民改造[D]. 天津: 南开大学, 2023.
+[^99]: Zhai Yihan 翟翊含. *Ertong shijie zazhi zhong de Zhongguo xiangxiang yu guomin gaizao* 《儿童世界》杂志中的中国想象与国民改造 [*Imagining China and Reforming Citizens in the Magazine Children’s World*]. 2023. Nankai Daxue, Dissertation.
 
 [^100]: 编辑者话[J]. 儿童世界, 1934, 32(1).
 
@@ -524,30 +556,30 @@ works_cited:
 
 [^110]: 编辑者话[J]. 儿童世界, 1933, 30(2).
 
-[^111]: 商务印书馆善后办事处. 上海商务印书馆被毁记[M]. 上海: 商务印书馆, 2016:56.
+[^111]: Shangwu Yinshuguan Shanhou Banshichu 商务印书馆善后办事处. *Shanghai Shangwu Yinshuguan bei huiji* 上海商务印书馆被毁记 [*A Record of the Destruction of the Commercial Press in Shanghai*]. Shangwu Yinshuguan, 2016, p. 56.
 
 [^112]: 张人凤. 为国难牺牲，为文化奋斗: 抗日时期的商务印书馆[M]//商务印书馆一百年. 北京: 商务印书馆, 1997.
 
-[^113]: 徐云根. 上海商务印书馆被炸纪实[J]. 上海革命史资料与研究, 2014.
+[^113]: Xu Yungen 徐云根. “Shanghai Shangwu Yinshuguan bei zha jishi 上海商务印书馆被炸纪实 [A Factual Account of the Bombing of the Commercial Press in Shanghai].” *Shanghai gemingshi ziliao yu yanjiu* 上海革命史资料与研究, 2014.
 
 [^114]: 张人凤. 为国难牺牲，为文化奋斗：抗日时期的商务印书馆[M]//商务印书馆一百年. 北京: 商务印书馆, 1997.
 
-[^115]: MI A L. Pedagogical engines: train anthropomorphism in 1930s Chinese children’s magazines[J]. Modern Chinese Literature and Culture, 2024, 36(2): 217-246.
+[^115]: Mi, A. L. “Pedagogical Engines: Train Anthropomorphism in 1930s Chinese Children’s Magazines.” *Modern Chinese Literature and Culture*, vol. 36, no. 2, 2024, pp. 217–246.
 
 [^116]: 编辑者话[J]. 儿童世界, 1931, 28(17).
 
-[^117]: 刘绪源. “战争中的孩子”和“孩子的战争”[J]. 东吴学术, 2013(4).
+[^117]: Liu Xuyuan 刘绪源. “‘Zhanzheng zhong de haizi’ he ‘haizi de zhanzheng’ “战争中的孩子”和“孩子的战争” [‘Children in War’ and ‘Children’s War’].” *Dongwu xueshu* 东吴学术, no. 4, 2013.
 
-[^118]: 李利芳. 与童年对话——论儿童文学的主体间性[J]. 兰州大学学报, 2005(1).
+[^118]: Li Lifang 李利芳. “Yu tongnian duihua—lun ertong wenxue de zhuti jianxing 与童年对话—论儿童文学的主体间性 [In Dialogue with Childhood: On Intersubjectivity in Children’s Literature].” *Lanzhou daxue xuebao* 兰州大学学报, no. 1, 2005.
 
 [^119]: 卷头语[J]. 儿童世界, 1933, 31(7).
 
-[^120]: 茅盾. 几本儿童杂志[M]//王泉根. 民国儿童文学文论辑评·下. 太原: 希望出版社, 2015;900.
+[^120]: Mao Dun 茅盾. “Jiben ertong zazhi 几本儿童杂志.” *Minguo ertong wenxue wenlun jiping xia* 民国儿童文学文论辑评·下, edited by Wang Quangen 王泉根, Xiwang Chubanshe, 2015;900.
 
-[^121]: 茅盾. 几本儿童杂志[M]//王泉根. 民国儿童文学文论辑评·下. 太原: 希望出版社, 2015;900.
+[^121]: Mao Dun 茅盾. “Jiben ertong zazhi 几本儿童杂志.” *Minguo ertong wenxue wenlun jiping xia* 民国儿童文学文论辑评·下, edited by Wang Quangen 王泉根, Xiwang Chubanshe, 2015;900.
 
-[^122]: 茅盾. 几本儿童杂志[M]//王泉根. 民国儿童文学文论辑评·下. 太原: 希望出版社, 2015;900.
+[^122]: Mao Dun 茅盾. “Jiben ertong zazhi 几本儿童杂志.” *Minguo ertong wenxue wenlun jiping xia* 民国儿童文学文论辑评·下, edited by Wang Quangen 王泉根, Xiwang Chubanshe, 2015;900.
 
-[^123]: 李敬, 常泽昱. 在想象与实践之间的媒介——抗战前夕民国儿童刊物的身份构建考察[J]. 现代传播(中国传媒大学学报), 2021(2).
+[^123]: Li Jing 李敬, and Chang Zeyu 常泽昱. “Zai xiangxiang yu shijian zhijian de meijie—kangzhan qianxi minguo ertong kanwu de shenfen goujian kaocha 在想象与实践之间的媒介—抗战前夕民国儿童刊物的身份构建考察 [Media between Imagination and Practice: Identity Construction in Republican Children’s Periodicals on the Eve of the War of Resistance].” *Xiandai chuanbo (Zhongguo chuanmei daxue xuebao)* 现代传播(中国传媒大学学报), no. 2, 2021.
 
 [^124]: 怎样和环境奋斗[J]. 儿童世界, 1933, 31(7).
