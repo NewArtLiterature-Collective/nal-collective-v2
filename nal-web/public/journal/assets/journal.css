@@ -7,7 +7,7 @@
   --rule: #ddd6c9;
   --accent: #8a1f2d;
   --accent-soft: #f4ebe6;
-  --serif-zh: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+  --serif-zh: "Songti SC", "STSong", "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
   --serif-en: Georgia, "Times New Roman", "Noto Serif", serif;
   --sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
 }
@@ -100,6 +100,9 @@ table.mastinfo th { width: 34%; color: var(--muted); font-weight: 500; }
 .body th, .body td { border: 1px solid var(--rule); padding: 7px 12px; text-align: left; }
 .body th { background: #f3efe7; }
 .langnote:empty { display: none; }
+.fig { margin: 26px auto; text-align: center; }
+.fig img { max-width: 100%; height: auto; border: 1px solid var(--rule); background: #fff; }
+.fig figcaption { font: 14px/1.6 var(--sans); color: var(--muted); margin-top: 8px; }
 .langnote { font: italic 14px var(--serif-en); color: var(--muted); }
 .footnote { font-size: 14.5px; line-height: 1.8; color: #3e3a34; margin-top: 40px; }
 .footnote hr { display: none; }
@@ -130,6 +133,28 @@ table.mastinfo th { width: 34%; color: var(--muted); font-weight: 500; }
   table.mastinfo th { width: 40%; }
 }
 @media print {
-  .topbar, .jnav, .actions, .draft, .copy { display: none; }
-  body { background: #fff; }
+  @page { size: A4; margin: 22mm 20mm 20mm; }
+  .topbar, .jnav, .actions, .draft, .copy, .samplebar { display: none !important; }
+  html, body { background: #fff; }
+  body { font-size: 10.5pt; }
+  .wrap { max-width: none; padding: 0; }
+  .mast { border-bottom: 1px solid var(--rule); background: #fff; }
+  .mast .wrap { padding: 0 0 8px; }
+  .jt-zh { font-size: 16pt; letter-spacing: .05em; }
+  .jt-en { font-size: 11pt; }
+  .jsub { margin-top: 4px; }
+  main.wrap { padding: 14px 0 0; min-height: 0; }
+  .art, .prose { max-width: none; }
+  .at-zh { font-size: 19pt; }
+  .at-en { font-size: 13pt; }
+  .abs { background: #fff; }
+  .body { font-size: 11pt; line-height: 1.85; }
+  .body h2, .body h3 { break-after: avoid; }
+  .fig { break-inside: avoid; }
+  .fig img { max-height: 120mm; width: auto; }
+  .cite { break-inside: avoid; background: #fff; }
+  .refs li, .citetext { font-size: 9.5pt; }
+  .footnote { font-size: 9.5pt; }
+  a { color: inherit; }
+  .foot { background: #fff; padding: 10px 0 0; margin-top: 18px; }
 }

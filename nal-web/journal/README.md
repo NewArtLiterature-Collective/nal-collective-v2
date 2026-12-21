@@ -17,15 +17,24 @@
   - 作者的 `mla` 字段填 MLA 写法的姓名。中文姓名姓在前、不加逗号，例如 `Chen Bochui`。
   - 收稿、录用、发表日期分别填 `received`、`accepted`、`published`。
   - `works_cited` 按 MLA 第 9 版书写，可以用 `*斜体*`。
-  - `pdf` 填 PDF 的地址；不填时，页面上的按钮显示「PDF 即将提供」。
+  - 图片等文件放在 `volumes/<卷号>/media/<slug>/`，生成时会复制到文章网址下，正文里用 `fig-1.jpg` 这样的相对地址引用。
+  - PDF 由 `scripts/journal_pdf.py` 生成，存成 `media/<slug>/<slug>.pdf` 后会自动挂到文章页；也可以用 `pdf` 字段指定别处的地址。两样都没有时，页面上的按钮显示「PDF 即将提供」。
+  - `translation_note` 可以替换这一篇摘要下方的翻译说明（默认用 journal.yaml 里的 `ai_translation_note`）。
   - 正文用 Markdown 写，注释用 `[^1]` 脚注语法。
   - `sample: true` 的是排版样张，正式文章到位后删除。
 
 ## 生成
 ```
 cd nal-web
-python3 scripts/build_journal.py   # 需要 markdown、pyyaml
+python3 scripts/build_journal.py   # 生成网页，需要 markdown、pyyaml
+python3 scripts/journal_pdf.py     # 生成各篇 PDF，需要 playwright（Chromium）
+python3 scripts/build_journal.py   # 再生成一次，把 PDF 挂到文章页
 ```
+
+## 第 1 卷的编辑说明
+- 正文、注释由作者 PDF 原稿转换，逐字核对过，汉字数量与原稿一致。
+- 注释保留作者原稿的写法；文末参考文献已改为 MLA 第 9 版格式，按作者字母排序。中文文献的拼音转写与英译题名由编辑部添加。
+- 英文标题、摘要与关键词采用作者提供的版本，经编辑部校订。
 生成的 `public/journal/` 要一起提交。`public/journal/assets/` 里的样式和脚本是手写的，生成时不会被覆盖。
 
 ## 文章网址

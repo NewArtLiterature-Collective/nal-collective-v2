@@ -13,7 +13,7 @@ title: {zh: 出版政策, en: Editorial Policies}
 
 ### 人工智能使用政策
 
-作者在研究或写作中使用人工智能工具的，须在文中说明使用的方式和范围；人工智能工具不能列为作者，作者对全文内容负全部责任。审稿人未经编辑部同意，不得将稿件内容上传到人工智能工具。本刊在编辑工作中使用人工智能辅助翻译英文标题、摘要与关键词，译文均经编辑部审校，并在文章页上注明。
+作者在研究或写作中使用人工智能工具的，须在文中说明使用的方式和范围；人工智能工具不能列为作者，作者对全文内容负全部责任。审稿人未经编辑部同意，不得将稿件内容上传到人工智能工具。本刊在编辑工作中使用人工智能辅助翻译（如英文标题与摘要、参考文献中中文题名的英译），译文均经编辑部审校，并在文章页上注明。
 
 ### 版权与获取
 
@@ -35,7 +35,7 @@ The journal follows the principles of the Committee on Publication Ethics (COPE)
 
 ### Use of artificial intelligence
 
-Authors who use artificial intelligence tools in their research or writing must state how and to what extent the tools were used. AI tools cannot be listed as authors, and authors remain fully responsible for their work. Reviewers may not upload manuscripts to AI tools without the editors' permission. The journal uses AI-assisted translation for English titles, abstracts and keywords; all translations are reviewed by the editors and marked on the article page.
+Authors who use artificial intelligence tools in their research or writing must state how and to what extent the tools were used. AI tools cannot be listed as authors, and authors remain fully responsible for their work. Reviewers may not upload manuscripts to AI tools without the editors' permission. The journal uses AI-assisted translation in its editorial work (for example, English titles and abstracts, or English translations of Chinese titles in Works Cited); all translations are reviewed by the editors and marked on the article page.
 
 ### Copyright and access
 

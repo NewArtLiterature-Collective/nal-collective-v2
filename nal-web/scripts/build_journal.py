@@ -270,12 +270,16 @@ def page_article(j, vol, a):
         k = (x.get("affiliation_zh", ""), x.get("affiliation_en", ""))
         if k not in affs:
             affs.append(k)
+    affs = [a_ for a_ in affs if a_[0] or a_[1]]
+    def sup_for(x):
+        k = (x.get("affiliation_zh", ""), x.get("affiliation_en", ""))
+        return f"<sup>{affs.index(k) + 1}</sup>" if k in affs and len(affs) > 1 else ""
     au_html = "".join(
         f'<span class="author"><span class="zh">{esc(x["name_zh"])}</span><span class="en">{esc(x["name_en"])}</span>'
-        f'<sup>{affs.index((x.get("affiliation_zh", ""), x.get("affiliation_en", ""))) + 1}</sup>'
+        + sup_for(x)
         + (f' <a class="orcid" href="https://orcid.org/{esc(x["orcid"])}">ORCID</a>' if x.get("orcid") else "")
         + "</span>" for x in authors)
-    aff_html = "".join(f'<div><sup>{i + 1}</sup> <span class="zh">{esc(z)}</span><span class="en">{esc(e)}</span></div>'
+    aff_html = "".join(f'<div>{f"<sup>{i + 1}</sup> " if len(affs) > 1 else ""}<span class="zh">{esc(z)}</span><span class="en">{esc(e)}</span></div>'
                        for i, (z, e) in enumerate(affs))
     dates = "".join(
         f'<span>{T(lz, le)}<span class="zh">{fmt_date(a.get(k), "zh")}</span><span class="en">{fmt_date(a.get(k), "en")}</span></span>'
@@ -283,6 +287,8 @@ def page_article(j, vol, a):
         if a.get(k))
     kw = a.get("keywords", {})
     pdf = a.get("pdf")
+    if not pdf and (SRC / "volumes" / str(vol["number"]) / "media" / a["slug"] / f"{a['slug']}.pdf").exists():
+        pdf = f"{URL_PREFIX}/v{vol['number']}/{a['slug']}/{a['slug']}.pdf"
     pdf_btn = (f'<a class="btn" href="{esc(pdf)}">{T("下载 PDF", "Download PDF")}</a>' if pdf
                else f'<span class="btn off">{T("PDF 即将提供", "PDF forthcoming")}</span>')
     works = a.get("works_cited") or []
@@ -309,7 +315,8 @@ def page_article(j, vol, a):
     if j.get("issn_online"):
         metas.append(("citation_issn", j["issn_online"]))
     if pdf:
-        metas.append(("citation_pdf_url", pdf))
+        site = j["base_url"].rstrip("/").rsplit("/journal", 1)[0]
+        metas.append(("citation_pdf_url", pdf if pdf.startswith("http") else site + pdf))
     meta = "\n".join(f'<meta name="{k}" content="{esc(str(v))}">' for k, v in metas if v)
 
     lang_note = T("", "Full text in Chinese. ") if a.get("language", "zh") == "zh" else ""
@@ -329,7 +336,7 @@ def page_article(j, vol, a):
     <p class="kw"><b>关键词：</b>{'；'.join(esc(k) for k in kw.get('zh', []))}</p>
     <h2 lang="en">Abstract</h2><p lang="en">{esc(a.get('abstract', {}).get('en', ''))}</p>
     <p class="kw" lang="en"><b>Keywords:</b> {'; '.join(esc(k) for k in kw.get('en', []))}</p>
-    <p class="ainote">{bi(j['ai_translation_note'])}</p>
+    <p class="ainote">{bi(a.get('translation_note') or j['ai_translation_note'])}</p>
   </section>
 
   <div class="prose body">
@@ -374,6 +381,10 @@ def main():
         write(f"v{v['number']}/index.html", page_volume(j, v))
         for a in v["articles"]:
             write(f"v{v['number']}/{a['slug']}/index.html", page_article(j, v, a))
+            media = SRC / "volumes" / str(v["number"]) / "media" / a["slug"]
+            if media.is_dir():
+                for f in media.iterdir():
+                    shutil.copy(f, OUT / f"v{v['number']}" / a["slug"] / f.name)
             n += 1
     print(f"已生成：{len(pages)} 个栏目页，{len(vols)} 卷，{n} 篇文章 → {OUT}")
 

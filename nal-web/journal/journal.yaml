@@ -40,6 +40,7 @@ access:
   zh: 推广期间，本刊全部文章免费在线阅读，PDF 免费下载。
   en: During the launch period, all articles are free to read online and free to download as PDF.
 
+# 文章页摘要下方的说明（单篇可用 translation_note 覆盖）
 ai_translation_note:
-  zh: 英文标题、摘要与关键词由人工智能辅助翻译，经编辑部审校。
-  en: English titles, abstracts and keywords were translated with the assistance of artificial intelligence and reviewed by the editors.
+  zh: 英文标题、摘要与关键词由作者提供，经编辑部校订。参考文献按 MLA 格式整理，其中中文文献的拼音转写与英译题名由编辑部借助人工智能添加并审校。
+  en: The English title, abstract and keywords were provided by the author and copyedited by the editors. The Works Cited list has been formatted in MLA style; pinyin transliterations and English translations of Chinese titles were added by the editors with the assistance of artificial intelligence and reviewed by them.
