@@ -313,7 +313,7 @@ def page_article(j, vol, a):
                   + '<ul class="en">' + "".join(f"<li>{md_inline(w)}</li>" for w in works_en) + "</ul></section>") if works else ""
     cite = mla_citation(j, a, vol)
     site_ = esc(j["base_url"].rstrip("/").rsplit("/journal", 1)[0])
-    au_en = esc(mla_authors([{"mla": x.get("name_en"), "name_en": x.get("name_en")} for x in a.get("authors", [])]).rstrip("."))
+    au_en = esc(mla_authors(a.get("authors", [])).rstrip("."))
     cite_en = (f'{au_en}. “{esc(a["title"].get("en", "")).rstrip(".")}.” <i>{esc(j["title"]["en"])}</i>, vol. {vol["number"]}, '
                f'{vol["year"]}, {site_}{art_url(a)}.')
     sample = (f'<div class="samplebar">{T("排版样张：本页仅用于展示版式，不是正式发表的文章。", "Layout sample: this page only demonstrates the layout and is not a published article.")}</div>'

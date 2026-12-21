@@ -8,8 +8,8 @@ title:
   en: A Study of Children’s World from the Perspective of the “Child-Oriented” Concept
 authors:
 - name_zh: 郑沐涵
-  name_en: Zheng Muhan
-  mla: Zheng Muhan
+  name_en: Muhan Zheng
+  mla: Zheng, Muhan
   affiliation_zh: ''
   affiliation_en: ''
 abstract:

@@ -8,8 +8,8 @@ title:
   en: The Sensory Representation of Visually and Hearing-Impaired Children in Chinese Children’s Literature of the New Century
 authors:
 - name_zh: 谭紫嫣
-  name_en: Tan Ziyan
-  mla: Tan Ziyan
+  name_en: Ziyan Tan
+  mla: Tan, Ziyan
   affiliation_zh: 兰州大学文学院
   affiliation_en: School of Literature, Lanzhou University
 abstract:

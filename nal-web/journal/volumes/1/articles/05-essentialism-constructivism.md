@@ -8,8 +8,8 @@ title:
   en: Re-examining the Debate between Essentialism and Constructivism in Early-Twenty-First-Century Chinese Children’s Literature
 authors:
 - name_zh: 徐君皓
-  name_en: Xu Junhao
-  mla: Xu Junhao
+  name_en: Junhao Xu
+  mla: Xu, Junhao
   affiliation_zh: ''
   affiliation_en: ''
 abstract:

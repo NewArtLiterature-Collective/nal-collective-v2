@@ -8,8 +8,8 @@ title:
   en: 'The Evolution of Parent–Child Relationships in Chinese Ne Zha Animations: An Analysis of Ne Zha Conquers the Dragon King, The Legend of Ne Zha and the “Demon Child” Film Series'
 authors:
 - name_zh: 彭雨
-  name_en: Peng Yu
-  mla: Peng Yu
+  name_en: Yu Peng
+  mla: Peng, Yu
   affiliation_zh: ''
   affiliation_en: ''
 abstract:

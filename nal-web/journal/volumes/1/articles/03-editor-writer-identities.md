@@ -8,8 +8,8 @@ title:
   en: The Synergistic Interaction of Editor–Writer Identities and the Emergence of Chinese Children’s Literature (1897–1937)
 authors:
 - name_zh: 李琦
-  name_en: Li Qi
-  mla: Li Qi
+  name_en: Qi Li
+  mla: Li, Qi
   affiliation_zh: ''
   affiliation_en: ''
 abstract:

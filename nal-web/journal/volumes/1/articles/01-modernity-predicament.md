@@ -8,8 +8,8 @@ title:
   en: The Modernity Predicament of Chinese Children’s Literature in the Context of New Mass Literature and Art and Its Paths of Transcendence
 authors:
 - name_zh: 洪晨莹
-  name_en: Hong Chenying
-  mla: Hong Chenying
+  name_en: Chenying Hong
+  mla: Hong, Chenying
   affiliation_zh: ''
   affiliation_en: ''
 abstract:

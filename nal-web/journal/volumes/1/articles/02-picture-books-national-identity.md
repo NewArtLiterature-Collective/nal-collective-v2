@@ -8,8 +8,8 @@ title:
   en: 'Construction and Dissemination: Chinese National Culture and National Identity in Original Chinese Children’s Picture Books'
 authors:
 - name_zh: 程诺
-  name_en: Cheng Nuo
-  mla: Cheng Nuo
+  name_en: Nuo Cheng
+  mla: Cheng, Nuo
   affiliation_zh: ''
   affiliation_en: ''
 abstract:
