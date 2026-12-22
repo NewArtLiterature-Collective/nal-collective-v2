@@ -17,7 +17,7 @@ title: {zh: 编辑委员会, en: Editorial Board}
 - 新艺文社
 - 陈伯吹儿童文学基金专业委员会
 
-**编辑部**　新艺文社 · info@nal-ai.org
+**编辑部**　新艺文社 · Unit 406, 249 Major Mackenzie Dr E, Richmond Hill, Ontario L4C 9M8, Canada · info@nal-ai.org
 
 <!-- en -->
 
@@ -35,4 +35,4 @@ title: {zh: 编辑委员会, en: Editorial Board}
 - NewArtLiterature Collective
 - Chen Bochui Children's Literature Fund Committee
 
-**Editorial Office** NewArtLiterature Collective · info@nal-ai.org
+**Editorial Office** NewArtLiterature Collective · Unit 406, 249 Major Mackenzie Dr E, Richmond Hill, Ontario L4C 9M8, Canada · info@nal-ai.org
