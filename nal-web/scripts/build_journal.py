@@ -297,6 +297,13 @@ def page_article(j, vol, a):
         for k, lz, le in (("received", "收稿：", "Received: "), ("accepted", "录用：", "Accepted: "), ("published", "发表：", "Published: "))
         if a.get(k))
     kw = a.get("keywords", {})
+    abs_html = (f'''  <section class="abs">
+    <div class="zh"><h2>摘要</h2><p>{esc(a.get('abstract', {}).get('zh', ''))}</p>
+    <p class="kw"><b>关键词：</b>{'；'.join(esc(k) for k in kw.get('zh', []))}</p></div>
+    <h2 lang="en">Abstract</h2><p lang="en">{esc(a.get('abstract', {}).get('en', ''))}</p>
+    <p class="kw" lang="en"><b>Keywords:</b> {'; '.join(esc(k) for k in kw.get('en', []))}</p>
+    <p class="ainote"><span class="zh">{(a.get('translation_note') or j['ai_translation_note'])['zh']}</span><span class="en">{(j['en_translation_note']['en'] if a.get('body_en') else (a.get('translation_note') or j['ai_translation_note'])['en'])}</span></p>
+  </section>''') if a.get("abstract") else ""
     pdf = a.get("pdf")
     if not pdf and (SRC / "volumes" / str(vol["number"]) / "media" / a["slug"] / f"{a['slug']}.pdf").exists():
         pdf = f"{URL_PREFIX}/v{vol['number']}/{a['slug']}/{a['slug']}.pdf"
@@ -360,13 +367,7 @@ def page_article(j, vol, a):
   <div class="dates">{dates}</div>
   <div class="actions">{pdf_btn}<a class="btn ghost" href="#cite">{T("引用本文", "Cite this article")}</a></div>
 
-  <section class="abs">
-    <div class="zh"><h2>摘要</h2><p>{esc(a.get('abstract', {}).get('zh', ''))}</p>
-    <p class="kw"><b>关键词：</b>{'；'.join(esc(k) for k in kw.get('zh', []))}</p></div>
-    <h2 lang="en">Abstract</h2><p lang="en">{esc(a.get('abstract', {}).get('en', ''))}</p>
-    <p class="kw" lang="en"><b>Keywords:</b> {'; '.join(esc(k) for k in kw.get('en', []))}</p>
-    <p class="ainote"><span class="zh">{(a.get('translation_note') or j['ai_translation_note'])['zh']}</span><span class="en">{(j['en_translation_note']['en'] if a.get('body_en') else (a.get('translation_note') or j['ai_translation_note'])['en'])}</span></p>
-  </section>
+{abs_html}
 
   <div class="prose body">
     {body_html}
