@@ -3,7 +3,7 @@ slug: board
 order: 2
 title: {zh: 编辑委员会, en: Editorial Board}
 ---
-**主编**　新艺文社 · 加拿大 安大略省
+**主编**　新艺文社 · 加拿大 安大略省 列治文山
 
 **编委**
 
@@ -21,7 +21,7 @@ title: {zh: 编辑委员会, en: Editorial Board}
 
 <!-- en -->
 
-**Editor-in-Chief** NewArtLiterature Collective · Ontario, Canada
+**Editor-in-Chief** NewArtLiterature Collective · Richmond Hill, Ontario, Canada
 
 **Editorial Board**
 
