@@ -10,8 +10,11 @@ authors:
 - name_zh: 彭雨
   name_en: Yu Peng
   mla: Peng, Yu
-  affiliation_zh: ''
-  affiliation_en: ''
+  affiliation_zh: 安徽农业大学
+  affiliation_en: Anhui Agricultural University
+received: '2026-05-31'
+accepted: '2026-07-29'
+published: '2026-12-11'
 abstract:
   zh: 以明代《封神演义》为源文本，从1979年的《哪吒闹海》到2003年的《哪吒传奇》，再到2019年的“魔童”系列，哪吒及其父母形象被不断重塑，其亲子关系的核心逻辑亦发生根本性变化。本文通过分析源文本与三个动画版本的亲子关系发现：亲子伦理逻辑从血缘债务逻辑，渐次演变为教育和保护逻辑，以及全然接纳子代的现代伦理逻辑；亲子间权力模式由亲代的单向支配转向亲子双向民主互动，最后转向以“子代”为中心的互动格局；亲子间的情感也从工具化亲情逐渐转向无条件之爱的纯粹情感联结。这一亲子关系流变并非孤立艺术创作现象，而是社会文化伦理与情感变迁在文本中的投射。其反映改革开放以来，儿童教育理念从保生存到促发展的演进，家庭结构中心由“亲代”到“子代”的转移，亲子情感模式从工具化到精神化的转型趋势。
   en: 'From the Ming-dynasty novel Fengshen yanyi (The Investiture of the Gods), the source text, to the 1979 animated film Ne Zha Conquers the Dragon King, the 2003 animated series The Legend of Ne Zha and the “Demon Child” film series launched in 2019, the images of Ne Zha and his parents have been continuously reshaped, and the core logic of their relationship has changed fundamentally. Analysing the parent–child relationship in the source text and in the three animated adaptations, this article finds that the ethical logic of the relationship has moved progressively from a logic of blood debt to a logic of education and protection, and finally to a modern ethical logic of full acceptance of the child; that the distribution of power has shifted from one-way domination by the parents to two-way democratic interaction, and then to a pattern centred on the child; and that the emotional bond has changed from an instrumental kinship to a pure attachment grounded in unconditional love. This evolution is not an isolated artistic phenomenon but a textual projection of changes in social ethics and family emotion. It reflects three trends since China’s reform and opening up: the shift in the philosophy of child-rearing from securing survival to promoting development, the movement of the family’s centre of gravity from parents to children, and the transformation of parent–child emotion from the instrumental to the spiritual.'

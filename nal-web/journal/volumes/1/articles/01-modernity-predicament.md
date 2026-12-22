@@ -10,8 +10,11 @@ authors:
 - name_zh: 洪晨莹
   name_en: Chenying Hong
   mla: Hong, Chenying
-  affiliation_zh: ''
-  affiliation_en: ''
+  affiliation_zh: 南京师范大学
+  affiliation_en: Nanjing Normal University
+received: '2026-05-31'
+accepted: '2026-07-29'
+published: '2026-12-11'
 abstract:
   zh: 新大众文艺的勃兴带来了文艺主体、媒介形态与接受方式的深刻变革，为中国儿童文学注入了全民参与和跨媒介互动的活力。然而，在平台资本、算法逻辑与工具理性的隐性规训下，儿童文学“社会现代性”与“审美现代性”发生严重失衡。其突围路径在于将悬浮的理论话语重新锚定于中国儿童文学的文学史地标与扎实的文本内部，在跨媒介狂欢中确立文字本身不可化约的美学尊严，将“大众参与”从盲目的数据狂欢转化为具有反思能力的文化共建，由此在“儿童本位”与“大众化”的百年对话中，构建一种具有历史韧性与可持续精神厚度的儿童文学生态。
   en: The rise of New Mass Literature and Art has brought profound changes to the subjects of literary creation, to media forms and to modes of reception, injecting into Chinese children’s literature a vitality characterized by mass participation and cross-media interaction. Under the implicit discipline of platform capital, algorithmic logic and instrumental rationality, however, a severe imbalance has emerged between the “social modernity” and the “aesthetic modernity” of children’s literature. The way out of this predicament lies in re-anchoring a free-floating theoretical discourse in the landmarks of Chinese children’s literary history and in close engagement with texts; in reaffirming the irreducible aesthetic dignity of the written word amid the carnival of cross-media expression; and in transforming “mass participation” from a blind carnival of data into a reflexive project of cultural co-construction. In this way, within the century-long dialogue between “child-orientation” and “popularization,” an ecology of children’s literature can be built that possesses both historical resilience and lasting spiritual depth.

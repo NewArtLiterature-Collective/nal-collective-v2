@@ -10,8 +10,11 @@ authors:
 - name_zh: 谭紫嫣
   name_en: Ziyan Tan
   mla: Tan, Ziyan
-  affiliation_zh: 兰州大学文学院
-  affiliation_en: School of Literature, Lanzhou University
+  affiliation_zh: 兰州大学
+  affiliation_en: Lanzhou University
+received: '2026-05-31'
+accepted: '2026-07-29'
+published: '2026-12-11'
 abstract:
   zh: 新世纪以来，随着中国儿童文学残障书写与研究的发展，创作界对残障儿童的感官书写表现出新的趋势，整体而言表现为超越感官健全中心主义的主导路径。新世纪初，中国儿童文学视听残障儿童感官书写常陷入健全中心主义理念的表达困境，忽视真实的感官书写，盲目追求缺失的感官能力。随着理论与实践的纯熟和残疾人事业的发展，儿童文学创作更加尊重视听残障儿童真实的特殊感官体验，走向多重感官综合书写的新的审美态势，开拓了中国儿童文学残障儿童感官书写的进步方向。
   en: Since the turn of the century, as the representation and study of disability in Chinese children’s literature have developed, the sensory representation of children with disabilities has shown new tendencies, which together amount to a dominant path of moving beyond ableist sensory-centrism. In the early years of the century, the sensory representation of visually and hearing-impaired children often fell into the expressive dilemmas of ableism, overlooking authentic sensory experience and blindly pursuing the missing sensory abilities. As theory and practice have matured and the cause of people with disabilities has advanced, children’s literature has come to respect the genuine and distinctive sensory experience of visually and hearing-impaired children, moving toward a new aesthetic of integrated, multisensory writing and opening up a progressive direction for the sensory representation of children with disabilities in Chinese children’s literature.

@@ -10,8 +10,11 @@ authors:
 - name_zh: 郑沐涵
   name_en: Muhan Zheng
   mla: Zheng, Muhan
-  affiliation_zh: ''
-  affiliation_en: ''
+  affiliation_zh: 武汉大学
+  affiliation_en: Wuhan University
+received: '2026-05-31'
+accepted: '2026-07-29'
+published: '2026-12-11'
 abstract:
   zh: 本文聚焦商务印书馆发行的儿童期刊《儿童世界》（1922-1941），以“儿童本位”理念为视角，探讨其在战争局势日益紧张的现实语境中如何平衡儿童主体需求与成人教育期待，调和审美趣味与政治教化之间的张力。结合历时考察和案例分析，研究发现，《儿童世界》通过文体创新与文类拓展，构建起符合儿童认知特点的现代知识体系；并通过有选择地整合新旧文化资源，将战争话语与儿童日常经验融合，重塑儿童的生活世界。此外，刊物鼓励儿童创作，推动私人叙事向公共政治表达过渡，培养儿童作为文化主体的能动性。总体而言，《儿童世界》的教育实践不仅反映出“儿童本位”理念在特定历史语境下的动态更新，也呈现出儿童自身经由文学媒介参与文化创造与历史书写的可能性。
   en: This study focuses on the children’s periodical Children’s World (Ertong shijie, 1922–1941), published by the Commercial Press, and examines it through the lens of the “child-oriented” concept. It explores how the periodical balanced the needs of children as subjects with adult educational expectations amid an increasingly tense wartime situation, and how it managed the tension between aesthetic interest and political indoctrination. Combining diachronic analysis with case studies, the study finds that Children’s World built a modern system of knowledge suited to children’s cognitive characteristics through stylistic innovation and the expansion of genres. By selectively integrating traditional and modern cultural resources, it merged wartime discourse with children’s everyday experience and reshaped their lifeworld. The periodical also encouraged children’s own writing, facilitating a transition from private narrative to public political expression and cultivating children’s agency as cultural subjects. Overall, the educational practice of Children’s World reflects the dynamic renewal of the “child-oriented” concept in a specific historical context, and demonstrates the possibility of children taking part in cultural creation and the writing of history through literary media.

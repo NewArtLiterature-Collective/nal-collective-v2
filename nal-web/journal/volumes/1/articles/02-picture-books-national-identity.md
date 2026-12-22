@@ -10,8 +10,11 @@ authors:
 - name_zh: 程诺
   name_en: Nuo Cheng
   mla: Cheng, Nuo
-  affiliation_zh: ''
-  affiliation_en: ''
+  affiliation_zh: 中国海洋大学
+  affiliation_en: Ocean University of China
+received: '2026-05-31'
+accepted: '2026-07-29'
+published: '2026-12-11'
 abstract:
   zh: 本文在儿童文学与民族国家认同关系的理论视域中，围绕中国原创儿童图画书的文化建构与传播功能，考察原创图画书如何承载中华民族文化以及参与儿童国家认同意识的形成。文章认为，当前部分原创图画书在传统文化表达中存在着题材同质化，符号化，缺乏文化真实性，艺术呈现形式单一，以及单向输出式的文化传播心态等问题，未能充分回应当代儿童的真实生活经验与阅读需求。基于文化真实性和儿童本位立场，文章从故事设计、内容架构、图像叙事和跨文化传播等层面展开讨论，指出中国原创图画书应通过有趣可信的故事设计，如“身体意识”和“创造性非虚构”等设计技巧，以准确而富有精神内涵的图像语言呈现中华文化，在满足本土儿童文化期待的基础上形成“文化外溢”效应。由此，原创图画书不仅可以成为中国儿童理解中国历史文化、建构文化身份和国家认同的重要媒介，也能够在开放的世界视野中传递社会主义核心价值观与人类命运共同体意识。
   en: 'Situated within the theoretical framework of the relationship between children’s literature and national identity, this article examines the cultural construction and dissemination functions of original Chinese children’s picture books: how they carry Chinese national culture and how they take part in the formation of children’s national identity. It argues that some current original picture books suffer from several problems in representing traditional culture, including thematic homogenization, symbolic simplification, a lack of cultural authenticity, monotonous forms of artistic presentation and a one-way mentality of cultural transmission. As a result, they fail to respond fully to contemporary children’s lived experience and reading needs. Drawing on the principles of cultural authenticity and child-centeredness, the article discusses story design, content structure, visual narration and cross-cultural communication. It proposes that original Chinese picture books should present Chinese culture through engaging and credible narrative design, using techniques such as “bodily consciousness” and “creative nonfiction,” and through accurate visual language rich in spiritual meaning. Having met the cultural expectations of local child readers, they may then generate a “cultural spillover” effect. In this sense, original picture books can become an important medium through which Chinese children come to understand Chinese history and culture and construct their cultural and national identity, while also conveying socialist core values and the idea of a community with a shared future for humankind within an open global vision.'

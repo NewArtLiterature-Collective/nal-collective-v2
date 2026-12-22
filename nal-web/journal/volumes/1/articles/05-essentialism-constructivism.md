@@ -10,8 +10,11 @@ authors:
 - name_zh: 徐君皓
   name_en: Junhao Xu
   mla: Xu, Junhao
-  affiliation_zh: ''
-  affiliation_en: ''
+  affiliation_zh: 南京师范大学
+  affiliation_en: Nanjing Normal University
+received: '2026-05-31'
+accepted: '2026-07-29'
+published: '2026-12-11'
 abstract:
   zh: 本文以21世纪初中国儿童文学理论界围绕“本质论—建构论”的争论为研究对象，通过梳理相关论述并分析其逻辑前提，指出既有讨论在问题设置上混淆了描述性判断与规范性判断，致使争论长期滞留于“儿童文学是否具有本质”的层面而难以推进。本文认为，在承认“儿童”及“儿童文学”具有历史建构性的前提下，持续以“本质问题”作为理论起点，已难以回应当代儿童文学的理论与实践需求。基于此，本文主张将研究重心转向规范性问题，重新审视儿童文学理论的规范性来源，并将“儿童本位”阐释为一种规范性的价值承诺，以期为儿童文学理论提供新的问题起点与论述可能。
   en: This article examines the debate between essentialism and constructivism in Chinese children’s literary theory in the early twenty-first century. By reviewing the relevant arguments and analysing their underlying logical premises, it identifies a recurring conflation of descriptive and normative judgments in the framing of the issue, which has kept the discussion confined to the question of “whether children’s literature possesses an essence” and has hindered its theoretical advancement. The article argues that, once the historically constructed nature of both “the child” and “children’s literature” is recognized, continuing to treat the “problem of essence” as the theoretical point of departure no longer meets the needs of contemporary children’s literature theory and practice. It therefore proposes shifting the focus of inquiry to normative questions, re-examining the sources of normativity in children’s literary theory, and interpreting the “child-centered” principle as a normative commitment, with the aim of opening new starting points and new possibilities of argument for children’s literary theory.

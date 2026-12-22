@@ -10,8 +10,11 @@ authors:
 - name_zh: 李琦
   name_en: Qi Li
   mla: Li, Qi
-  affiliation_zh: ''
-  affiliation_en: ''
+  affiliation_zh: 南京晓庄学院
+  affiliation_en: Nanjing Xiaozhuang University
+received: '2026-05-31'
+accepted: '2026-07-29'
+published: '2026-12-11'
 abstract:
   zh: 近现代中国儿童文学的孕育与发生阶段，“编辑”与“作家”身份的叠合是一种普遍现象。从清末民初的梁启超、徐念慈、孙毓修，到新文化运动以后的茅盾、叶圣陶、郑振铎、黎锦晖、赵景深、陈伯吹等知识分子，都曾以“编辑”与“作家”的双重角色介入（泛）儿童文学生产。既有研究较少将编辑与作家的双重身份作为整体性的文学现象加以考察。本文拟以“编辑·作家”双重身份的互动为切入点，综合运用历史文献研究法、案例研究法与比较研究法，分析1897—1937年间这一群体如何通过“编辑经验的内化”与“创作追求的外化”，参与儿童文学观念生成与刊物风貌塑造，并在编创互动中降低儿童文学发生过程中的环节摩擦，推动中国儿童文学以相对集中而高效的方式发生。由此，本文进一步揭示中国儿童文学发生的独特经验及其当代启示。
   en: During the formative period of modern Chinese children’s literature, the overlap between the identities of “editor” and “writer” was a widespread phenomenon. From late Qing and early Republican intellectuals such as Liang Qichao, Xu Nianci and Sun Yuxiu to May Fourth–era figures including Mao Dun, Ye Shengtao, Zheng Zhenduo, Li Jinhui, Zhao Jingshen and Chen Bochui, many took part in the production of (broadly defined) children’s literature in the dual capacity of editor and writer. Existing scholarship has rarely examined this dual identity as an integrated literary phenomenon. Taking the interaction between editor and writer identities as its point of departure, and drawing on historical-documentary research, case studies and comparative analysis, this article investigates how this group, between 1897 and 1937, contributed to the formation of ideas of children’s literature and to the shaping of periodical cultures through the internalization of editorial experience and the externalization of creative aspirations. It argues that the editor–writer identity integrated literary creation with editorial practice, reducing friction among the stages of literary production and enabling Chinese children’s literature to emerge in a relatively concentrated and efficient manner. In doing so, the article brings out a distinctive Chinese experience of literary emergence and considers its implications for the present.
