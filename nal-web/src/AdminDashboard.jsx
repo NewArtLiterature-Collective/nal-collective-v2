@@ -11,7 +11,8 @@ function bylineOf(w) {
 import { API_BASE } from './config';
 import { adminSignContest, swapImg } from './media';   // 参赛配图在 Cloudflare R2 私有桶，签名由后端生成
 import ShowcaseAdmin from './ShowcaseAdmin';   // 📚 陈伯吹新儿童文学绘本插画大赛厅布展
-import WritingHallAdmin from './WritingHallAdmin';   // ✍️ 陈伯吹新儿童文学创作大赛厅布展
+import WritingHallAdmin from './WritingHallAdmin';
+import StorageStatus from './StorageStatus';   // 🩺 R2 / 阿里云 OSS 存储状态检查   // ✍️ 陈伯吹新儿童文学创作大赛厅布展
 
 export default function AdminDashboard() {
 
@@ -899,6 +900,9 @@ export default function AdminDashboard() {
 
         {/* ✍️ 陈伯吹新儿童文学创作大赛厅布展 */}
         <WritingHallAdmin addLog={addLog} />
+
+        {/* 🩺 存储状态：R2 与阿里云 OSS 公开桶、私有桶 */}
+        <StorageStatus addLog={addLog} />
 
       </div>
     </div>

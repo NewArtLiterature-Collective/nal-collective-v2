@@ -328,3 +328,109 @@ def sign_contest_image_cn(url_or_path: str, ttl: int = 3600) -> str:
     except Exception as e:
         print(f"⚠️ 参赛配图国内副本失败 [{key}]: {e}")
         return ""
+
+
+# ---------------- 存储状态检查（管理员后台"🩺 存储状态"） ----------------
+def _http_status(url: str, timeout: int = 10) -> int:
+    """匿名 GET 一个地址，返回 HTTP 状态码（网络错误返回 0）。"""
+    import urllib.request, urllib.error
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "nal-health"}), timeout=timeout) as r:
+            return r.status
+    except urllib.error.HTTPError as e:
+        return e.code
+    except Exception:
+        return 0
+
+
+def storage_health() -> list:
+    """逐项检查 R2 与阿里云 OSS（公开桶、私有桶）。每项：{group, name, ok(True/False/None), detail, ms}。
+    写入测试用 _health/ 下的临时文件，检查完立即删除。"""
+    import time as _t
+    out = []
+
+    def run(group, name, fn):
+        t0 = _t.time()
+        try:
+            ok, detail = fn()
+        except Exception as e:
+            ok, detail = False, f"{type(e).__name__}: {str(e)[:300]}"
+        out.append({"group": group, "name": name, "ok": ok, "detail": detail, "ms": int((_t.time() - t0) * 1000)})
+        return ok
+
+    stamp = str(int(_t.time() * 1000))
+    body = f"nal health {stamp}".encode()
+
+    # ---- R2 公开桶（海外读取） ----
+    r2_key = f"{SHOWCASE_PREFIX}_health/{stamp}.txt"
+    def r2_write():
+        put(public_bucket(), r2_key, body, "text/plain")
+        return True, f"已写入 {public_bucket()}/{r2_key}"
+    def r2_public():
+        base = _opt("R2_PUBLIC_BASE_URL").rstrip("/")
+        if not base:
+            return None, "未配置 R2_PUBLIC_BASE_URL"
+        code = _http_status(f"{base}/{r2_key}")
+        return code == 200, f"公开地址匿名访问返回 {code or '网络错误'}"
+    if run("R2", "公开桶写入", r2_write):
+        run("R2", "公开地址可访问", r2_public)
+        try:
+            delete(public_bucket(), [r2_key])
+        except Exception:
+            pass
+
+    # ---- 阿里云 OSS 公开桶（展厅图片、绘本动画的国内副本） ----
+    if not oss_configured():
+        out.append({"group": "阿里云公开桶", "name": "配置", "ok": False, "detail": "缺少 OSS_HK_* 环境变量", "ms": 0})
+    else:
+        c, bucket = _oss_client(), _opt("OSS_HK_BUCKET")
+        key = f"{SHOWCASE_PREFIX}_health/{stamp}.txt"
+        run("阿里云公开桶", "配置", lambda: (True, f"桶 {bucket}，接口 {_opt('OSS_HK_ENDPOINT')}"))
+        def oss_write():
+            c.put_object(Bucket=bucket, Key=key, Body=body, ContentType="text/plain")
+            return True, f"已写入 {bucket}/{key}"
+        def oss_public():
+            base = _opt("OSS_HK_PUBLIC_BASE_URL").rstrip("/")
+            if not base:
+                return False, "未配置 OSS_HK_PUBLIC_BASE_URL，国内访客会退回 R2"
+            code = _http_status(f"{base}/{key}")
+            return code == 200, f"公开地址匿名访问返回 {code or '网络错误'}" + ("" if code == 200 else "（桶的读写权限应为公共读）")
+        if run("阿里云公开桶", "写入", oss_write):
+            run("阿里云公开桶", "公开地址可访问", oss_public)
+            run("阿里云公开桶", "删除", lambda: (c.delete_object(Bucket=bucket, Key=key) or True, "测试文件已删除"))
+        def oss_sync():
+            r2 = set(k for k in list_keys(public_bucket(), SHOWCASE_PREFIX) if "/_health/" not in k)
+            cn = set(k for k in oss_list_keys(SHOWCASE_PREFIX) if "/_health/" not in k)
+            miss = len(r2 - cn)
+            return (miss == 0), (f"R2 {len(r2)} 张，国内副本 {len(cn)} 张" +
+                                 (f"，缺 {miss} 张——请点“🇨🇳 同步国内副本”" if miss else "，已齐全"))
+        run("阿里云公开桶", "展厅图片国内副本", oss_sync)
+
+    # ---- 阿里云 OSS 私有桶（竞赛厅参赛配图的国内副本） ----
+    if not oss_private_configured():
+        out.append({"group": "阿里云私有桶", "name": "配置", "ok": None,
+                    "detail": "未配置 OSS_HK_PRIVATE_BUCKET：参赛配图国内外都走 R2", "ms": 0})
+    else:
+        c, bucket = _oss_client(), _opt("OSS_HK_PRIVATE_BUCKET")
+        key = f"{CONTEST_PREFIX}_health/{stamp}.txt"
+        run("阿里云私有桶", "配置", lambda: (True, f"桶 {bucket}"))
+        def p_write():
+            c.put_object(Bucket=bucket, Key=key, Body=body, ContentType="text/plain")
+            return True, f"已写入 {bucket}/{key}"
+        def p_signed():
+            url = c.generate_presigned_url("get_object", Params={"Bucket": bucket, "Key": key}, ExpiresIn=120)
+            code = _http_status(url)
+            return code == 200, f"限时链接访问返回 {code or '网络错误'}"
+        def p_private():
+            host = _opt("OSS_HK_ENDPOINT").split("://", 1)[-1].rstrip("/")
+            code = _http_status(f"https://{bucket}.{host}/{key}")
+            if code == 403:
+                return True, "匿名访问被拒绝（403），桶确为私有"
+            if code == 200:
+                return False, "匿名访问成功（200）——桶不是私有的，参赛作品会被公开下载！请把读写权限改为私有"
+            return None, f"匿名访问返回 {code or '网络错误'}"
+        if run("阿里云私有桶", "写入", p_write):
+            run("阿里云私有桶", "限时链接可访问", p_signed)
+            run("阿里云私有桶", "确为私有", p_private)
+            run("阿里云私有桶", "删除", lambda: (c.delete_object(Bucket=bucket, Key=key) or True, "测试文件已删除"))
+    return out
