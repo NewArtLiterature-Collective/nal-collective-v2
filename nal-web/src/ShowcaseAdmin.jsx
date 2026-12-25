@@ -230,10 +230,12 @@ export default function ShowcaseAdmin({ addLog = () => {} }) {
   };
 
   const [videoOpen, setVideoOpen] = useState(null);   // 展开动画面板的作品 ID
+  const [videoReady, setVideoReady] = useState(true); // 数据库是否已有动画字段（showcase_video.sql）
   const load = async () => {
     const { data, error } = await supabase.from('showcase_works').select('*')
       .order('category').order('sort_order', { ascending: false }).order('created_at', { ascending: false });
     if (error) { addLog(`❌ 陈伯吹新儿童文学绘本插画大赛厅读取失败: ${error.message}`); return; }
+    setVideoReady((data || []).length === 0 || 'videos' in data[0]);
     setWorks(data || []);
   };
   useEffect(() => { load(); loadSetting(); }, []);
@@ -411,6 +413,11 @@ export default function ShowcaseAdmin({ addLog = () => {} }) {
         </div>
       </div>
 
+      {!videoReady && (
+        <div style={{ color: '#ebcb8b', background: 'rgba(235,203,139,.08)', border: '1px solid #ebcb8b', borderRadius: '4px', padding: '8px 12px', fontSize: '13px', marginBottom: '12px' }}>
+          ⚠️ 当前数据库还没有绘本动画字段，"🎬 动画"功能暂不可用。请在本环境的 Supabase SQL Editor 运行 nal-api/sql/showcase_video.sql。
+        </div>
+      )}
       {busy && !showForm && <div style={{ color: '#ebcb8b', fontSize: '13px', marginBottom: '12px' }}>⏳ {busy}</div>}
 
       {showForm && (
@@ -525,7 +532,7 @@ export default function ShowcaseAdmin({ addLog = () => {} }) {
                     <button onClick={() => togglePublish(w)} style={actBtn}>{w.is_published ? '撤下' : '发布'}</button>
                     {!w.watermarked && <button onClick={() => retrofitOne(w)} disabled={!!busy} style={{ ...actBtn, color: '#ebcb8b', borderColor: '#ebcb8b' }}>补加水印</button>}
                     <button onClick={() => startEdit(w)} style={actBtn}>编辑</button>
-                    {w.category === 'picturebook' && <button onClick={() => setVideoOpen(videoOpen === w.id ? null : w.id)} style={{ ...actBtn, color: '#ebcb8b', borderColor: '#ebcb8b' }}>🎬 动画</button>}
+                    {w.category === 'picturebook' && videoReady && <button onClick={() => setVideoOpen(videoOpen === w.id ? null : w.id)} style={{ ...actBtn, color: '#ebcb8b', borderColor: '#ebcb8b' }}>🎬 动画</button>}
                     <button onClick={() => remove(w)} style={{ ...actBtn, color: '#bf616a', borderColor: '#bf616a' }}>删除</button>
                   </td>
                 </tr>
