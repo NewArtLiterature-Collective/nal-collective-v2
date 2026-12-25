@@ -3,7 +3,7 @@
 // 图片在浏览器内压缩（长边 ≤ 2400px，JPEG）并【烧入水印】后，经后端上传到 Cloudflare R2 公开桶 showcase/，按顺序存为 <作品ID>/001.jpg …
 // 桶里只存带水印的版本，原图不上传——即使有人拿到图片直链，下载到的也是带水印的图。
 // 只有管理员（JWT app_metadata.role = 'admin'）可写，见 showcase_hall.sql。
-// 绘本动画（模式二，720p）：每件绘本可挂中文、英文两个配音版（见 nal-api/sql/showcase_video.sql）。
+// 绘本动画（模式二，1080p）：每件绘本可挂中文、英文两个配音版（见 nal-api/sql/showcase_video.sql）。
 //   视频不经后端中转：后端签发直传地址，浏览器同时 PUT 到 R2（海外播放）和阿里云 OSS 香港（国内播放）；
 //   封面在浏览器里从视频第 1 秒截取。动画单独发布（video_published），与作品本身的发布开关分开。
 import React, { useState, useEffect } from 'react';
@@ -50,8 +50,8 @@ function VideoPanel({ work, onChanged, addLog }) {
     try {
       setBusy(`${lang}：读取视频…`);
       const meta = await probeVideo(file);
-      if (meta.height > 720 && meta.width > 720 &&
-        !window.confirm(`这个视频是 ${meta.width}×${meta.height}，不是 720p。仍要上传吗？`)) { setBusy(''); return; }
+      if (Math.min(meta.width, meta.height) > 1080 &&
+        !window.confirm(`这个视频是 ${meta.width}×${meta.height}，超过 1080p，文件和播放流量都会偏大。仍要上传吗？`)) { setBusy(''); return; }
       setBusy(`${lang}：申请上传地址…`);
       const sig = await showcaseVideoPresign(work.id, lang, file.size, meta.poster.size);
       const step = (label) => (p) => setBusy(`${lang}：${label} ${Math.round(p * 100)}%`);
@@ -103,7 +103,7 @@ function VideoPanel({ work, onChanged, addLog }) {
   return (
     <div style={{ background: '#0b0f14', border: '1px solid #2e3440', borderRadius: '6px', padding: '12px 14px', margin: '4px 0 10px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
-        <span style={{ color: '#88c0d0', fontWeight: 'bold' }}>🎬 绘本动画（模式二，720p）</span>
+        <span style={{ color: '#88c0d0', fontWeight: 'bold' }}>🎬 绘本动画（模式二，1080p）</span>
         <span style={{ fontSize: '12px', color: '#888' }}>
           动画状态：<strong style={{ color: work.video_published ? '#a3be8c' : '#bf616a' }}>{work.video_published ? '已发布' : '未发布'}</strong>
           <button onClick={togglePublish} disabled={!!busy} style={{ ...actBtn, marginLeft: '10px' }}>{work.video_published ? '撤下动画' : '发布动画'}</button>
