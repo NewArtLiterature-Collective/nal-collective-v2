@@ -4,7 +4,7 @@
 // 只有管理员（JWT app_metadata.role = 'admin'）可写，见 writing_hall.sql。
 import React, { useState, useEffect } from 'react';
 import { supabase } from './supabaseClient';
-import { showcaseUrl, showcaseUpload, showcaseDelete } from './media';
+import { showcaseUrl, showcaseUpload, showcaseDelete, initMediaRegion, imgFallback } from './media';
 import { compressImage } from './ShowcaseAdmin';
 import { cleanWritingTitle } from './WritingHall';
 
@@ -39,6 +39,7 @@ export default function WritingHallAdmin({ addLog = () => {} }) {
   };
 
   const load = async () => {
+    await initMediaRegion();                         // 国内管理员的封面从阿里云 OSS 读取
     const { data, error } = await supabase.from('writing_works').select('*')
       .order('sort_order', { ascending: false }).order('created_at', { ascending: false });
     if (error) { addLog(`❌ 陈伯吹新儿童文学创作大赛厅读取失败: ${error.message}（如提示表不存在，请先运行 writing_hall.sql）`); return; }
@@ -187,7 +188,7 @@ export default function WritingHallAdmin({ addLog = () => {} }) {
               <input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onChange={pickCover} style={{ color: '#ccc' }} />
             </div>
             {(coverPreview || existingCover) && (
-              <img src={coverPreview || showcaseUrl(existingCover)} alt="封面预览"
+              <img src={coverPreview || showcaseUrl(existingCover)} onError={imgFallback} alt="封面预览"
                 style={{ width: '96px', height: '128px', objectFit: 'cover', border: '1px solid #444', borderRadius: '4px' }} />
             )}
             {coverPreview && <span style={{ color: '#888', fontSize: '12px', alignSelf: 'center' }}>（预览为原图，上传时会自动加水印）</span>}
@@ -233,7 +234,7 @@ export default function WritingHallAdmin({ addLog = () => {} }) {
               {works.map(w => (
                 <tr key={w.id} style={{ borderBottom: '1px solid #222', verticalAlign: 'top' }}>
                   <td style={{ padding: '8px' }}>
-                    {w.cover ? <img src={showcaseUrl(w.cover)} alt="" style={{ width: '45px', height: '60px', objectFit: 'cover', border: '1px solid #333' }} /> : '—'}
+                    {w.cover ? <img src={showcaseUrl(w.cover)} onError={imgFallback} alt="" style={{ width: '45px', height: '60px', objectFit: 'cover', border: '1px solid #333' }} /> : '—'}
                   </td>
                   <td style={{ padding: '8px' }}>{w.edition || '—'}</td>
                   <td style={{ padding: '8px', maxWidth: '380px' }}>

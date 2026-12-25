@@ -97,13 +97,24 @@ async def admin_sign_contest(request: Request, authorization: str = Header(None)
     _admin(authorization)
     body = await request.json()
     names = [n for n in (body.get("names") or []) if isinstance(n, str)][:500]
-    out = {}
+    out, fallback = {}, {}
     for n in names:
         try:
             out[n] = storage.sign_contest_image(n, CONTEST_URL_TTL)
         except Exception as e:
             print(f"⚠️ 签名失败 [{n}]: {e}")
-    return {"data": out}
+    # 国内管理员（前端按 IP / 时区判断后传 region=cn）：换成阿里云 OSS 私有桶的链接，R2 链接作备用；并发复制以免首次很慢
+    if body.get("region") == "cn" and storage.oss_private_configured() and out:
+        from concurrent.futures import ThreadPoolExecutor
+        def _cn(n):
+            return n, storage.sign_contest_image_cn(n, CONTEST_URL_TTL)
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            pairs = await asyncio.to_thread(lambda: list(pool.map(_cn, list(out.keys()))))
+        for n, cn_url in pairs:
+            if cn_url:
+                fallback[n] = out[n]
+                out[n] = cn_url
+    return {"data": out, "fallback": fallback}
 
 
 @router.post("/showcase/upload")

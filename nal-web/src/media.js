@@ -56,14 +56,23 @@ export async function uploadEvalImage(file) {
 }
 
 // 管理员：为参赛配图签发限时链接 → { 对象名或旧网址: 签名链接 }
-export async function adminSignContest(names) {
-  if (!names.length) return {};
+// 国内管理员拿到的是阿里云 OSS 国内副本的链接，R2 链接放在 withFallback 返回的 fallback 里
+export async function adminSignContest(names, withFallback = false) {
+  if (!names.length) return withFallback ? { data: {}, fallback: {} } : {};
+  const { region } = await videoBases();
   const resp = await fetch(`${API_BASE}/api/v1/media/admin/sign-contest`, {
-    method: 'POST', headers: await authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ names }),
+    method: 'POST', headers: await authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ names, region }),
   });
   if (!resp.ok) throw new Error(await errorText(resp));
-  return (await resp.json()).data || {};
+  const j = await resp.json();
+  return withFallback ? { data: j.data || {}, fallback: j.fallback || {} } : (j.data || {});
 }
+
+// 图片加载失败时换用备用链接（每张图只换一次）
+export const swapImg = (backup) => (e) => {
+  const el = e.currentTarget;
+  if (backup && !el.dataset.fb) { el.dataset.fb = '1'; el.src = backup; }
+};
 
 // 管理员：展厅图片上传 / 删除 / 取回原图
 export async function showcaseUpload(path, blob) {

@@ -9,7 +9,7 @@ function bylineOf(w) {
   return i && i !== a ? `文 / ${a}　图 / ${i}` : `文·图 / ${a}`;
 }
 import { API_BASE } from './config';
-import { adminSignContest } from './media';   // 参赛配图在 Cloudflare R2 私有桶，签名由后端生成
+import { adminSignContest, swapImg } from './media';   // 参赛配图在 Cloudflare R2 私有桶，签名由后端生成
 import ShowcaseAdmin from './ShowcaseAdmin';   // 📚 陈伯吹新儿童文学绘本插画大赛厅布展
 import WritingHallAdmin from './WritingHallAdmin';   // ✍️ 陈伯吹新儿童文学创作大赛厅布展
 
@@ -34,11 +34,14 @@ export default function AdminDashboard() {
     const names = [];
     rows.forEach(r => (r.image_urls || []).forEach(u => { const n = extractName(u); if (n) names.push(n); }));
     if (names.length === 0) return rows.map(r => ({ ...r, signed_urls: [] }));
-    let map = {};
+    let map = {}, fb = {};
     try {
-      map = await adminSignContest(names);
+      ({ data: map, fallback: fb } = await adminSignContest(names, true));
     } catch (e) { console.error('⚠️ 管理台图片签名失败:', e); }
-    return rows.map(r => ({ ...r, signed_urls: (r.image_urls || []).map(u => map[extractName(u)]).filter(Boolean) }));
+    return rows.map(r => {
+      const ns = (r.image_urls || []).map(extractName).filter(n => map[n]);
+      return { ...r, signed_urls: ns.map(n => map[n]), fallback_urls: ns.map(n => fb[n] || '') };
+    });
   };
 
   // 1. 系统核心基础状态矩阵
@@ -481,7 +484,7 @@ export default function AdminDashboard() {
                     <div key={work.id} style={styles.galleryCard}>
                       {work.signed_urls && work.signed_urls.length > 0 && (
                         <div style={styles.galleryImageContainer}>
-                          <img src={work.signed_urls[0]} alt="cover" style={styles.galleryCardImage} />
+                          <img src={work.signed_urls[0]} alt="cover" style={styles.galleryCardImage} onError={swapImg((work.fallback_urls || [])[0])} />
                           {work.is_manual_recommended && (
                             <div style={styles.galleryGoldenBadge}>💎 主编推举</div>
                           )}
@@ -542,7 +545,7 @@ export default function AdminDashboard() {
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '15px' }}>
                     {previewWork.signed_urls.map((url, i) => (
                       <div key={i} style={{ border: '1px solid #333', borderRadius: '8px', overflow: 'hidden', backgroundColor: '#000' }}>
-                        <img src={url} alt={`attachment-${i}`} style={{ width: '100%', height: 'auto', display: 'block', objectFit: 'contain', maxHeight: '400px' }} />
+                        <img src={url} onError={swapImg((previewWork.fallback_urls || [])[i])} alt={`attachment-${i}`} style={{ width: '100%', height: 'auto', display: 'block', objectFit: 'contain', maxHeight: '400px' }} />
                         <div style={{ padding: '8px', textAlign: 'center', backgroundColor: '#222', fontSize: '12px', color: '#888' }}>图 {i + 1}</div>
                       </div>
                     ))}
