@@ -9,7 +9,7 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from './supabaseClient';
 import { showcaseUrl, cleanTitle } from './Showcase';
-import { showcaseUpload, showcaseDelete, showcaseRaw, showcaseVideoPresign, showcaseVideoDelete, putToBucket, videoBases, videoUrls } from './media';
+import { showcaseUpload, showcaseDelete, showcaseRaw, showcaseVideoPresign, showcaseVideoDelete, putToBucket, videoBases, videoUrls, showcaseSyncCn } from './media';
 
 // ---- 绘本动画 ----
 const VIDEO_LANGS = [['zh', '中文配音版'], ['en', '英文配音版']];
@@ -363,6 +363,27 @@ export default function ShowcaseAdmin({ addLog = () => {} }) {
     alert(`补加水印完成：成功 ${ok} 件，失败 ${todo.length - ok} 件。`);
   };
 
+  // 国内副本：把 R2 里的展厅图片（绘本插画厅 + 创作大赛厅封面）补齐到阿里云 OSS 香港，国内访客从那里读取
+  const syncCn = async () => {
+    if (!window.confirm('把展厅里的全部图片同步一份到国内（阿里云 OSS 香港）？\n已同步过的会跳过。过程中请不要关闭页面。')) return;
+    try {
+      let done = 0, total = 0, left = 1, fails = [];
+      while (left > 0) {
+        const r = await showcaseSyncCn();
+        done += r.copied; total = r.total; left = r.remaining; fails = fails.concat(r.failed || []);
+        setBusy(`同步国内副本：本次已复制 ${done} 张，还剩 ${left} 张（共 ${total} 张）`);
+        if (r.copied === 0 && left > 0) break;     // 这一批全部失败，停下来避免空转
+      }
+      setBusy('');
+      addLog(`🇨🇳 国内副本同步完成：复制 ${done} 张，共 ${total} 张${left > 0 ? `，仍有 ${left} 张未同步` : ''}`);
+      if (fails.length) addLog(`⚠️ 部分失败：${fails.join('；')}`);
+      alert(left > 0 ? `已复制 ${done} 张，仍有 ${left} 张失败，详见日志。` : `国内副本已齐全（共 ${total} 张）。`);
+    } catch (e) {
+      setBusy('');
+      alert('同步失败：' + e.message);
+    }
+  };
+
   const togglePublish = async (w) => {
     const { error } = await supabase.from('showcase_works').update({ is_published: !w.is_published }).eq('id', w.id);
     if (error) return alert('操作失败：' + error.message);
@@ -407,6 +428,9 @@ export default function ShowcaseAdmin({ addLog = () => {} }) {
               🖋 一键补加水印（{works.filter(w => !w.watermarked).length} 件）
             </button>
           )}
+          <button onClick={syncCn} disabled={!!busy} title="把展厅图片同步到阿里云 OSS 香港，供国内访客读取" style={{ padding: '8px 16px', backgroundColor: 'transparent', color: '#88c0d0', border: '1px solid #88c0d0', cursor: busy ? 'wait' : 'pointer', borderRadius: '4px' }}>
+            🇨🇳 同步国内副本
+          </button>
           <a href="/gallery?hall=showcase" title="在当前页面打开（登录状态只在本标签页有效）" style={{ color: '#ebcb8b', fontSize: '13px' }}>👁️ 预览展厅</a>
           <button onClick={() => (showForm ? setShowForm(false) : startNew())} style={{ padding: '8px 16px', backgroundColor: '#5e81ac', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 'bold', borderRadius: '4px' }}>
             {showForm ? '收起' : '➕ 录入佳作'}

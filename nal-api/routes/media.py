@@ -7,7 +7,8 @@
 #   POST /api/v1/media/showcase/upload      管理员：上传一张展厅图片（已在浏览器压缩并加水印）
 #   POST /api/v1/media/showcase/delete      管理员：删除展厅图片
 #   GET  /api/v1/media/showcase/raw         管理员：取回展厅图片原始字节（补加水印用）
-#   GET  /api/v1/media/showcase/video-base  公开：绘本动画播放地址（按访客 IP 选国内 OSS 或海外 R2）
+#   GET  /api/v1/media/showcase/video-base  公开：展厅图片与绘本动画的读取地址（按访客 IP 选国内 OSS 或海外 R2）
+#   POST /api/v1/media/showcase/sync-cn     管理员：把 R2 里的展厅图片补齐到国内 OSS（每次一批，前端循环调用）
 #   POST /api/v1/media/showcase/video/presign 管理员：签发绘本动画 / 封面的直传地址（R2 + OSS 各一个）
 #   POST /api/v1/media/showcase/video/check 管理员：确认上传后的对象在两个桶里都已存在
 #   POST /api/v1/media/showcase/video/delete 管理员：删除绘本动画 / 封面（两个桶一起删）
@@ -213,3 +214,12 @@ async def showcase_video_delete(payload: dict, authorization: str = Header(None)
     if keys:
         await asyncio.to_thread(storage.delete_videos, keys)
     return {"deleted": len(keys)}
+
+
+@router.post("/showcase/sync-cn")
+async def showcase_sync_cn(authorization: str = Header(None)):
+    _admin(authorization)
+    try:
+        return await asyncio.to_thread(storage.sync_showcase_to_oss, 40)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"同步失败：{e}")

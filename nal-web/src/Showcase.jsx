@@ -11,7 +11,7 @@ import { supabase } from './supabaseClient';
 
 // 展厅图片在 Cloudflare R2 公开桶（showcase/ 目录），地址由 media.js 拼出
 export { showcaseUrl } from './media';
-import { showcaseUrl, videoBases, videoUrls } from './media';
+import { showcaseUrl, videoBases, videoUrls, initMediaRegion, imgFallback } from './media';
 
 // 有可播放的动画：动画已发布，且至少有一个语言版本
 export const videoLangs = (w) => (w && w.video_published ? ['zh', 'en'].filter(l => w.videos?.[l]?.src) : []);
@@ -71,7 +71,7 @@ const protectProps = { onContextMenu: blockSave, onDragStart: blockSave };
 
 // 受保护的图片：不响应指针（右键 / 长按落在外层容器上被屏蔽），不可拖拽、不可选中
 function ProtectedImg({ style, ...rest }) {
-  return <img {...rest} draggable={false} style={{ ...style, ...noSave }} />;
+  return <img {...rest} draggable={false} onError={imgFallback} style={{ ...style, ...noSave }} />;
 }
 const noSave = { pointerEvents: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' };
 
@@ -237,6 +237,7 @@ export default function ShowcaseHall() {
         .eq('is_published', true)
         .order('sort_order', { ascending: false })
         .order('created_at', { ascending: false });
+      await initMediaRegion();                       // 先定图片地址（国内 OSS / 海外 R2）
       let { data, error: e } = await query(`${BASE_COLS}, videos, video_published`);
       if (e && (e.code === '42703' || /videos|video_published/.test(e.message || ''))) {
         console.warn('展厅：数据库尚未添加动画字段（请运行 nal-api/sql/showcase_video.sql），暂不显示动画。');
