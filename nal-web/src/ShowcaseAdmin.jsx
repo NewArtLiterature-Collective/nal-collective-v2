@@ -9,7 +9,7 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from './supabaseClient';
 import { showcaseUrl, cleanTitle } from './Showcase';
-import { showcaseUpload, showcaseDelete, showcaseRaw, showcaseVideoPresign, showcaseVideoDelete, putToBucket, videoBases, videoUrls, showcaseSyncCn } from './media';
+import { showcaseUpload, showcaseDelete, showcaseRaw, showcaseVideoPresign, showcaseVideoDelete, putToBucket, videoBases, videoUrls, showcaseSyncCn, initMediaRegion, imgFallback, swapImg } from './media';
 
 // ---- 绘本动画 ----
 const VIDEO_LANGS = [['zh', '中文配音版'], ['en', '英文配音版']];
@@ -112,13 +112,13 @@ function VideoPanel({ work, onChanged, addLog }) {
       </div>
       {VIDEO_LANGS.map(([lang, label]) => {
         const v = vids[lang];
-        const u = bases && v ? videoUrls({ ...bases, region: 'global' }, v) : null;
+        const u = bases && v ? videoUrls(bases, v) : null;
         return (
           <div key={lang} style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', padding: '6px 0', borderTop: '1px dashed #222' }}>
             <span style={{ width: '90px', color: '#d8dee9' }}>{label}</span>
             {v ? (
               <>
-                {u?.poster && <img src={u.poster} alt="" style={{ width: '96px', height: '54px', objectFit: 'cover', border: '1px solid #333' }} />}
+                {u?.poster && <img src={u.poster} onError={swapImg(u.fallback ? u.fallback.replace(/\.mp4$/, '-poster.jpg') : '')} alt="" style={{ width: '96px', height: '54px', objectFit: 'cover', border: '1px solid #333' }} />}
                 <span style={{ color: '#aaa', fontSize: '12px' }}>{fmtDur(v.duration)} · {v.width}×{v.height} · {v.cn ? '国内副本 ✓' : '国内副本 ✗（国内从 R2 播放）'}</span>
                 {u?.src && <a href={u.src} target="_blank" rel="noreferrer" style={{ color: '#ebcb8b', fontSize: '12px' }}>试看</a>}
                 <label style={{ ...actBtn, display: 'inline-block' }}>替换<input type="file" accept="video/mp4,.mp4" hidden disabled={!!busy} onChange={e => { upload(lang, e.target.files[0]); e.target.value = ''; }} /></label>
@@ -233,6 +233,7 @@ export default function ShowcaseAdmin({ addLog = () => {} }) {
   const [videoOpen, setVideoOpen] = useState(null);   // 展开动画面板的作品 ID
   const [videoReady, setVideoReady] = useState(true); // 数据库是否已有动画字段（showcase_video.sql）
   const load = async () => {
+    await initMediaRegion();                         // 国内管理员的缩略图从阿里云 OSS 读取
     const { data, error } = await supabase.from('showcase_works').select('*')
       .order('category').order('sort_order', { ascending: false }).order('created_at', { ascending: false });
     if (error) { addLog(`❌ 陈伯吹新儿童文学绘本插画大赛厅读取失败: ${error.message}`); return; }
@@ -537,7 +538,7 @@ export default function ShowcaseAdmin({ addLog = () => {} }) {
                   <td style={{ padding: '8px' }}>
                     <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', maxWidth: '260px' }}>
                       {(w.pages || []).slice(0, 12).map((p, i) => (
-                        <img key={p} src={showcaseUrl(p)} alt="" onClick={() => setCover(w, i)} title={`第 ${i + 1} 张${i === (w.cover_index || 0) ? '（封面）' : ''}`}
+                        <img key={p} src={showcaseUrl(p)} onError={imgFallback} alt="" onClick={() => setCover(w, i)} title={`第 ${i + 1} 张${i === (w.cover_index || 0) ? '（封面）' : ''}`}
                           style={{ width: '36px', height: '36px', objectFit: 'cover', cursor: 'pointer', border: i === (w.cover_index || 0) ? '2px solid #ebcb8b' : '1px solid #333' }} />
                       ))}
                       {(w.pages || []).length > 12 && <span style={{ color: '#888', fontSize: '11px' }}>共 {w.pages.length} 张</span>}
