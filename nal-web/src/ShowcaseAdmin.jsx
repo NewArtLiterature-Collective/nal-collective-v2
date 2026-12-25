@@ -55,13 +55,14 @@ function VideoPanel({ work, onChanged, addLog }) {
       setBusy(`${lang}：申请上传地址…`);
       const sig = await showcaseVideoPresign(work.id, lang, file.size, meta.poster.size);
       const step = (label) => (p) => setBusy(`${lang}：${label} ${Math.round(p * 100)}%`);
-      await putToBucket(sig.video.r2, file, 'video/mp4', step('上传视频（海外 R2）'));
-      await putToBucket(sig.poster.r2, meta.poster, 'image/jpeg', step('上传封面（海外 R2）'));
+      const tagged = (label, p) => p.catch(e => { throw new Error(`${label}：${e.message}`); });
+      await tagged('视频上传到海外 R2', putToBucket(sig.video.r2, file, 'video/mp4', step('上传视频（海外 R2）')));
+      await tagged('封面上传到海外 R2', putToBucket(sig.poster.r2, meta.poster, 'image/jpeg', step('上传封面（海外 R2）')));
       let cn = false;
       if (sig.video.cn) {
         try {
-          await putToBucket(sig.video.cn, file, 'video/mp4', step('上传视频（国内 OSS）'));
-          await putToBucket(sig.poster.cn, meta.poster, 'image/jpeg', step('上传封面（国内 OSS）'));
+          await tagged('视频上传到国内 OSS', putToBucket(sig.video.cn, file, 'video/mp4', step('上传视频（国内 OSS）')));
+          await tagged('封面上传到国内 OSS', putToBucket(sig.poster.cn, meta.poster, 'image/jpeg', step('上传封面（国内 OSS）')));
           cn = true;
         } catch (e) {
           addLog(`⚠️ 《${cleanTitle(work.title)}》${lang} 国内副本上传失败，国内访客将从 R2 播放：${e.message}`);
