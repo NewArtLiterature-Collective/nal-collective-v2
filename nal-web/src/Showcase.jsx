@@ -231,12 +231,17 @@ export default function ShowcaseHall() {
       setLocked(isLocked); setIsAdmin(admin);
       if (isLocked && !admin) { setLoading(false); return; }
 
-      const { data, error: e } = await supabase
-        .from('showcase_works')
-        .select('id, category, edition, title, byline, verdict, pages, cover_index, page_format, sort_order, created_at, videos, video_published')
+      // 动画字段（videos、video_published）由 showcase_video.sql 添加；数据库还没升级时退回不含动画的查询，展厅照常显示
+      const BASE_COLS = 'id, category, edition, title, byline, verdict, pages, cover_index, page_format, sort_order, created_at';
+      const query = (cols) => supabase.from('showcase_works').select(cols)
         .eq('is_published', true)
         .order('sort_order', { ascending: false })
         .order('created_at', { ascending: false });
+      let { data, error: e } = await query(`${BASE_COLS}, videos, video_published`);
+      if (e && (e.code === '42703' || /videos|video_published/.test(e.message || ''))) {
+        console.warn('展厅：数据库尚未添加动画字段（请运行 nal-api/sql/showcase_video.sql），暂不显示动画。');
+        ({ data, error: e } = await query(BASE_COLS));
+      }
       if (e) { console.error('陈伯吹新儿童文学绘本插画大赛厅加载失败:', e); setError('展品加载失败，请稍后重试。'); }
       setWorks(data || []);
       setLoading(false);
