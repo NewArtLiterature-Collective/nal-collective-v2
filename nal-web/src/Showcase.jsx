@@ -4,12 +4,63 @@
 // · 插画：按页面显示图片；组图可左右翻看
 // · 每件作品只显示：作品名称（署名选填）+ 简短判词
 // · 防下载：图片已在上传时烧入水印；展示时禁止右键、拖拽、长按保存（只能挡住一般操作，挡不住截图）
+// · 绘本动画（模式二，720p）：有动画且已发布的绘本，卡片上显示"▶ 动画"，阅读器里可切换观看；
+//   国内访客从阿里云 OSS 香港播放，海外访客从 R2 播放（media.js videoBases），国内地址失败时自动换 R2
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from './supabaseClient';
 
 // 展厅图片在 Cloudflare R2 公开桶（showcase/ 目录），地址由 media.js 拼出
 export { showcaseUrl } from './media';
-import { showcaseUrl } from './media';
+import { showcaseUrl, videoBases, videoUrls } from './media';
+
+// 有可播放的动画：动画已发布，且至少有一个语言版本
+export const videoLangs = (w) => (w && w.video_published ? ['zh', 'en'].filter(l => w.videos?.[l]?.src) : []);
+const LANG_LABEL = { zh: '中文配音', en: 'English' };
+
+// ---------------- 绘本动画播放器 ----------------
+function VideoPlayer({ work, onClose, onRead }) {
+  const langs = videoLangs(work);
+  const [lang, setLang] = useState(langs[0]);
+  const [urls, setUrls] = useState(null);
+  const [failedCn, setFailedCn] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    videoBases().then(b => { if (alive) setUrls(videoUrls(b, work.videos[lang])); });
+    setFailedCn(false);
+    return () => { alive = false; };
+  }, [work, lang]);
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  const src = urls ? (failedCn && urls.fallback ? urls.fallback : urls.src) : '';
+  return (
+    <div style={st.overlay} onClick={onClose} {...protectProps}>
+      <div style={st.bookWrap} onClick={e => e.stopPropagation()}>
+        <button style={st.close} onClick={onClose} aria-label="关闭">×</button>
+        <div style={{ ...st.stage, padding: '30px 0 0' }}>
+          {src && (
+            <video key={src} src={src} poster={urls.poster || undefined} controls autoPlay playsInline preload="metadata"
+              controlsList="nodownload" disablePictureInPicture
+              onError={() => { if (urls.fallback && !failedCn) setFailedCn(true); }}
+              style={st.video} />
+          )}
+        </div>
+        <div style={st.bookFooter}>
+          <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '10px' }}>
+            {langs.length > 1 && langs.map(l => (
+              <button key={l} onClick={() => setLang(l)} style={l === lang ? st.pillOn : st.pill}>{LANG_LABEL[l]}</button>
+            ))}
+            {onRead && <button onClick={onRead} style={st.pill}>📖 翻阅原作</button>}
+          </div>
+          <h3 style={st.viewerTitle}>《{cleanTitle(work.title)}》{work.byline && <span style={st.viewerByline}>{work.byline}</span>}</h3>
+          <p style={st.aiNote}>本动画由新艺文社借助人工智能根据原作改编。</p>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 // 作品名统一去掉书名号，显示时再加一对
 export const cleanTitle = (t) => (t || '').replace(/[《》]/g, '').replace(/^绘本/, '').trim();
@@ -43,7 +94,7 @@ function buildSpreads(pages, pageFormat, wide) {
 }
 
 // ---------------- 翻书阅读器 ----------------
-function FlipBook({ work, onClose }) {
+function FlipBook({ work, onClose, onWatch }) {
   const wide = useIsWide();
   const pages = (work.pages || []).map(showcaseUrl);
   const spreads = buildSpreads(pages, work.page_format, wide);
@@ -117,6 +168,7 @@ function FlipBook({ work, onClose }) {
           <div style={st.pageNo}>{pageNos}</div>
           <h3 style={st.viewerTitle}>《{cleanTitle(work.title)}》{work.byline && <span style={st.viewerByline}>{work.byline}</span>}</h3>
           {work.verdict && <p style={st.viewerVerdict}>{work.verdict}</p>}
+          {onWatch && <button onClick={onWatch} style={{ ...st.pillOn, marginTop: '12px' }}>▶ 观看动画</button>}
         </div>
       </div>
     </div>
@@ -163,6 +215,8 @@ export default function ShowcaseHall() {
   const [error, setError] = useState('');
   const [cat, setCat] = useState('picturebook');
   const [open, setOpen] = useState(null);
+  const [mode, setMode] = useState('read');         // 打开的作品：read 翻阅 / watch 看动画
+  const [onlyVideo, setOnlyVideo] = useState(false); // 绘本：只看有动画的
   const [locked, setLocked] = useState(false);      // 本厅是否被管理员锁定
   const [isAdmin, setIsAdmin] = useState(false);    // 管理员在锁定期间仍可预览
 
@@ -179,7 +233,7 @@ export default function ShowcaseHall() {
 
       const { data, error: e } = await supabase
         .from('showcase_works')
-        .select('id, category, edition, title, byline, verdict, pages, cover_index, page_format, sort_order, created_at')
+        .select('id, category, edition, title, byline, verdict, pages, cover_index, page_format, sort_order, created_at, videos, video_published')
         .eq('is_published', true)
         .order('sort_order', { ascending: false })
         .order('created_at', { ascending: false });
@@ -189,7 +243,8 @@ export default function ShowcaseHall() {
     })();
   }, []);
 
-  const list = works.filter(w => w.category === cat);
+  const anyVideo = works.some(w => w.category === 'picturebook' && videoLangs(w).length);
+  const list = works.filter(w => w.category === cat && (!(cat === 'picturebook' && onlyVideo) || videoLangs(w).length));
   // 按届次分组，保持查询顺序
   const groups = [];
   list.forEach(w => {
@@ -218,9 +273,17 @@ export default function ShowcaseHall() {
           <button key={k} onClick={() => setCat(k)} style={cat === k ? st.tabOn : st.tab}>{label}</button>
         ))}
       </div>
+      {cat === 'picturebook' && anyVideo && (
+        <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', marginBottom: '14px' }}>
+          <button onClick={() => setOnlyVideo(false)} style={!onlyVideo ? st.pillOn : st.pill}>全部绘本</button>
+          <button onClick={() => setOnlyVideo(true)} style={onlyVideo ? st.pillOn : st.pill}>▶ 有动画的绘本</button>
+        </div>
+      )}
       <p style={st.intro}>
         {cat === 'picturebook'
-          ? '陈伯吹新儿童文学绘本插画大赛历届绘本作品中，经 AI 终审横向比较选出的佳作。点开作品可按翻书方式阅读。'
+          ? (onlyVideo
+            ? '由新艺文社借助人工智能根据获奖绘本改编的动画。点开作品即可观看，也可切换回翻书阅读原作。'
+            : '陈伯吹新儿童文学绘本插画大赛历届绘本作品中，经 AI 终审横向比较选出的佳作。点开作品可按翻书方式阅读；标有"▶ 动画"的作品还可观看动画。')
           : '陈伯吹新儿童文学绘本插画大赛历届插画作品中，经 AI 终审横向比较选出的佳作。'}
       </p>
 
@@ -237,10 +300,11 @@ export default function ShowcaseHall() {
             {g.items.map(w => {
               const cover = showcaseUrl((w.pages || [])[w.cover_index || 0]);
               return (
-                <button key={w.id} style={st.card} onClick={() => setOpen(w)}>
+                <button key={w.id} style={st.card} onClick={() => { setMode(onlyVideo && videoLangs(w).length ? 'watch' : 'read'); setOpen(w); }}>
                   <div style={cat === 'picturebook' ? st.coverBox : st.illusBox}>
                     {cover && <ProtectedImg src={cover} alt={cleanTitle(w.title)} style={st.coverImg} loading="lazy" />}
                     {cat === 'picturebook' && <span style={st.badge}>翻阅 · {(w.pages || []).length} 页</span>}
+                    {cat === 'picturebook' && videoLangs(w).length > 0 && <span style={st.videoBadge}>▶ 动画</span>}
                     {cat === 'illustration' && (w.pages || []).length > 1 && <span style={st.badge}>组图 · {(w.pages || []).length} 幅</span>}
                   </div>
                   <div style={st.cardBody}>
@@ -256,7 +320,9 @@ export default function ShowcaseHall() {
       ))}
 
       {open && (open.category === 'picturebook'
-        ? <FlipBook work={open} onClose={() => setOpen(null)} />
+        ? (mode === 'watch' && videoLangs(open).length
+          ? <VideoPlayer work={open} onClose={() => setOpen(null)} onRead={() => setMode('read')} />
+          : <FlipBook work={open} onClose={() => setOpen(null)} onWatch={videoLangs(open).length ? () => setMode('watch') : null} />)
         : <IllustrationViewer work={open} onClose={() => setOpen(null)} />)}
 
       <style>{`
@@ -280,6 +346,11 @@ const st = {
   coverBox: { position: 'relative', aspectRatio: '4 / 3', background: '#000' },
   illusBox: { position: 'relative', aspectRatio: '1 / 1', background: '#000' },
   coverImg: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' },
+  videoBadge: { position: 'absolute', left: '10px', bottom: '10px', background: '#ebcb8b', color: '#111', fontSize: '12px', fontWeight: 'bold', padding: '4px 10px', borderRadius: '999px' },
+  pill: { padding: '6px 16px', background: 'transparent', color: '#d1d5db', border: '1px solid #4b5563', borderRadius: '999px', cursor: 'pointer', fontSize: '13px' },
+  pillOn: { padding: '6px 16px', background: '#ebcb8b', color: '#111', border: '1px solid #ebcb8b', borderRadius: '999px', cursor: 'pointer', fontSize: '13px', fontWeight: 'bold' },
+  video: { display: 'block', width: '100%', maxWidth: '1280px', maxHeight: 'calc(100vh - 220px)', background: '#000', boxShadow: '0 20px 40px rgba(0,0,0,.6)' },
+  aiNote: { color: '#6b7280', fontSize: '12px', margin: '8px 0 0' },
   badge: { position: 'absolute', right: '10px', bottom: '10px', background: 'rgba(0,0,0,.7)', color: '#ebcb8b', fontSize: '12px', padding: '4px 10px', borderRadius: '999px' },
   cardBody: { padding: '18px 20px 22px' },
   cardTitle: { fontSize: '18px', fontWeight: 'bold', color: '#f3f4f6' },

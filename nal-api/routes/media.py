@@ -7,6 +7,10 @@
 #   POST /api/v1/media/showcase/upload      管理员：上传一张展厅图片（已在浏览器压缩并加水印）
 #   POST /api/v1/media/showcase/delete      管理员：删除展厅图片
 #   GET  /api/v1/media/showcase/raw         管理员：取回展厅图片原始字节（补加水印用）
+#   GET  /api/v1/media/showcase/video-base  公开：绘本动画播放地址（按访客 IP 选国内 OSS 或海外 R2）
+#   POST /api/v1/media/showcase/video/presign 管理员：签发绘本动画 / 封面的直传地址（R2 + OSS 各一个）
+#   POST /api/v1/media/showcase/video/check 管理员：确认上传后的对象在两个桶里都已存在
+#   POST /api/v1/media/showcase/video/delete 管理员：删除绘本动画 / 封面（两个桶一起删）
 # ============================================================================
 
 import re
@@ -143,3 +147,69 @@ async def showcase_raw(path: str, authorization: str = Header(None)):
         raise HTTPException(status_code=404, detail="图片不存在。")
     return Response(content=data, media_type="image/png" if path.lower().endswith(".png") else "image/jpeg",
                     headers={"Cache-Control": "no-store"})
+
+
+# ---------------- 绘本动画（模式二，720p） ----------------
+VIDEO_MAX_BYTES = 800 * 1024 * 1024          # 30 页以内的动画，720p 一般在 300MB 以内
+POSTER_MAX_BYTES = 5 * 1024 * 1024
+_VIDEO_KEY = re.compile(r"^showcase-video/[0-9a-fA-F-]{36}/(zh|en)-\d{10,14}(-poster)?\.(mp4|jpg)$")
+
+
+def _region(request: Request) -> str:
+    """与 AI 实验室相同：看 Cloudflare 带来的 CF-IPCountry；拿不到时返回 unknown，由前端按时区补判。"""
+    c = (request.headers.get("cf-ipcountry") or "").strip().upper()
+    if not c or c in ("XX", "T1"):
+        return "unknown"
+    return "cn" if c == "CN" else "global"
+
+
+@router.get("/showcase/video-base")
+async def showcase_video_base(request: Request):
+    b = storage.video_bases()
+    return {"region": _region(request), "base_cn": b["cn"], "base_global": b["global"]}
+
+
+@router.post("/showcase/video/presign")
+async def showcase_video_presign(payload: dict, authorization: str = Header(None)):
+    """payload: {work_id, lang: zh|en, video: {size}, poster: {size}} → {video: {key, r2, cn}, poster: {...}}"""
+    _admin(authorization)
+    work_id = str(payload.get("work_id") or "")
+    lang = payload.get("lang")
+    if not re.fullmatch(r"[0-9a-fA-F-]{36}", work_id) or lang not in ("zh", "en"):
+        raise HTTPException(status_code=422, detail="参数不正确。")
+    v_size = int((payload.get("video") or {}).get("size") or 0)
+    p_size = int((payload.get("poster") or {}).get("size") or 0)
+    if not 0 < v_size <= VIDEO_MAX_BYTES:
+        raise HTTPException(status_code=413, detail=f"视频不得超过 {VIDEO_MAX_BYTES // (1024 * 1024)}MB。")
+    if not 0 < p_size <= POSTER_MAX_BYTES:
+        raise HTTPException(status_code=413, detail="封面图片不正确。")
+    stamp = str(int(time.time() * 1000))       # 每次上传换新对象名，避免浏览器 / CDN 缓存旧片
+    vkey = f"{storage.VIDEO_PREFIX}{work_id}/{lang}-{stamp}.mp4"
+    pkey = f"{storage.VIDEO_PREFIX}{work_id}/{lang}-{stamp}-poster.jpg"
+    try:
+        v = await asyncio.to_thread(storage.presign_video_put, vkey, "video/mp4", v_size)
+        p = await asyncio.to_thread(storage.presign_video_put, pkey, "image/jpeg", p_size)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"签发上传地址失败：{e}")
+    return {"video": {"key": vkey, **v}, "poster": {"key": pkey, **p}}
+
+
+@router.post("/showcase/video/check")
+async def showcase_video_check(payload: dict, authorization: str = Header(None)):
+    _admin(authorization)
+    keys = [k for k in (payload.get("keys") or []) if isinstance(k, str) and _VIDEO_KEY.match(k)]
+    if not keys:
+        raise HTTPException(status_code=422, detail="参数不正确。")
+    res = {}
+    for k in keys:
+        res[k] = await asyncio.to_thread(storage.video_exists, k)
+    return {"data": res}
+
+
+@router.post("/showcase/video/delete")
+async def showcase_video_delete(payload: dict, authorization: str = Header(None)):
+    _admin(authorization)
+    keys = [k for k in (payload.get("keys") or []) if isinstance(k, str) and _VIDEO_KEY.match(k)]
+    if keys:
+        await asyncio.to_thread(storage.delete_videos, keys)
+    return {"deleted": len(keys)}

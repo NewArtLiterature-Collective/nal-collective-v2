@@ -64,3 +64,69 @@ export async function showcaseRaw(path) {
   if (!resp.ok) throw new Error(await errorText(resp));
   return await resp.blob();
 }
+
+// ---------------- 绘本动画（模式二，720p）：R2 + 阿里云 OSS 香港 ----------------
+// 播放地址：后端按访客 IP 判断国内 / 海外；拿不到国家时按浏览器时区补判（中国大陆时区走 OSS）
+const CN_TZ = ['Asia/Shanghai', 'Asia/Chongqing', 'Asia/Harbin', 'Asia/Urumqi', 'Asia/Kashgar', 'PRC'];
+let _videoBase = null;
+export async function videoBases() {
+  if (_videoBase) return _videoBase;
+  let st = { region: 'unknown', base_cn: MEDIA_BASE_URL, base_global: MEDIA_BASE_URL };
+  try {
+    const resp = await fetch(`${API_BASE}/api/v1/media/showcase/video-base`);
+    if (resp.ok) st = await resp.json();
+  } catch { /* 拿不到时都用 R2 */ }
+  let region = st.region;
+  if (region === 'unknown') {
+    let tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* 忽略 */ }
+    region = CN_TZ.includes(tz) ? 'cn' : 'global';
+  }
+  _videoBase = { region, cn: (st.base_cn || st.base_global || MEDIA_BASE_URL).replace(/\/+$/, ''), global: (st.base_global || MEDIA_BASE_URL).replace(/\/+$/, '') };
+  return _videoBase;
+}
+
+// 一个语言版本的播放地址：国内访客且国内副本已上传 → OSS，否则 R2；fallback 留给播放失败时切换
+export function videoUrls(bases, v) {
+  if (!v || !v.src) return null;
+  const g = (k) => `${bases.global}/${k}`;
+  const c = (k) => `${bases.cn}/${k}`;
+  const useCn = bases.region === 'cn' && v.cn && bases.cn !== bases.global;
+  return {
+    src: useCn ? c(v.src) : g(v.src),
+    poster: v.poster ? (useCn ? c(v.poster) : g(v.poster)) : '',
+    fallback: useCn ? g(v.src) : '',
+  };
+}
+
+// 管理员：签发直传地址 → { video: {key, r2, cn}, poster: {key, r2, cn} }
+export async function showcaseVideoPresign(workId, lang, videoSize, posterSize) {
+  const resp = await fetch(`${API_BASE}/api/v1/media/showcase/video/presign`, {
+    method: 'POST', headers: await authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ work_id: workId, lang, video: { size: videoSize }, poster: { size: posterSize } }),
+  });
+  if (!resp.ok) throw new Error(await errorText(resp));
+  return await resp.json();
+}
+
+export async function showcaseVideoDelete(keys) {
+  keys = (keys || []).filter(Boolean);
+  if (!keys.length) return;
+  const resp = await fetch(`${API_BASE}/api/v1/media/showcase/video/delete`, {
+    method: 'POST', headers: await authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ keys }),
+  });
+  if (!resp.ok) throw new Error(await errorText(resp));
+}
+
+// 直传到桶（PUT），带进度回调；类型必须与签名时一致
+export function putToBucket(url, blob, contentType, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', url);
+    xhr.setRequestHeader('Content-Type', contentType);
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`上传失败（${xhr.status}）${xhr.responseText ? '：' + xhr.responseText.slice(0, 200) : ''}`)));
+    xhr.onerror = () => reject(new Error('上传失败：网络错误，或存储桶未允许本站跨域上传（CORS）。'));
+    xhr.send(blob);
+  });
+}
