@@ -194,8 +194,11 @@ def _oss_client():
         aws_access_key_id=_opt("OSS_HK_ACCESS_KEY_ID"),
         aws_secret_access_key=_opt("OSS_HK_ACCESS_KEY_SECRET"),
         region_name=_opt("OSS_HK_REGION") or "oss-cn-hongkong",
-        # OSS 只接受虚拟主机式地址（<桶>.<endpoint>）
+        # OSS 只接受虚拟主机式地址（<桶>.<endpoint>）；
+        # boto3 1.36 起默认给上传附加 CRC 校验（aws-chunked），OSS 的 S3 兼容接口不支持，改为仅在必需时附加
         config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"},
+                      request_checksum_calculation="when_required",
+                      response_checksum_validation="when_required",
                       retries={"max_attempts": 3, "mode": "standard"}),
     )
 
