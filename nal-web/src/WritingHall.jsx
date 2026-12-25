@@ -5,7 +5,7 @@
 // · 防复制：正文不可选中、复制；图片不可右键、拖拽、长按保存（只能挡住一般操作，挡不住截图）
 import React, { useState, useEffect } from 'react';
 import { supabase } from './supabaseClient';
-import { showcaseUrl } from './media';
+import { showcaseUrl, initMediaRegion, imgFallback } from './media';
 
 export const cleanWritingTitle = (t) => (t || '').replace(/[《》]/g, '').trim();
 
@@ -14,7 +14,7 @@ const protectProps = { onContextMenu: block, onDragStart: block, onCopy: block, 
 const noSelect = { userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' };
 
 function ProtectedImg({ style, ...rest }) {
-  return <img {...rest} draggable={false} style={{ ...style, ...noSelect, pointerEvents: 'none' }} />;
+  return <img {...rest} draggable={false} onError={imgFallback} style={{ ...style, ...noSelect, pointerEvents: 'none' }} />;
 }
 
 function useIsWide(breakpoint = 900) {
@@ -85,6 +85,7 @@ export default function WritingHall() {
       setLocked(isLocked); setIsAdmin(admin);
       if (isLocked && !admin) { setLoading(false); return; }
 
+      await initMediaRegion();                       // 先定封面地址（国内 OSS / 海外 R2）
       const { data, error: e } = await supabase
         .from('writing_works')
         .select('id, edition, title, byline, content, verdict, cover, sort_order, created_at')

@@ -12,7 +12,8 @@
 #       showcase-video/<作品ID>/<语言>-<时间戳>.mp4 / -poster.jpg
 #                                          绘本动画（模式二，1080p）及封面；数据库 videos 里存完整对象名
 #
-# 绘本动画另存一份到阿里云 OSS 香港桶（同样的对象名），国内访客从那里播放，海外访客从 R2 播放。
+# 展厅图片（showcase/）与绘本动画（showcase-video/）都另存一份到阿里云 OSS 香港桶（同样的对象名），
+# 国内访客从 OSS 读取，海外访客从 R2 读取（R2 在中国大陆常打不开）。
 # OSS 兼容 S3 接口，用同一个 boto3 客户端访问；未配置 OSS 时只存 R2。
 # 视频文件大，不经后端中转：后端签发限时上传地址，管理员浏览器直接 PUT 到两个桶。
 #
@@ -150,7 +151,9 @@ def delete_eval_uploads(user_id: str) -> int:
 
 
 def put_showcase(path: str, data: bytes, content_type: str = "image/jpeg"):
-    put(public_bucket(), SHOWCASE_PREFIX + path.lstrip("/"), data, content_type)
+    key = SHOWCASE_PREFIX + path.lstrip("/")
+    put(public_bucket(), key, data, content_type)
+    oss_put_quiet(key, data, content_type)          # 国内副本：失败只记日志，可在后台"同步国内副本"补齐
 
 
 def get_showcase(path: str) -> bytes:
@@ -158,7 +161,9 @@ def get_showcase(path: str) -> bytes:
 
 
 def delete_showcase(paths: list):
-    delete(public_bucket(), [SHOWCASE_PREFIX + p.lstrip("/") for p in paths if p])
+    keys = [SHOWCASE_PREFIX + p.lstrip("/") for p in paths if p]
+    delete(public_bucket(), keys)
+    oss_delete_quiet(keys)
 
 
 # ---------------- 绘本动画：R2 + 阿里云 OSS 香港 ----------------
@@ -221,3 +226,60 @@ def delete_videos(keys: list):
         for i in range(0, len(keys), 1000):
             c.delete_objects(Bucket=_opt("OSS_HK_BUCKET"),
                              Delete={"Objects": [{"Key": k} for k in keys[i:i + 1000]], "Quiet": True})
+
+
+# ---------------- 阿里云 OSS 通用（展厅图片国内副本） ----------------
+def oss_put_quiet(key: str, data: bytes, content_type: str):
+    if not oss_configured():
+        return
+    try:
+        _oss_client().put_object(Bucket=_opt("OSS_HK_BUCKET"), Key=key, Body=data, ContentType=content_type)
+    except Exception as e:
+        print(f"⚠️ OSS 国内副本写入失败 [{key}]: {e}")
+
+
+def oss_delete_quiet(keys: list):
+    keys = [k for k in keys if k]
+    if not keys or not oss_configured():
+        return
+    try:
+        c = _oss_client()
+        for i in range(0, len(keys), 1000):
+            c.delete_objects(Bucket=_opt("OSS_HK_BUCKET"),
+                             Delete={"Objects": [{"Key": k} for k in keys[i:i + 1000]], "Quiet": True})
+    except Exception as e:
+        print(f"⚠️ OSS 国内副本删除失败: {e}")
+
+
+def oss_list_keys(prefix: str) -> list:
+    out, token = [], None
+    c = _oss_client()
+    while True:
+        kw = {"Bucket": _opt("OSS_HK_BUCKET"), "Prefix": prefix}
+        if token:
+            kw["ContinuationToken"] = token
+        res = c.list_objects_v2(**kw)
+        out += [o["Key"] for o in res.get("Contents", [])]
+        if not res.get("IsTruncated"):
+            return out
+        token = res.get("NextContinuationToken")
+
+
+def sync_showcase_to_oss(limit: int = 40) -> dict:
+    """把 R2 里有、OSS 里还没有的展厅图片复制过去，每次最多 limit 张（避免请求超时）；返回进度。"""
+    if not oss_configured():
+        raise RuntimeError("未配置阿里云 OSS（OSS_HK_*）")
+    r2 = set(list_keys(public_bucket(), SHOWCASE_PREFIX))
+    cn = set(oss_list_keys(SHOWCASE_PREFIX))
+    missing = sorted(r2 - cn)
+    copied, failed = 0, []
+    c = _oss_client()
+    for key in missing[:limit]:
+        try:
+            obj = _client().get_object(Bucket=public_bucket(), Key=key)
+            c.put_object(Bucket=_opt("OSS_HK_BUCKET"), Key=key, Body=obj["Body"].read(),
+                         ContentType=obj.get("ContentType") or "image/jpeg")
+            copied += 1
+        except Exception as e:
+            failed.append(f"{key}: {e}")
+    return {"total": len(r2), "copied": copied, "remaining": len(missing) - copied, "failed": failed[:5]}

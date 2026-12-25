@@ -21,7 +21,30 @@ async function errorText(resp) {
 }
 
 // 展厅图片公开地址：数据库 pages 里存的是 "<作品ID>/<页>.jpg"
-export const showcaseUrl = (path) => (path && MEDIA_BASE_URL ? `${MEDIA_BASE_URL}/showcase/${path}` : '');
+// 国内访客从阿里云 OSS 香港读取（R2 在中国大陆常打不开），海外访客从 R2 读取；
+// 展厅页面加载作品前先 await initMediaRegion()，图片加载失败时 imgFallback 自动换回 R2。
+let _imgBase = MEDIA_BASE_URL;
+let _imgFallback = '';
+export async function initMediaRegion() {
+  const b = await videoBases();
+  if (b.region === 'cn' && b.cn && b.cn !== b.global) { _imgBase = b.cn; _imgFallback = b.global; }
+  return b;
+}
+export const showcaseUrl = (path) => (path && _imgBase ? `${_imgBase}/showcase/${path}` : '');
+export function imgFallback(e) {
+  const el = e.currentTarget;
+  if (_imgFallback && !el.dataset.fb && el.src.startsWith(_imgBase)) {
+    el.dataset.fb = '1';
+    el.src = _imgFallback + el.src.slice(_imgBase.length);
+  }
+}
+
+// 管理员：把 R2 里的展厅图片补齐到国内 OSS（后端每次复制一批）→ { total, copied, remaining, failed }
+export async function showcaseSyncCn() {
+  const resp = await fetch(`${API_BASE}/api/v1/media/showcase/sync-cn`, { method: 'POST', headers: await authHeaders() });
+  if (!resp.ok) throw new Error(await errorText(resp));
+  return await resp.json();
+}
 
 // 日常评审：上传一张图片到私有桶，返回限时链接（交给评审接口读取）
 export async function uploadEvalImage(file) {
