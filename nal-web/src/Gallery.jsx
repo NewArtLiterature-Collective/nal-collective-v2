@@ -11,6 +11,10 @@ function bylineOf(w) {
   return i && i !== a ? `文 / ${a}　图 / ${i}` : `文·图 / ${a}`;
 }
 import { API_BASE } from './config';
+import { videoBases } from './media';   // 访客所在地（国内走阿里云 OSS 国内副本）
+
+// 国内链接打不开时换用 R2 备用链接（每张图只换一次）
+const swapTo = (backup) => (e) => { const el = e.currentTarget; if (backup && !el.dataset.fb) { el.dataset.fb = '1'; el.src = backup; } };
 import ShowcaseHall from './Showcase';   // 📚 陈伯吹新儿童文学绘本插画大赛厅（常年开放：历届绘本、插画 AI 评审佳作）
 import WritingHall from './WritingHall'; // ✍️ 陈伯吹新儿童文学创作大赛厅（常年开放：历届文字创作佳作，封面 + 正文）
 
@@ -139,14 +143,17 @@ export default function Gallery({ session }) {
         let worksWithImages = exhibitedWorks.map(w => ({ ...w, signed_urls: [] }));
         if (exhibitedWorks.length > 0) {
           try {
+            // 国内访客（按 IP 或时区判断）优先拿阿里云 OSS 国内副本的链接，R2 链接作备用
+            const { region } = await videoBases();
             const resp = await fetch(`${API_BASE}/api/v1/gallery/images`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ submission_ids: exhibitedWorks.map(w => w.id) }),
+              body: JSON.stringify({ submission_ids: exhibitedWorks.map(w => w.id), region }),
             });
             const payload = await resp.json();
             const signedMap = payload?.data || {};
-            worksWithImages = exhibitedWorks.map(w => ({ ...w, signed_urls: signedMap[w.id] || [] }));
+            const backupMap = payload?.fallback || {};
+            worksWithImages = exhibitedWorks.map(w => ({ ...w, signed_urls: signedMap[w.id] || [], fallback_urls: backupMap[w.id] || [] }));
           } catch (e) {
             console.error("⚠️ 展厅图片签名获取失败，将仅显示文字档案:", e);
           }
@@ -198,7 +205,7 @@ export default function Gallery({ session }) {
                 <div style={styles.modalImageGallery}>
                   {selectedWork.signed_urls.map((url, idx) => (
                     <div key={idx} style={styles.modalImageWrapper}>
-                      <img src={url} alt={`作品原图 ${idx + 1}`} style={styles.modalImage} loading="lazy" />
+                      <img src={url} alt={`作品原图 ${idx + 1}`} style={styles.modalImage} loading="lazy" onError={swapTo((selectedWork.fallback_urls || [])[idx])} />
                     </div>
                   ))}
                 </div>
@@ -265,7 +272,7 @@ export default function Gallery({ session }) {
                 {/* 如果有插画则展示插画（私有桶：用后端签名 URL） */}
                 {work.signed_urls && work.signed_urls.length > 0 && (
                   <div style={styles.imageContainer}>
-                    <img src={work.signed_urls[0]} alt="作品插图预览" style={styles.cardImage} loading="lazy" />
+                    <img src={work.signed_urls[0]} alt="作品插图预览" style={styles.cardImage} loading="lazy" onError={swapTo((work.fallback_urls || [])[0])} />
                     {/* 左上角特权角标 */}
                     {work.is_manual_recommended && (
                       <div style={styles.goldenBadge}>💎 主编推举</div>

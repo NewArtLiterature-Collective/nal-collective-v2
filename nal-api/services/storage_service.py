@@ -22,6 +22,7 @@
 # 阿里云 OSS（选填，绘本动画国内分发）：OSS_HK_ACCESS_KEY_ID、OSS_HK_ACCESS_KEY_SECRET、
 #           OSS_HK_BUCKET、OSS_HK_ENDPOINT（例如 https://oss-cn-hongkong.aliyuncs.com）、
 #           OSS_HK_REGION（默认 oss-cn-hongkong）、OSS_HK_PUBLIC_BASE_URL（桶的公开访问地址）
+#           OSS_HK_PRIVATE_BUCKET（选填，私有桶：竞赛厅参赛配图的国内副本，contest_works/<对象名>）
 # ============================================================================
 
 import os
@@ -123,6 +124,7 @@ def public_url(key: str) -> str:
 # ---------------- 业务封装 ----------------
 def put_contest_image(object_name: str, data: bytes, content_type: str):
     put(private_bucket(), CONTEST_PREFIX + object_name, data, content_type)
+    # 国内副本不在投稿时写：只有入展作品才需要，由 sign_contest_image_cn 在国内访客首次查看时补齐
 
 
 def get_contest_image(url_or_path: str) -> bytes:
@@ -135,7 +137,16 @@ def sign_contest_image(url_or_path: str, ttl: int = 3600) -> str:
 
 
 def delete_contest_images(urls_or_paths: list):
-    delete(private_bucket(), [CONTEST_PREFIX + contest_object_name(u) for u in urls_or_paths if contest_object_name(u)])
+    keys = [CONTEST_PREFIX + contest_object_name(u) for u in urls_or_paths if contest_object_name(u)]
+    delete(private_bucket(), keys)
+    if oss_private_configured():
+        try:
+            c = _oss_client()
+            for i in range(0, len(keys), 1000):
+                c.delete_objects(Bucket=_opt("OSS_HK_PRIVATE_BUCKET"),
+                                 Delete={"Objects": [{"Key": k} for k in keys[i:i + 1000]], "Quiet": True})
+        except Exception as e:
+            print(f"⚠️ OSS 参赛配图国内副本删除失败: {e}")
 
 
 def put_eval_upload(user_id: str, filename: str, data: bytes, content_type: str) -> str:
@@ -183,8 +194,11 @@ def _oss_client():
         aws_access_key_id=_opt("OSS_HK_ACCESS_KEY_ID"),
         aws_secret_access_key=_opt("OSS_HK_ACCESS_KEY_SECRET"),
         region_name=_opt("OSS_HK_REGION") or "oss-cn-hongkong",
-        # OSS 只接受虚拟主机式地址（<桶>.<endpoint>）
+        # OSS 只接受虚拟主机式地址（<桶>.<endpoint>）；
+        # boto3 1.36 起默认给上传附加 CRC 校验（aws-chunked），OSS 的 S3 兼容接口不支持，改为仅在必需时附加
         config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"},
+                      request_checksum_calculation="when_required",
+                      response_checksum_validation="when_required",
                       retries={"max_attempts": 3, "mode": "standard"}),
     )
 
@@ -283,3 +297,34 @@ def sync_showcase_to_oss(limit: int = 40) -> dict:
         except Exception as e:
             failed.append(f"{key}: {e}")
     return {"total": len(r2), "copied": copied, "remaining": len(missing) - copied, "failed": failed[:5]}
+
+
+# ---------------- 竞赛厅参赛配图：国内副本（阿里云 OSS 私有桶） ----------------
+_cn_contest_known: set = set()          # 本进程已确认在 OSS 私有桶里的对象，避免每次都查询
+
+
+def oss_private_configured() -> bool:
+    return oss_configured() and bool(_opt("OSS_HK_PRIVATE_BUCKET"))
+
+
+def sign_contest_image_cn(url_or_path: str, ttl: int = 3600) -> str:
+    """国内访客：返回 OSS 私有桶的限时链接；该图还没有国内副本时先从 R2 复制过去。失败返回空串（调用方改用 R2）。"""
+    name = contest_object_name(url_or_path)
+    if not name or not oss_private_configured():
+        return ""
+    key = CONTEST_PREFIX + name
+    bucket = _opt("OSS_HK_PRIVATE_BUCKET")
+    c = _oss_client()
+    try:
+        if key not in _cn_contest_known:
+            try:
+                c.head_object(Bucket=bucket, Key=key)
+            except ClientError:
+                obj = _client().get_object(Bucket=private_bucket(), Key=key)
+                c.put_object(Bucket=bucket, Key=key, Body=obj["Body"].read(),
+                             ContentType=obj.get("ContentType") or "image/jpeg")
+            _cn_contest_known.add(key)
+        return c.generate_presigned_url("get_object", Params={"Bucket": bucket, "Key": key}, ExpiresIn=ttl)
+    except Exception as e:
+        print(f"⚠️ 参赛配图国内副本失败 [{key}]: {e}")
+        return ""

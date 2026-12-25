@@ -1,4 +1,5 @@
 # routes/gallery.py
+import asyncio
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from datetime import datetime, timezone
@@ -51,6 +52,7 @@ def _gallery_is_open() -> bool:
 
 class SignRequest(BaseModel):
     submission_ids: list[str]
+    region: str = ""        # 前端判断的访客所在地（cn / global）；cn 时优先签发阿里云 OSS 国内副本的链接
 
 
 @router.post("/images")
@@ -66,6 +68,8 @@ async def sign_winner_images(req: SignRequest):
         return {"status": "closed", "data": {}}
 
     out: dict[str, list] = {}
+    fallback: dict[str, list] = {}      # 国内链接对应的 R2 链接，国内地址打不开时前端换用
+    cn = req.region == "cn" and storage.oss_private_configured()
     try:
         rows = supabase_admin.table("contest_submissions") \
             .select("id, image_urls, status, exhibition_ready, is_manual_recommended") \
@@ -75,23 +79,28 @@ async def sign_winner_images(req: SignRequest):
         for r in rows.data or []:
             if not (r.get("exhibition_ready") or r.get("is_manual_recommended")):
                 continue  # 未入展的不签
-            signed = []
+            signed, backup = [], []
             for item in (r.get("image_urls") or []):
                 name = _object_name_from(item)
                 if not name:
                     continue
                 try:
                     url = storage.sign_contest_image(name, SIGNED_URL_TTL)
-                    if url:
-                        signed.append(url)
+                    if not url:
+                        continue
+                    cn_url = await asyncio.to_thread(storage.sign_contest_image_cn, name, SIGNED_URL_TTL) if cn else ""
+                    signed.append(cn_url or url)
+                    backup.append(url if cn_url else "")
                 except Exception as e:
                     print(f"⚠️ 签名失败 [{name}]: {e}")
             out[r["id"]] = signed
+            if cn:
+                fallback[r["id"]] = backup
     except Exception as e:
         print(f"🚨 展厅签名接口异常: {e}")
         raise HTTPException(status_code=500, detail="无法生成展厅图片，请稍后再试。")
 
-    return {"status": "success", "data": out}
+    return {"status": "success", "data": out, "fallback": fallback}
 
 
 @router.get("/exhibition")
