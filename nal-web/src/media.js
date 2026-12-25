@@ -65,7 +65,7 @@ export async function showcaseRaw(path) {
   return await resp.blob();
 }
 
-// ---------------- 绘本动画（模式二，720p）：R2 + 阿里云 OSS 香港 ----------------
+// ---------------- 绘本动画（模式二，1080p）：R2 + 阿里云 OSS 香港 ----------------
 // 播放地址：后端按访客 IP 判断国内 / 海外；拿不到国家时按浏览器时区补判（中国大陆时区走 OSS）
 const CN_TZ = ['Asia/Shanghai', 'Asia/Chongqing', 'Asia/Harbin', 'Asia/Urumqi', 'Asia/Kashgar', 'PRC'];
 let _videoBase = null;

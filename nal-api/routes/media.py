@@ -149,8 +149,8 @@ async def showcase_raw(path: str, authorization: str = Header(None)):
                     headers={"Cache-Control": "no-store"})
 
 
-# ---------------- 绘本动画（模式二，720p） ----------------
-VIDEO_MAX_BYTES = 800 * 1024 * 1024          # 30 页以内的动画，720p 一般在 300MB 以内
+# ---------------- 绘本动画（模式二，1080p） ----------------
+VIDEO_MAX_BYTES = 800 * 1024 * 1024          # 30 页以内的动画，1080p 一般在 500MB 以内
 POSTER_MAX_BYTES = 5 * 1024 * 1024
 _VIDEO_KEY = re.compile(r"^showcase-video/[0-9a-fA-F-]{36}/(zh|en)-\d{10,14}(-poster)?\.(mp4|jpg)$")
 

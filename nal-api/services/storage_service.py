@@ -10,7 +10,7 @@
 #   · 公开桶 R2_PUBLIC_BUCKET（绑定自定义域名，例如 https://media.nal-ai.org）
 #       showcase/<作品ID>/<页>.jpg         陈伯吹新儿童文学绘本插画大赛厅展品（数据库 pages 里只存 <作品ID>/<页>.jpg）
 #       showcase-video/<作品ID>/<语言>-<时间戳>.mp4 / -poster.jpg
-#                                          绘本动画（模式二，720p）及封面；数据库 videos 里存完整对象名
+#                                          绘本动画（模式二，1080p）及封面；数据库 videos 里存完整对象名
 #
 # 绘本动画另存一份到阿里云 OSS 香港桶（同样的对象名），国内访客从那里播放，海外访客从 R2 播放。
 # OSS 兼容 S3 接口，用同一个 boto3 客户端访问；未配置 OSS 时只存 R2。
