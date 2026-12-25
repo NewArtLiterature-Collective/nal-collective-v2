@@ -39,8 +39,22 @@ export function imgFallback(e) {
   }
 }
 
+// ---- 管理后台空闲退出：最近一次操作时间存在 localStorage，多个后台标签页共用 ----
+export const ADMIN_ACTIVITY_KEY = 'nal-admin-last-activity';
+export function keepAlive() {
+  try { localStorage.setItem(ADMIN_ACTIVITY_KEY, String(Date.now())); } catch { /* 隐私模式等情况忽略 */ }
+}
+
+// 管理员：检查 R2 与阿里云 OSS 公开桶、私有桶 → { checks: [{group, name, ok, detail, ms}], checked_at }
+export async function adminStorageStatus() {
+  const resp = await fetch(`${API_BASE}/api/v1/media/admin/storage-status`, { headers: await authHeaders() });
+  if (!resp.ok) throw new Error(await errorText(resp));
+  return await resp.json();
+}
+
 // 管理员：把 R2 里的展厅图片补齐到国内 OSS（后端每次复制一批）→ { total, copied, remaining, failed }
 export async function showcaseSyncCn() {
+  keepAlive();
   const resp = await fetch(`${API_BASE}/api/v1/media/showcase/sync-cn`, { method: 'POST', headers: await authHeaders() });
   if (!resp.ok) throw new Error(await errorText(resp));
   return await resp.json();
@@ -150,13 +164,13 @@ export async function showcaseVideoDelete(keys) {
   if (!resp.ok) throw new Error(await errorText(resp));
 }
 
-// 直传到桶（PUT），带进度回调；类型必须与签名时一致
+// 直传到桶（PUT），带进度回调；类型必须与签名时一致。上传进行中视为"有操作"，后台不会因空闲而自动退出
 export function putToBucket(url, blob, contentType, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('PUT', url);
     xhr.setRequestHeader('Content-Type', contentType);
-    xhr.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+    xhr.upload.onprogress = (e) => { keepAlive(); if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
     xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`上传失败（${xhr.status}）${xhr.responseText ? '：' + xhr.responseText.slice(0, 200) : ''}`)));
     xhr.onerror = () => reject(new Error('上传失败：网络错误，或存储桶未允许本站跨域上传（CORS）。'));
     xhr.send(blob);

@@ -9,6 +9,7 @@
 #   GET  /api/v1/media/showcase/raw         管理员：取回展厅图片原始字节（补加水印用）
 #   GET  /api/v1/media/showcase/video-base  公开：展厅图片与绘本动画的读取地址（按访客 IP 选国内 OSS 或海外 R2）
 #   POST /api/v1/media/showcase/sync-cn     管理员：把 R2 里的展厅图片补齐到国内 OSS（每次一批，前端循环调用）
+#   GET  /api/v1/media/admin/storage-status 管理员：检查 R2 与阿里云 OSS 公开桶、私有桶是否正常（读写、公开 / 私有、国内副本是否齐全）
 #   POST /api/v1/media/showcase/video/presign 管理员：签发绘本动画 / 封面的直传地址（R2 + OSS 各一个）
 #   POST /api/v1/media/showcase/video/check 管理员：确认上传后的对象在两个桶里都已存在
 #   POST /api/v1/media/showcase/video/delete 管理员：删除绘本动画 / 封面（两个桶一起删）
@@ -234,3 +235,10 @@ async def showcase_sync_cn(authorization: str = Header(None)):
         return await asyncio.to_thread(storage.sync_showcase_to_oss, 40)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"同步失败：{e}")
+
+
+@router.get("/admin/storage-status")
+async def admin_storage_status(authorization: str = Header(None)):
+    _admin(authorization)
+    checks = await asyncio.to_thread(storage.storage_health)
+    return {"checks": checks, "checked_at": int(time.time())}
