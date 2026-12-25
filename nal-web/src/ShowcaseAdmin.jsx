@@ -3,10 +3,136 @@
 // 图片在浏览器内压缩（长边 ≤ 2400px，JPEG）并【烧入水印】后，经后端上传到 Cloudflare R2 公开桶 showcase/，按顺序存为 <作品ID>/001.jpg …
 // 桶里只存带水印的版本，原图不上传——即使有人拿到图片直链，下载到的也是带水印的图。
 // 只有管理员（JWT app_metadata.role = 'admin'）可写，见 showcase_hall.sql。
+// 绘本动画（模式二，720p）：每件绘本可挂中文、英文两个配音版（见 nal-api/sql/showcase_video.sql）。
+//   视频不经后端中转：后端签发直传地址，浏览器同时 PUT 到 R2（海外播放）和阿里云 OSS 香港（国内播放）；
+//   封面在浏览器里从视频第 1 秒截取。动画单独发布（video_published），与作品本身的发布开关分开。
 import React, { useState, useEffect } from 'react';
 import { supabase } from './supabaseClient';
 import { showcaseUrl, cleanTitle } from './Showcase';
-import { showcaseUpload, showcaseDelete, showcaseRaw } from './media';   // 图片经后端存取 Cloudflare R2
+import { showcaseUpload, showcaseDelete, showcaseRaw, showcaseVideoPresign, showcaseVideoDelete, putToBucket, videoBases, videoUrls } from './media';
+
+// ---- 绘本动画 ----
+const VIDEO_LANGS = [['zh', '中文配音版'], ['en', '英文配音版']];
+const fmtDur = (s) => (s ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : '—');
+
+// 读取本地视频的时长、尺寸，并在第 1 秒截一张封面（长边 1280，JPEG）
+function probeVideo(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const v = document.createElement('video');
+    v.preload = 'auto'; v.muted = true; v.playsInline = true; v.src = url;
+    const fail = () => { URL.revokeObjectURL(url); reject(new Error('无法读取这个视频文件（请用 H.264 编码的 MP4）。')); };
+    v.onerror = fail;
+    v.onloadedmetadata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 10); };
+    v.onseeked = () => {
+      const scale = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(v.videoWidth * scale); c.height = Math.round(v.videoHeight * scale);
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      c.toBlob(b => {
+        URL.revokeObjectURL(url);
+        if (!b) return fail();
+        resolve({ duration: Math.round(v.duration * 10) / 10, width: v.videoWidth, height: v.videoHeight, poster: b });
+      }, 'image/jpeg', 0.85);
+    };
+  });
+}
+
+function VideoPanel({ work, onChanged, addLog }) {
+  const [busy, setBusy] = useState('');
+  const [bases, setBases] = useState(null);
+  useEffect(() => { videoBases().then(setBases); }, []);
+  const vids = work.videos || {};
+
+  const upload = async (lang, file) => {
+    if (!file) return;
+    if (!/\.mp4$/i.test(file.name) && file.type !== 'video/mp4') return alert('请选择 MP4 视频。');
+    try {
+      setBusy(`${lang}：读取视频…`);
+      const meta = await probeVideo(file);
+      if (meta.height > 720 && meta.width > 720 &&
+        !window.confirm(`这个视频是 ${meta.width}×${meta.height}，不是 720p。仍要上传吗？`)) { setBusy(''); return; }
+      setBusy(`${lang}：申请上传地址…`);
+      const sig = await showcaseVideoPresign(work.id, lang, file.size, meta.poster.size);
+      const step = (label) => (p) => setBusy(`${lang}：${label} ${Math.round(p * 100)}%`);
+      await putToBucket(sig.video.r2, file, 'video/mp4', step('上传视频（海外 R2）'));
+      await putToBucket(sig.poster.r2, meta.poster, 'image/jpeg', step('上传封面（海外 R2）'));
+      let cn = false;
+      if (sig.video.cn) {
+        try {
+          await putToBucket(sig.video.cn, file, 'video/mp4', step('上传视频（国内 OSS）'));
+          await putToBucket(sig.poster.cn, meta.poster, 'image/jpeg', step('上传封面（国内 OSS）'));
+          cn = true;
+        } catch (e) {
+          addLog(`⚠️ 《${cleanTitle(work.title)}》${lang} 国内副本上传失败，国内访客将从 R2 播放：${e.message}`);
+        }
+      }
+      const old = vids[lang];
+      const next = { ...vids, [lang]: { src: sig.video.key, poster: sig.poster.key, duration: meta.duration, width: meta.width, height: meta.height, cn } };
+      const { error } = await supabase.from('showcase_works').update({ videos: next }).eq('id', work.id);
+      if (error) { await showcaseVideoDelete([sig.video.key, sig.poster.key]).catch(() => {}); throw new Error(error.message); }
+      if (old) await showcaseVideoDelete([old.src, old.poster]).catch(e => addLog(`⚠️ 旧视频删除失败：${e.message}`));
+      addLog(`🎬 《${cleanTitle(work.title)}》${lang === 'zh' ? '中文' : '英文'}版动画已上传（${fmtDur(meta.duration)}，${meta.width}×${meta.height}${cn ? '，国内副本已同步' : ''}）`);
+      onChanged();
+    } catch (e) {
+      alert('动画上传失败：' + e.message);
+    } finally { setBusy(''); }
+  };
+
+  const removeLang = async (lang) => {
+    if (!window.confirm(`删除《${cleanTitle(work.title)}》的${lang === 'zh' ? '中文' : '英文'}版动画？`)) return;
+    const old = vids[lang];
+    const next = { ...vids }; delete next[lang];
+    const patch = { videos: next };
+    if (!next.zh && !next.en) patch.video_published = false;
+    const { error } = await supabase.from('showcase_works').update(patch).eq('id', work.id);
+    if (error) return alert('操作失败：' + error.message);
+    if (old) await showcaseVideoDelete([old.src, old.poster]).catch(e => addLog(`⚠️ 视频文件删除失败（记录已删）：${e.message}`));
+    addLog(`🗑️ 已删除《${cleanTitle(work.title)}》${lang === 'zh' ? '中文' : '英文'}版动画`);
+    onChanged();
+  };
+
+  const togglePublish = async () => {
+    if (!work.video_published && !vids.zh && !vids.en) return alert('请先上传动画。');
+    const { error } = await supabase.from('showcase_works').update({ video_published: !work.video_published }).eq('id', work.id);
+    if (error) return alert('操作失败：' + error.message);
+    addLog(`🎛️ 《${cleanTitle(work.title)}》动画已${work.video_published ? '撤下' : '发布'}`);
+    onChanged();
+  };
+
+  return (
+    <div style={{ background: '#0b0f14', border: '1px solid #2e3440', borderRadius: '6px', padding: '12px 14px', margin: '4px 0 10px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+        <span style={{ color: '#88c0d0', fontWeight: 'bold' }}>🎬 绘本动画（模式二，720p）</span>
+        <span style={{ fontSize: '12px', color: '#888' }}>
+          动画状态：<strong style={{ color: work.video_published ? '#a3be8c' : '#bf616a' }}>{work.video_published ? '已发布' : '未发布'}</strong>
+          <button onClick={togglePublish} disabled={!!busy} style={{ ...actBtn, marginLeft: '10px' }}>{work.video_published ? '撤下动画' : '发布动画'}</button>
+        </span>
+      </div>
+      {VIDEO_LANGS.map(([lang, label]) => {
+        const v = vids[lang];
+        const u = bases && v ? videoUrls({ ...bases, region: 'global' }, v) : null;
+        return (
+          <div key={lang} style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', padding: '6px 0', borderTop: '1px dashed #222' }}>
+            <span style={{ width: '90px', color: '#d8dee9' }}>{label}</span>
+            {v ? (
+              <>
+                {u?.poster && <img src={u.poster} alt="" style={{ width: '96px', height: '54px', objectFit: 'cover', border: '1px solid #333' }} />}
+                <span style={{ color: '#aaa', fontSize: '12px' }}>{fmtDur(v.duration)} · {v.width}×{v.height} · {v.cn ? '国内副本 ✓' : '国内副本 ✗（国内从 R2 播放）'}</span>
+                {u?.src && <a href={u.src} target="_blank" rel="noreferrer" style={{ color: '#ebcb8b', fontSize: '12px' }}>试看</a>}
+                <label style={{ ...actBtn, display: 'inline-block' }}>替换<input type="file" accept="video/mp4,.mp4" hidden disabled={!!busy} onChange={e => { upload(lang, e.target.files[0]); e.target.value = ''; }} /></label>
+                <button onClick={() => removeLang(lang)} disabled={!!busy} style={{ ...actBtn, color: '#bf616a', borderColor: '#bf616a' }}>删除</button>
+              </>
+            ) : (
+              <label style={{ ...actBtn, display: 'inline-block' }}>上传 MP4<input type="file" accept="video/mp4,.mp4" hidden disabled={!!busy} onChange={e => { upload(lang, e.target.files[0]); e.target.value = ''; }} /></label>
+            )}
+          </div>
+        );
+      })}
+      {busy && <div style={{ color: '#ebcb8b', fontSize: '12px', marginTop: '8px' }}>⏳ {busy}（请不要关闭页面）</div>}
+    </div>
+  );
+}
 
 const MAX_EDGE = 2400;
 const JPEG_QUALITY = 0.88;
@@ -103,6 +229,7 @@ export default function ShowcaseAdmin({ addLog = () => {} }) {
     addLog(`🎛️ 陈伯吹新儿童文学绘本插画大赛厅已${next ? '开放' : '锁定'}`);
   };
 
+  const [videoOpen, setVideoOpen] = useState(null);   // 展开动画面板的作品 ID
   const load = async () => {
     const { data, error } = await supabase.from('showcase_works').select('*')
       .order('category').order('sort_order', { ascending: false }).order('created_at', { ascending: false });
@@ -245,10 +372,12 @@ export default function ShowcaseAdmin({ addLog = () => {} }) {
     load();
   };
   const remove = async (w) => {
-    if (!window.confirm(`确定删除《${cleanTitle(w.title)}》？图片会一并删除，不可恢复。`)) return;
+    if (!window.confirm(`确定删除《${cleanTitle(w.title)}》？图片和动画会一并删除，不可恢复。`)) return;
     const { error } = await supabase.from('showcase_works').delete().eq('id', w.id);
     if (error) return alert('删除失败：' + error.message);
     if ((w.pages || []).length) await showcaseDelete(w.pages).catch(e => addLog(`⚠️ 图片删除失败（记录已删）: ${e.message}`));
+    const vk = Object.values(w.videos || {}).flatMap(v => [v.src, v.poster]);
+    if (vk.length) await showcaseVideoDelete(vk).catch(e => addLog(`⚠️ 动画删除失败（记录已删）: ${e.message}`));
     addLog(`🗑️ 已删除《${cleanTitle(w.title)}》`);
     load();
   };
@@ -365,7 +494,8 @@ export default function ShowcaseAdmin({ addLog = () => {} }) {
             </thead>
             <tbody>
               {works.map(w => (
-                <tr key={w.id} style={{ borderBottom: '1px solid #222', verticalAlign: 'top' }}>
+                <React.Fragment key={w.id}>
+                <tr style={{ borderBottom: videoOpen === w.id ? 'none' : '1px solid #222', verticalAlign: 'top' }}>
                   <td style={{ padding: '8px' }}>{w.category === 'picturebook' ? '绘本' : '插画'}</td>
                   <td style={{ padding: '8px' }}>{w.edition || '—'}</td>
                   <td style={{ padding: '8px', maxWidth: '320px' }}>
@@ -385,14 +515,28 @@ export default function ShowcaseAdmin({ addLog = () => {} }) {
                   <td style={{ padding: '8px', color: w.is_published ? '#a3be8c' : '#bf616a' }}>
                     {w.is_published ? '已发布' : '未发布'}
                     {!w.watermarked && <div style={{ color: '#ebcb8b', fontSize: '11px', marginTop: '4px' }}>⚠️ 未加水印</div>}
+                    {w.category === 'picturebook' && Object.keys(w.videos || {}).length > 0 && (
+                      <div style={{ color: w.video_published ? '#a3be8c' : '#888', fontSize: '11px', marginTop: '4px' }}>
+                        🎬 动画{w.video_published ? '已发布' : '未发布'}（{Object.keys(w.videos).map(l => (l === 'zh' ? '中' : '英')).join('、')}）
+                      </div>
+                    )}
                   </td>
                   <td style={{ padding: '8px', whiteSpace: 'nowrap' }}>
                     <button onClick={() => togglePublish(w)} style={actBtn}>{w.is_published ? '撤下' : '发布'}</button>
                     {!w.watermarked && <button onClick={() => retrofitOne(w)} disabled={!!busy} style={{ ...actBtn, color: '#ebcb8b', borderColor: '#ebcb8b' }}>补加水印</button>}
                     <button onClick={() => startEdit(w)} style={actBtn}>编辑</button>
+                    {w.category === 'picturebook' && <button onClick={() => setVideoOpen(videoOpen === w.id ? null : w.id)} style={{ ...actBtn, color: '#ebcb8b', borderColor: '#ebcb8b' }}>🎬 动画</button>}
                     <button onClick={() => remove(w)} style={{ ...actBtn, color: '#bf616a', borderColor: '#bf616a' }}>删除</button>
                   </td>
                 </tr>
+                {videoOpen === w.id && (
+                  <tr style={{ borderBottom: '1px solid #222' }}>
+                    <td colSpan={7} style={{ padding: '0 8px 8px' }}>
+                      <VideoPanel work={w} onChanged={load} addLog={addLog} />
+                    </td>
+                  </tr>
+                )}
+                </React.Fragment>
               ))}
             </tbody>
           </table>

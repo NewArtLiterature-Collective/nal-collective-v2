@@ -213,7 +213,7 @@ canvas{display:block;width:100%}
       <label class="f">混入原语料 <span id="mixV">0%</span><input type="range" id="mix" min="0" max="0.5" step="0.05" value="0"></label>
       <p class="note" style="margin:2px 0 8px">每批掺一些原作品一起练，可以减轻遗忘（第三课）。</p>
       <label class="f">微调方式<select id="method"><option value="0" selected>全部参数一起调</option><option value="2">LoRA 小插件 · 秩 2</option><option value="4">LoRA 小插件 · 秩 4</option><option value="8">LoRA 小插件 · 秩 8</option></select></label>
-      <p class="note" style="margin:2px 0 8px" id="methodNote">第四课：冻结原模型，只在注意力和前馈层旁挂两块很小的矩阵来训练。参数少得多、遗忘更少，但学得慢，需要更大的学习率（自动改为 0.01）和更多步数。开始微调后不能再换，除非“回到底座重来”。</p>
+      <p class="note" style="margin:2px 0 8px" id="methodNote">第四课：冻结原模型，只在注意力和前馈层旁挂两块很小的矩阵来训练。参数少得多，原模型一个数字都不动；但学得慢，需要更大的学习率（自动改为 0.01）和多得多的步数。学习率小时改得少、忘得少，也学得少；学习率大到能学会作答，原作品照样会忘，未必比全参数少（第四课）。开始微调后不能再换，除非“回到底座重来”。</p>
       <div class="row"><label class="f">学习率<input type="number" id="sftLr" value="0.001" step="0.0005" min="0.0001" max="0.01"></label></div>
       <div class="row" style="margin-top:10px"><button class="btn pri" id="btnSft" disabled>▶ 开始指令微调</button><button class="btn" id="btnSftReset" disabled>回到底座重来</button></div>
     </div>
@@ -227,6 +227,7 @@ canvas{display:block;width:100%}
           <div class="stat"><div class="k">原作品损失</div><div class="v" id="sCorpus">–</div></div>
           <div class="stat"><div class="k">可训练参数</div><div class="v" id="sTrain" style="font-size:15px">–</div></div>
         </div>
+        <div id="sftHint" class="note" style="margin:8px 0 4px;padding:8px 12px;border-radius:8px;background:#f6f1e4;display:none"></div>
         <canvas id="sftChart" height="220"></canvas>
         <div class="legend"><span><i style="background:#b6402c"></i>训练题上的答案损失</span><span><i style="background:#2c5a85"></i>没练过的测试题</span><span><i style="background:#a8812e"></i>原作品上的损失（升高＝遗忘）</span></div>
       </div>
@@ -277,6 +278,7 @@ canvas{display:block;width:100%}
           <div class="stat"><div class="k">平均回答长度</div><div class="v" id="dLen">–</div></div>
           <div class="stat"><div class="k">原作品损失</div><div class="v" id="dCorpus">–</div></div>
         </div>
+        <div id="dpoHint" class="note" style="margin:8px 0 4px;padding:8px 12px;border-radius:8px;background:#f6f1e4;display:none"></div>
         <canvas id="dpoChart" height="220"></canvas>
         <div class="legend"><span><i style="background:#2c7a3f"></i>被选中回答的概率变化</span><span><i style="background:#b6402c"></i>被淘汰回答的概率变化</span><span><i style="background:#958e82"></i>偏好损失</span></div>
         <p class="note">两条线是相对参考模型的对数概率变化：绿线上升、红线下降，说明模型正朝偏好移动。常见的意外是两条一起下降——模型只是在“拉开差距”，并没有更喜欢被选中的回答。</p>
@@ -344,6 +346,7 @@ canvas{display:block;width:100%}
           <div class="stat"><div class="k">训练对判对</div><div class="v" id="rTrain">–</div></div>
           <div class="stat"><div class="k">检验对判对</div><div class="v" id="rTest">–</div></div>
         </div>
+        <div id="rmHint" class="note" style="margin:8px 0 4px;padding:8px 12px;border-radius:8px;background:#f6f1e4;display:none"></div>
         <canvas id="rmChart" height="200"></canvas>
         <div class="legend"><span><i style="background:#958e82"></i>打分损失</span><span><i style="background:#2c5a85"></i>训练对判对比例</span><span><i style="background:#a8812e"></i>检验对判对比例</span></div>
         <p class="note">训练对接近 100% 而检验对上不去，说明它只是记住了样例；两者都很高，说明它学到了一条规则——但那条规则未必是你想要的（比如“越长越好”），去打分台试试就知道。</p>
@@ -1520,7 +1523,7 @@ function onMsg(m) {
     Core.importParams(S.rm, m.params);
     if (m.trainAcc !== undefined) { S.ser.rmTr.push([m.step, m.trainAcc]); $('#rTrain').textContent = Math.round(m.trainAcc * 100) + '%'; }
     if (m.testAcc !== undefined) { S.ser.rmTe.push([m.step, m.testAcc]); $('#rTest').textContent = Math.round(m.testAcc * 100) + '%（' + m.nTest + ' 对）'; }
-    setButtons(); drawCharts(); saveSoon();
+    stopAdvice(); setButtons(); drawCharts(); saveSoon();
   } else if (m.type === 'pairs') {
     m.pairs.forEach(function (p) { S.prefs.push(p); }); S.prefId += 1000;
     if (S.host) S.host.send({ cmd: 'dpoData', pairs: S.prefs });
@@ -1530,6 +1533,48 @@ function onMsg(m) {
   else if (m.type === 'error') { S.running = false; setButtons(); notify(m.msg); }
 }
 
+// 什么时候停止（教材第二、五、八课的规则，2026-12-19，依据内置小样上的实测）：
+//   指令微调：“答完会停”到 90% 以上、测试题损失（取最近 3 次平均）连续 200 步没有创新低 → 可以停；
+//             测试题损失比最低点高出 0.3 → 过拟合、遗忘也在加重，马上停。“测试题答对”上不去是正常的，不要等它。
+//   偏好对齐：选对比例（最近 30 步）到 90% → 偏好已学会，可以停；回答平均长度变成微调后的 2 倍以上，
+//             或“答完会停”比微调后少了 40 个百分点以上 → 调过头了。
+//   打分器：训练对判对到 95% 以上、检验对判对连续 100 步没有提高 → 可以停。
+function hintBox(id, html, bg) { var el = $('#' + id); if (!el) return; if (!html) { el.style.display = 'none'; return; } el.innerHTML = html; el.style.background = bg || '#f6f1e4'; el.style.display = ''; }
+var GOOD = '#e7f3ea', BAD = '#fbe9e7';
+function stopAdvice() {
+  // ---- 指令微调
+  var T = S.ser.sftTest || [], stop = S.sftStop;
+  if (!S.ser.sft.length) hintBox('sftHint', '');
+  else if (T.length < 3 || stop === undefined) hintBox('sftHint', '正在积累测试题损失的记录……先继续训练。');
+  else {
+    var best = Infinity, bestStep = 0, sm = 0;
+    for (var i = 2; i < T.length; i++) { sm = (T[i][1] + T[i - 1][1] + T[i - 2][1]) / 3; if (sm < best - 0.02) { best = sm; bestStep = T[i][0]; } }
+    var since = T[T.length - 1][0] - bestStep, b = best.toFixed(2), sp = Math.round(stop * 100);
+    if (sm >= best + 0.3) hintBox('sftHint', '⚠ <b>测试题损失比最低点高出 ' + (sm - best).toFixed(2) + '</b>（最低 ' + b + '）：模型在背练过的题（过拟合），原作品也忘得越来越多。<b>建议现在停止</b>。', BAD);
+    else if (stop >= 0.9 && since >= 200) hintBox('sftHint', '✓ <b>答完会停已到 ' + sp + '%，测试题损失已经 ' + since + ' 步没有创新低</b>（最低 ' + b + '）：格式学会了，再练只会过拟合和遗忘，<b>可以停止</b>。“测试题答对”上不去是正常的（第七课）。', GOOD);
+    else if (stop < 0.9) hintBox('sftHint', '答完会停 ' + sp + '%：还没学会在答完时停下，继续训练，到 90% 以上再看测试题损失。用 LoRA 时要的步数多得多。');
+    else hintBox('sftHint', '答完会停 ' + sp + '%。测试题损失最低 ' + b + '，已经 ' + since + ' 步没有创新低；<b>连续 200 步不再降低就可以停</b>，比最低点高出 0.3 则说明过拟合，应马上停。');
+  }
+  // ---- 偏好对齐
+  var ev = S.dpoEv, acc = S.accs && S.accs.length ? S.accs.reduce(function (a, c) { return a + c; }, 0) / S.accs.length : null;
+  if (!S.ser.dloss.length || !ev || acc === null) hintBox('dpoHint', S.ser.dloss.length ? '正在积累记录……先继续训练。' : '');
+  else {
+    var ratio = ev.refLen ? ev.len / ev.refLen : 1, drop = ev.refStop - ev.stop, ap = Math.round(acc * 100);
+    if (ratio >= 2 || drop >= 0.4) hintBox('dpoHint', '⚠ <b>调过头了</b>：' + (ratio >= 2 ? '回答平均长度从微调后的 ' + ev.refLen.toFixed(1) + ' 字变成 ' + ev.len.toFixed(1) + ' 字' : '答完会停从 ' + Math.round(ev.refStop * 100) + '% 降到 ' + Math.round(ev.stop * 100) + '%') + '。模型在拼命拉开偏好差距，回答开始变形。正式使用时应该在选对比例刚到 90% 时就停；第六课正是要观察这个现象。点“回到微调后重来”可以重练。', BAD);
+    else if (acc >= 0.9) hintBox('dpoHint', '✓ <b>选对比例已到 ' + ap + '%</b>：偏好已经学会了，<b>可以停止</b>。再练下去，回答会被越推越偏（变长、不会停）。', GOOD);
+    else hintBox('dpoHint', '选对比例 ' + ap + '%：继续训练，到 90% 就可以停。同时留意平均回答长度和“现在”一栏的回答有没有变形。');
+  }
+  // ---- 打分器
+  var tr = S.ser.rmTr || [], te = S.ser.rmTe || [];
+  if (!tr.length) hintBox('rmHint', '');
+  else {
+    var lt = tr[tr.length - 1][1], bestT = -1, bs = 0;
+    te.forEach(function (p) { if (p[1] > bestT + 0.001) { bestT = p[1]; bs = p[0]; } });
+    var since2 = te.length ? te[te.length - 1][0] - bs : 0;
+    if (lt >= 0.95 && te.length && since2 >= 100) hintBox('rmHint', '✓ <b>训练对判对 ' + Math.round(lt * 100) + '%，检验对判对已经 ' + since2 + ' 步没有提高</b>（最高 ' + Math.round(bestT * 100) + '%）：<b>可以停止</b>，去打分台试试它。' + (bestT < lt - 0.2 ? '检验对明显低于训练对，说明它有一部分只是记住了样例。' : ''), GOOD);
+    else hintBox('rmHint', '训练对判对 ' + Math.round(lt * 100) + '%：继续训练。到 95% 以上、检验对判对连续 100 步不再提高，就可以停。');
+  }
+}
 // ---------------- 刷新各页 ----------------
 var lastRefresh = 0;
 function refresh(force) {
@@ -1553,15 +1598,18 @@ function renderSft() {
   }).join('') + '</tbody>';
   var ev = evalSet(S.model, S.test.slice(0, 12));
   $('#sStop').textContent = Math.round(ev.stop * 100) + '%'; $('#sRight').textContent = Math.round(ev.right * 100) + '%';
+  S.sftStop = ev.stop; stopAdvice();
   var c = S.ser.sftCorpus.slice(-1)[0]; if (c) $('#sCorpus').textContent = c[1].toFixed(2);
 }
 function renderDpoCmp() {
-  var ref = modelOf('sft') || S.model, list = S.test.slice(0, 5), L = 0;
+  var ref = modelOf('sft') || S.model, list = S.test.slice(0, 5), L = 0, Lr = 0, nStop = 0, nStopR = 0;
   $('#dpoCmp').innerHTML = '<thead><tr><th>测试题</th><th>标准答案</th><th>微调后</th><th>现在</th></tr></thead><tbody>' + list.map(function (e) {
-    var cur = TU.generate(S.model, e.prompt, 24, 0.01, 1, S.eos, rnd); L += cur.length;
-    return '<tr><td class="q">' + esc(e.q.replace('\n答：', '')) + '</td><td class="ans">' + esc(e.a) + '</td><td class="ans">' + ansHtml(TU.generate(ref, e.prompt, 24, 0.01, 1, S.eos, rnd)) + '</td><td class="ans">' + ansHtml(cur) + '</td></tr>';
+    var cur = TU.generate(S.model, e.prompt, 24, 0.01, 1, S.eos, rnd), old = TU.generate(ref, e.prompt, 24, 0.01, 1, S.eos, rnd); L += cur.length; Lr += old.length;
+    if (cur[cur.length - 1] === S.eos) nStop++; if (old[old.length - 1] === S.eos) nStopR++;
+    return '<tr><td class="q">' + esc(e.q.replace('\n答：', '')) + '</td><td class="ans">' + esc(e.a) + '</td><td class="ans">' + ansHtml(old) + '</td><td class="ans">' + ansHtml(cur) + '</td></tr>';
   }).join('') + '</tbody>';
   $('#dLen').textContent = (L / list.length).toFixed(1) + ' 字';
+  if (list.length) { S.dpoEv = { len: L / list.length, refLen: Lr / list.length, stop: nStop / list.length, refStop: nStopR / list.length }; stopAdvice(); }
   var c = S.ser.dCorpus.slice(-1)[0]; if (c) $('#dCorpus').textContent = c[1].toFixed(2);
 }
 

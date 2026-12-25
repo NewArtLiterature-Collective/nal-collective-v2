@@ -9,9 +9,18 @@
 #     读取一律由后端生成限时签名链接。
 #   · 公开桶 R2_PUBLIC_BUCKET（绑定自定义域名，例如 https://media.nal-ai.org）
 #       showcase/<作品ID>/<页>.jpg         陈伯吹新儿童文学绘本插画大赛厅展品（数据库 pages 里只存 <作品ID>/<页>.jpg）
+#       showcase-video/<作品ID>/<语言>-<时间戳>.mp4 / -poster.jpg
+#                                          绘本动画（模式二，720p）及封面；数据库 videos 里存完整对象名
+#
+# 绘本动画另存一份到阿里云 OSS 香港桶（同样的对象名），国内访客从那里播放，海外访客从 R2 播放。
+# OSS 兼容 S3 接口，用同一个 boto3 客户端访问；未配置 OSS 时只存 R2。
+# 视频文件大，不经后端中转：后端签发限时上传地址，管理员浏览器直接 PUT 到两个桶。
 #
 # 环境变量：R2_ACCOUNT_ID、R2_ACCESS_KEY_ID、R2_SECRET_ACCESS_KEY、
 #           R2_PRIVATE_BUCKET、R2_PUBLIC_BUCKET、R2_PUBLIC_BASE_URL
+# 阿里云 OSS（选填，绘本动画国内分发）：OSS_HK_ACCESS_KEY_ID、OSS_HK_ACCESS_KEY_SECRET、
+#           OSS_HK_BUCKET、OSS_HK_ENDPOINT（例如 https://oss-cn-hongkong.aliyuncs.com）、
+#           OSS_HK_REGION（默认 oss-cn-hongkong）、OSS_HK_PUBLIC_BASE_URL（桶的公开访问地址）
 # ============================================================================
 
 import os
@@ -24,6 +33,7 @@ from botocore.exceptions import ClientError
 CONTEST_PREFIX = "contest_works/"
 EVAL_PREFIX = "eval_uploads/"
 SHOWCASE_PREFIX = "showcase/"
+VIDEO_PREFIX = "showcase-video/"
 
 
 def _env(name: str) -> str:
@@ -149,3 +159,65 @@ def get_showcase(path: str) -> bytes:
 
 def delete_showcase(paths: list):
     delete(public_bucket(), [SHOWCASE_PREFIX + p.lstrip("/") for p in paths if p])
+
+
+# ---------------- 绘本动画：R2 + 阿里云 OSS 香港 ----------------
+def _opt(name: str) -> str:
+    return "".join((os.getenv(name) or "").split()).strip("'\"")
+
+
+def oss_configured() -> bool:
+    return all(_opt(n) for n in ("OSS_HK_ACCESS_KEY_ID", "OSS_HK_ACCESS_KEY_SECRET", "OSS_HK_BUCKET", "OSS_HK_ENDPOINT"))
+
+
+@lru_cache(maxsize=1)
+def _oss_client():
+    return boto3.client(
+        "s3",
+        endpoint_url=_opt("OSS_HK_ENDPOINT"),
+        aws_access_key_id=_opt("OSS_HK_ACCESS_KEY_ID"),
+        aws_secret_access_key=_opt("OSS_HK_ACCESS_KEY_SECRET"),
+        region_name=_opt("OSS_HK_REGION") or "oss-cn-hongkong",
+        # OSS 只接受虚拟主机式地址（<桶>.<endpoint>）
+        config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"},
+                      retries={"max_attempts": 3, "mode": "standard"}),
+    )
+
+
+def video_bases() -> dict:
+    """播放地址前缀：global = R2 公开域名，cn = OSS 公开地址（未配置时与 global 相同）。"""
+    glob = _opt("R2_PUBLIC_BASE_URL").rstrip("/")
+    cn = (_opt("OSS_HK_PUBLIC_BASE_URL").rstrip("/") if oss_configured() else "") or glob
+    return {"global": glob, "cn": cn}
+
+
+def presign_video_put(key: str, content_type: str, size: int, ttl: int = 3600) -> dict:
+    """为一个视频 / 封面对象签发两个上传地址（R2 必有，OSS 视配置）。签名里带上类型与大小，上传时必须一致。"""
+    params = {"Key": key, "ContentType": content_type, "ContentLength": size}
+    out = {"r2": _client().generate_presigned_url("put_object", Params={"Bucket": public_bucket(), **params}, ExpiresIn=ttl)}
+    out["cn"] = (_oss_client().generate_presigned_url("put_object", Params={"Bucket": _opt("OSS_HK_BUCKET"), **params}, ExpiresIn=ttl)
+                 if oss_configured() else None)
+    return out
+
+
+def video_exists(key: str) -> dict:
+    res = {"r2": exists(public_bucket(), key)}
+    if oss_configured():
+        try:
+            _oss_client().head_object(Bucket=_opt("OSS_HK_BUCKET"), Key=key)
+            res["cn"] = True
+        except ClientError:
+            res["cn"] = False
+    return res
+
+
+def delete_videos(keys: list):
+    keys = [k for k in keys if k and k.startswith(VIDEO_PREFIX)]
+    if not keys:
+        return
+    delete(public_bucket(), keys)
+    if oss_configured():
+        c = _oss_client()
+        for i in range(0, len(keys), 1000):
+            c.delete_objects(Bucket=_opt("OSS_HK_BUCKET"),
+                             Delete={"Objects": [{"Key": k} for k in keys[i:i + 1000]], "Quiet": True})
