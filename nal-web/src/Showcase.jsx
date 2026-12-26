@@ -167,8 +167,9 @@ function FlipBook({ work, onClose, onWatch }) {
         <div style={st.bookFooter}>
           <div style={st.pageNo}>{pageNos}</div>
           <h3 style={st.viewerTitle}>《{cleanTitle(work.title)}》{work.byline && <span style={st.viewerByline}>{work.byline}</span>}</h3>
+          {/* 观看动画按钮放在简介前面：简介长时也不会被挤到窗口外 */}
+          {onWatch && <button onClick={onWatch} style={{ ...st.pillOn, marginTop: '10px' }}>▶ 观看动画</button>}
           {work.verdict && <p style={st.viewerVerdict}>{work.verdict}</p>}
-          {onWatch && <button onClick={onWatch} style={{ ...st.pillOn, marginTop: '12px' }}>▶ 观看动画</button>}
         </div>
       </div>
     </div>
@@ -363,8 +364,10 @@ const st = {
   cardByline: { fontSize: '13px', color: '#9ca3af', marginTop: '4px' },
   cardVerdict: { fontSize: '14px', lineHeight: '1.8', color: '#9ca3af', margin: '10px 0 0' },
 
-  overlay: { position: 'fixed', inset: 0, background: 'rgba(0,0,0,.97)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' },
-  bookWrap: { position: 'relative', width: '100%', maxWidth: '1400px', maxHeight: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' },
+  // 内容比窗口高时（窗口矮、简介长、手机横屏）整层可以上下滚动；内容矮时 bookWrap 的 margin:auto 让它居中。
+  // ⚠️ 不能用 alignItems:'center' 居中：内容超高时会向上下两头溢出，顶部那截永远滚不到。
+  overlay: { position: 'fixed', inset: 0, background: 'rgba(0,0,0,.97)', zIndex: 9999, display: 'flex', justifyContent: 'center', padding: '16px', overflowY: 'auto', overscrollBehavior: 'contain', boxSizing: 'border-box' },
+  bookWrap: { position: 'relative', width: '100%', maxWidth: '1400px', margin: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center' },
   close: { position: 'absolute', top: '-6px', right: '0', background: 'none', border: 'none', color: '#d1d5db', fontSize: '36px', cursor: 'pointer', zIndex: 2, lineHeight: 1 },
   stage: { position: 'relative', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '30px 48px 0', boxSizing: 'border-box' },
   navBtn: { position: 'absolute', top: '50%', transform: 'translateY(-50%)', width: '44px', height: '80px', background: 'rgba(255,255,255,.08)', border: 'none', color: '#fff', fontSize: '40px', cursor: 'pointer', borderRadius: '8px', zIndex: 1 },
