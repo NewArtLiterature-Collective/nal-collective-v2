@@ -1,0 +1,231 @@
+"""平台自动分镜：页面图片 + 分镜规程 → 分镜 JSON → 制作用的 plan / narration。
+
+只用 Python 标准库（本机和服务器都能跑）。
+
+用法
+  python3 storyboard.py --pages books/xiaoyan --out sb_xiaoyan            # 调 Claude 出分镜
+  python3 storyboard.py --convert sb_xiaoyan/storyboard.json --name xiaoyan  # 只把分镜转成 plan / narration
+
+说明
+- 页面图片按文件名排序，序号从 1 开始，对应分镜里的 page。
+- 模型只看到：分镜规程（spec/storyboard_rules.md）、输出格式（spec/storyboard_schema.json）和页面图片。
+  这正是平台上的条件；对话版分镜和平台版分镜的差别就靠这一点来检验。
+- 默认 claude-opus-5-5，开思考；用 STORYBOARD_MODEL / STORYBOARD_THINKING 环境变量可改。
+- 每次调用的原始回答存成 raw_<时间>.txt，token 和费用写进 usage.json。
+"""
+import argparse, base64, datetime, json, os, re, sys, urllib.request, urllib.error
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SPEC = os.path.join(HERE, "spec")
+PRICE = {"claude-opus-5-5": (4, 20), "claude-sonnet-5-5": (2, 10)}   # 美元 / 百万 token（输入, 输出）
+
+
+def load_env(path):
+    """读取 .env（KEY=VALUE，支持 export 前缀、引号和 # 注释），不覆盖已有环境变量。"""
+    if not os.path.exists(path): return
+    for line in open(path, encoding="utf-8-sig"):
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line: continue
+        if line.startswith("export "): line = line[7:]
+        k, v = line.split("=", 1); k = k.strip(); v = v.strip()
+        if " #" in v and not v.startswith(("'", '"')): v = v.split(" #", 1)[0].strip()
+        v = v.strip("'\"")
+        os.environ.setdefault(k, v)
+
+
+def say(*a): print(datetime.datetime.now().strftime("[%H:%M:%S]"), *a, flush=True)
+
+
+def pages_of(d):
+    fs = sorted(f for f in os.listdir(d) if f.lower().endswith((".jpg", ".jpeg", ".png")))
+    if not fs: sys.exit(f"{d} 里没有页面图片")
+    return [os.path.join(d, f) for f in fs]
+
+
+def image_block(p):
+    mt = "image/png" if p.lower().endswith(".png") else "image/jpeg"
+    return {"type": "image", "source": {"type": "base64", "media_type": mt,
+                                         "data": base64.b64encode(open(p, "rb").read()).decode()}}
+
+
+def build_request(pages, model, thinking):
+    rules = open(os.path.join(SPEC, "storyboard_rules.md"), encoding="utf-8").read()
+    schema = json.load(open(os.path.join(SPEC, "storyboard_schema.json"), encoding="utf-8"))
+    schema.pop("$schema", None); schema.pop("title", None)
+    content = []
+    for i, p in enumerate(pages, 1):
+        content += [{"type": "text", "text": f"第 {i} 张页面图片："}, image_block(p)]
+    content.append({"type": "text", "text":
+        f"以上是一本绘本的全部 {len(pages)} 张页面图片。请严格按分镜规程为它写模式二（电影级）的分镜，"
+        "逐条做完规程第九节的自查，然后调用 submit_storyboard 工具提交分镜。"})
+    body = {"model": model, "max_tokens": 32000, "stream": True,
+            "system": rules,
+            "tools": [{"name": "submit_storyboard", "description": "提交整本书的分镜", "input_schema": schema}],
+            "messages": [{"role": "user", "content": content}]}
+    if thinking:
+        body["thinking"] = {"type": "enabled", "budget_tokens": 16000}
+        body["tool_choice"] = {"type": "auto"}          # 开思考时不能强制指定工具
+    else:
+        body["tool_choice"] = {"type": "tool", "name": "submit_storyboard"}
+    return body
+
+
+def call_claude(body, key):
+    """流式调用（输出长，非流式请求会超时）。返回 (工具输入 dict 或 None, 全部文字, usage)。"""
+    req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(),
+                                 headers={"x-api-key": key, "anthropic-version": "2023-06-01",
+                                          "content-type": "application/json"})
+    blocks, usage, text = {}, {}, []
+    try:
+        r = urllib.request.urlopen(req, timeout=1800)
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"HTTP {e.code}: {e.read().decode(errors='replace')[:800]}")
+    with r:
+        for raw in r:
+            line = raw.decode("utf-8").strip()
+            if not line.startswith("data:"): continue
+            ev = json.loads(line[5:])
+            t = ev.get("type")
+            if t == "message_start": usage.update(ev["message"].get("usage", {}))
+            elif t == "content_block_start": blocks[ev["index"]] = dict(ev["content_block"], _buf="")
+            elif t == "content_block_delta":
+                d = ev["delta"]; b = blocks[ev["index"]]
+                if d["type"] == "text_delta": b["_buf"] += d["text"]
+                elif d["type"] == "input_json_delta": b["_buf"] += d["partial_json"]
+            elif t == "message_delta": usage.update(ev.get("usage", {}))
+            elif t == "error": raise RuntimeError(json.dumps(ev, ensure_ascii=False))
+    tool = None
+    for i in sorted(blocks):
+        b = blocks[i]
+        if b["type"] == "text": text.append(b["_buf"])
+        elif b["type"] == "tool_use" and b["name"] == "submit_storyboard":
+            tool = json.loads(b["_buf"]) if b["_buf"] else b.get("input")
+    return tool, "\n".join(text), usage
+
+
+def extract_json(text):
+    """模型没调工具、把 JSON 写在文字里时的兜底。"""
+    dec = json.JSONDecoder()
+    for m in re.finditer(r"\{", text):
+        try:
+            obj, _ = dec.raw_decode(text[m.start():])
+        except ValueError:
+            continue
+        if isinstance(obj, dict) and "shots" in obj: return obj
+    return None
+
+
+def check(sb, npages):
+    """规则检查：只报问题，不改分镜。"""
+    out = []; ids = [s["id"] for s in sb["shots"]]
+    if len(set(ids)) != len(ids): out.append("镜头编号有重复")
+    scenes = [s["no"] for s in sb["scenes"]]
+    for s in sb["shots"]:
+        if not 1 <= s["page"] <= npages: out.append(f"{s['id']} 页码 {s['page']} 超出范围")
+        x0, y0, x1, y1 = s["crop"]
+        if not (0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1): out.append(f"{s['id']} crop 不合法 {s['crop']}")
+        if s["scene"] not in scenes: out.append(f"{s['id']} 所属场 {s['scene']} 不存在")
+    by_scene = {n: [s for s in sb["shots"] if s["scene"] == n] for n in scenes}
+    for n, ss in by_scene.items():
+        for k, s in enumerate(ss):
+            if k and "join" not in s: out.append(f"{s['id']} 缺少 join")
+    if len(sb["bridges"]) != max(len(scenes) - 1, 0): out.append(f"过渡镜头 {len(sb['bridges'])} 个，应为 {len(scenes) - 1} 个")
+    for b in sb["bridges"]:
+        if b["after"] not in ids or b["to"] not in ids: out.append(f"{b['id']} 指向不存在的镜头")
+    na = sum(1 for s in sb["shots"] if s.get("action"))
+    if na * 3 > len(ids): out.append(f"动作戏 {na}/{len(ids)}，超过三分之一")
+    dur = {s["id"]: s["duration"] for s in sb["shots"]}
+    zh = {}
+    for l in sb["narration"]:
+        if l["shot"] not in ids: out.append(f"旁白挂在不存在的镜头 {l['shot']}")
+        zh[l["shot"]] = zh.get(l["shot"], 0) + len(l["zh"])
+    for k, n in zh.items():
+        if k in dur and n / 4.0 > dur[k]: out.append(f"{k} 旁白约 {n} 字，{dur[k]} 秒读不完")
+    if not any(l.get("title") for l in sb["narration"]): out.append("没有书名旁白（title: true）")
+    return out
+
+
+def convert(sb, name, page_dir="pages"):
+    """分镜 → 现有脚本使用的 <name>_plan.json、narration_<name>.json、<name>_crops.json。"""
+    fr = f"frames_{name}"
+    shots = sb["shots"]
+    scenes = [s["no"] for s in sorted(sb["scenes"], key=lambda x: x["no"])]
+    images = [{"id": s["id"], "scene": s["scene"], "page": f"{s['page']:02d}",
+               "inputs": [f"file:{fr}/src_{s['id']}.jpg"], "prompt": s["image_prompt"]} for s in shots]
+    clips = [{"id": s["id"], "scene": s["scene"], "first": f"img:{s['id']}", "duration": s["duration"],
+              "prompt": s["clip_prompt"], **({"action": True} if s.get("action") else {})} for s in shots]
+    bridges = [{"id": b["id"], "after": b["after"], "first": f"file:{fr}/last_{b['after']}.jpg",
+                "last": f"img:{b['to']}", "duration": b.get("duration", 6), "prompt": b["prompt"]} for b in sb["bridges"]]
+    scene_of_after = {b["after"]: b["id"] for b in sb["bridges"]}
+    bridge_after = {}
+    for n in scenes:
+        ss = [s["id"] for s in shots if s["scene"] == n]
+        if ss and ss[-1] in scene_of_after: bridge_after[str(n)] = scene_of_after[ss[-1]]
+    plan = {"title": f"模式二：《{sb['title']}》（{sb['author']}）", "out_dir": f"out_{name}", "engine": "foreign",
+            "note": "由 storyboard.py 自动生成", "image_style": sb["image_style"],
+            "images": images, "clips": clips, "bridges": bridges, "picks": {}, "clip_picks": {}, "bridge_picks": {},
+            "scene_names": {str(s["no"]): s["name"] for s in sb["scenes"]},
+            "joins": {s["id"]: s["join"] for s in shots if s.get("join")},
+            "order": {str(n): [s["id"] for s in shots if s["scene"] == n] for n in scenes},
+            "bridge_after": bridge_after, "end_card": sb["end_card"]}
+    lines = [dict({"shot": l["shot"], "role": l["role"], "zh": l["zh"], "en": l["en"], "file_no": k},
+                  **({"title": True} if l.get("title") else {})) for k, l in enumerate(sb["narration"], 1)]
+    narr = {"title": sb["title"], "lines": lines, "roles": sb["roles"]}
+    crops = {s["id"]: {"page": s["page"], "box": s["crop"], "src": f"{page_dir}/p-{s['page']:02d}.jpg",
+                       "out": f"{fr}/src_{s['id']}.jpg"} for s in shots}
+    return plan, narr, crops
+
+
+def write_converted(sb, name, out_dir):
+    plan, narr, crops = convert(sb, name)
+    for fn, obj in [(f"{name}_plan.json", plan), (f"narration_{name}.json", narr), (f"{name}_crops.json", crops)]:
+        json.dump(obj, open(os.path.join(out_dir, fn), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    say("已生成", f"{name}_plan.json", f"narration_{name}.json", f"{name}_crops.json",
+        f"（{len(plan['clips'])} 个主镜头，{len(plan['bridges'])} 个过渡，{len(narr['lines'])} 条旁白，"
+        f"主镜头共 {sum(c['duration'] for c in plan['clips'])} 秒）")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pages", help="页面图片文件夹")
+    ap.add_argument("--out", help="输出文件夹")
+    ap.add_argument("--name", help="书的简称，用于转换后的文件名（默认取输出文件夹名）")
+    ap.add_argument("--convert", help="只转换已有的 storyboard.json")
+    a = ap.parse_args()
+    load_env(os.path.join(os.getcwd(), ".env")); load_env(os.path.join(HERE, ".env"))
+
+    if a.convert:
+        sb = json.load(open(a.convert, encoding="utf-8"))
+        name = a.name or os.path.basename(os.path.dirname(os.path.abspath(a.convert))).replace("sb_", "")
+        write_converted(sb, name, os.path.dirname(os.path.abspath(a.convert))); return
+
+    if not (a.pages and a.out): ap.error("需要 --pages 和 --out（或者用 --convert）")
+    key = os.environ.get("ANTHROPIC_API_KEY")
+    if not key: sys.exit("没有 ANTHROPIC_API_KEY（请写在 .env 里）")
+    model = os.environ.get("STORYBOARD_MODEL", "claude-opus-5-5")
+    thinking = os.environ.get("STORYBOARD_THINKING", "1") != "0"
+    os.makedirs(a.out, exist_ok=True)
+    pages = pages_of(a.pages)
+    say(f"{len(pages)} 张页面，模型 {model}，思考 {'开' if thinking else '关'}，开始出分镜（约需几分钟）")
+    stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    tool, text, usage = call_claude(build_request(pages, model, thinking), key)
+    open(os.path.join(a.out, f"raw_{stamp}.txt"), "w", encoding="utf-8").write(
+        text + "\n\n=== tool input ===\n" + json.dumps(tool, ensure_ascii=False, indent=1))
+    sb = tool or extract_json(text)
+    pi, po = PRICE.get(model, (0, 0))
+    tin, tout = usage.get("input_tokens", 0), usage.get("output_tokens", 0)
+    cost = (tin * pi + tout * po) / 1e6
+    json.dump({"model": model, "thinking": thinking, "input_tokens": tin, "output_tokens": tout,
+               "usd": round(cost, 3), "time": stamp}, open(os.path.join(a.out, "usage.json"), "w"), indent=1)
+    say(f"token 输入 {tin:,}，输出 {tout:,}，约 {cost:.2f} 美元")
+    if not sb: sys.exit(f"回答里没有分镜，原文见 raw_{stamp}.txt")
+    json.dump(sb, open(os.path.join(a.out, "storyboard.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    probs = check(sb, len(pages))
+    say(f"分镜：{len(sb['scenes'])} 场，{len(sb['shots'])} 个主镜头，{len(sb['bridges'])} 个过渡，{len(sb['narration'])} 条旁白")
+    for p in probs: say("  检查：", p)
+    if not probs: say("  规则检查通过")
+    write_converted(sb, a.name or os.path.basename(os.path.abspath(a.out)).replace("sb_", ""), a.out)
+
+
+if __name__ == "__main__":
+    main()
