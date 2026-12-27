@@ -1,0 +1,13 @@
+# 在服务器上：cd /srv/anim/repo/anim-worker && docker compose build
+# 跑一本书：docker compose run --rm worker <书> [阶段...]
+services:
+  worker:
+    build: .
+    image: anim-worker:latest
+    env_file: /srv/anim/.env
+    volumes:
+      - /srv/anim/work:/work
+    environment:
+      - ENGINE
+      - IMAGE_ENGINE
+      - TTS

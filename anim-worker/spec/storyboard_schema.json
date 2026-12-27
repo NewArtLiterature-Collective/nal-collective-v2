@@ -2,75 +2,263 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "绘本转动画分镜",
   "type": "object",
-  "required": ["title", "author", "image_style", "scenes", "shots", "bridges", "narration", "roles", "end_card"],
+  "required": [
+    "title",
+    "author",
+    "image_style",
+    "scenes",
+    "shots",
+    "bridges",
+    "narration",
+    "roles",
+    "end_card"
+  ],
   "additionalProperties": false,
   "properties": {
-    "title": {"type": "string", "description": "书名，不含书名号"},
-    "author": {"type": "string"},
-    "language": {"type": "string", "enum": ["zh", "en", "zh+en"], "description": "原书印刷文字的语言"},
-    "image_style": {"type": "string", "description": "全书共用的英文改图风格说明，见规程第四节第 1 条"},
+    "title": {
+      "type": "string",
+      "description": "书名，不含书名号"
+    },
+    "author": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "zh",
+        "en",
+        "zh+en"
+      ],
+      "description": "原书印刷文字的语言"
+    },
+    "image_style": {
+      "type": "string",
+      "description": "全书共用的英文改图风格说明，见规程第四节第 1 条"
+    },
     "scenes": {
       "type": "array",
       "items": {
-        "type": "object", "required": ["no", "name"], "additionalProperties": false,
-        "properties": {"no": {"type": "integer", "minimum": 1}, "name": {"type": "string"}}
+        "type": "object",
+        "required": [
+          "no",
+          "name",
+          "music"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "no": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "music": {
+            "type": "string",
+            "description": "本场配乐的英文提示词，见规程第八节"
+          }
+        }
       }
     },
     "shots": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "scene", "page", "crop", "image_prompt", "clip_prompt", "duration"],
+        "required": [
+          "id",
+          "scene",
+          "page",
+          "crop",
+          "image_prompt",
+          "clip_prompt",
+          "duration"
+        ],
         "additionalProperties": false,
         "properties": {
-          "id": {"type": "string", "pattern": "^V\\d{2}[a-z]?$"},
-          "scene": {"type": "integer"},
-          "page": {"type": "integer", "minimum": 1, "description": "页面图片序号，从 1 开始"},
-          "crop": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 4, "maxItems": 4},
-          "image_prompt": {"type": "string"},
-          "clip_prompt": {"type": "string"},
-          "duration": {"type": "integer", "minimum": 5, "maximum": 10},
-          "join": {"type": "string", "enum": ["cut", "dissolve"], "description": "与本场上一镜头的衔接；每场第一个镜头省略"},
-          "action": {"type": "boolean"},
-          "keep_text": {"type": "array", "items": {"type": "string"}, "description": "需保留的手写字"}
+          "id": {
+            "type": "string",
+            "pattern": "^V\\d{2}[a-z]?$"
+          },
+          "scene": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "页面图片序号，从 1 开始"
+          },
+          "crop": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "image_prompt": {
+            "type": "string"
+          },
+          "clip_prompt": {
+            "type": "string"
+          },
+          "duration": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 10
+          },
+          "join": {
+            "type": "string",
+            "enum": [
+              "cut",
+              "dissolve"
+            ],
+            "description": "与本场上一镜头的衔接；每场第一个镜头省略"
+          },
+          "action": {
+            "type": "boolean"
+          },
+          "keep_text": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "需保留的手写字"
+          }
         }
       }
     },
     "bridges": {
       "type": "array",
       "items": {
-        "type": "object", "required": ["id", "after", "to", "prompt"], "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "after",
+          "to",
+          "prompt"
+        ],
+        "additionalProperties": false,
         "properties": {
-          "id": {"type": "string", "pattern": "^BS\\d{2}$"},
-          "after": {"type": "string", "description": "上一场最后一个镜头"},
-          "to": {"type": "string", "description": "下一场第一个镜头"},
-          "duration": {"type": "integer", "minimum": 5, "maximum": 8},
-          "prompt": {"type": "string"}
+          "id": {
+            "type": "string",
+            "pattern": "^BS\\d{2}$"
+          },
+          "after": {
+            "type": "string",
+            "description": "上一场最后一个镜头"
+          },
+          "to": {
+            "type": "string",
+            "description": "下一场第一个镜头"
+          },
+          "duration": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 8
+          },
+          "prompt": {
+            "type": "string"
+          }
         }
       }
     },
     "narration": {
       "type": "array",
       "items": {
-        "type": "object", "required": ["shot", "role", "zh", "en"], "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "shot",
+          "role",
+          "zh",
+          "en"
+        ],
+        "additionalProperties": false,
         "properties": {
-          "shot": {"type": "string"}, "role": {"type": "string"},
-          "zh": {"type": "string"}, "en": {"type": "string"}, "title": {"type": "boolean"}
+          "shot": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "zh": {
+            "type": "string"
+          },
+          "en": {
+            "type": "string"
+          },
+          "title": {
+            "type": "boolean"
+          }
         }
       }
     },
     "roles": {
       "type": "object",
       "additionalProperties": {
-        "type": "object", "required": ["name", "gender", "age", "traits"], "additionalProperties": false,
-        "properties": {"name": {"type": "string"}, "gender": {"type": "string", "enum": ["male", "female", "neutral"]},
-                       "age": {"type": "string", "enum": ["child", "adult", "elder"]}, "traits": {"type": "string"}}
+        "type": "object",
+        "required": [
+          "name",
+          "gender",
+          "age",
+          "traits"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "male",
+              "female",
+              "neutral"
+            ]
+          },
+          "age": {
+            "type": "string",
+            "enum": [
+              "child",
+              "adult",
+              "elder"
+            ]
+          },
+          "traits": {
+            "type": "string"
+          }
+        }
       }
     },
     "end_card": {
-      "type": "object", "required": ["zh", "en"], "additionalProperties": false,
-      "properties": {"zh": {"type": "array", "items": {"type": "string"}}, "en": {"type": "array", "items": {"type": "string"}}}
+      "type": "object",
+      "required": [
+        "zh",
+        "en"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "zh": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "en": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
     },
-    "notes": {"type": "array", "items": {"type": "string"}, "description": "需要人工确认的地方，如看不清的字"}
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "需要人工确认的地方，如看不清的字"
+    }
   }
 }

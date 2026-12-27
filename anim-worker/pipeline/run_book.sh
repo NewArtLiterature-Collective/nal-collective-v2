@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# 模式二整本制作（命令行版，数据库和下单接入之前用于在服务器上跑通整条链路）。
+#
+# 用法：bash run_book.sh <书> [阶段...]
+#   书：分镜文件的简称，工作目录里需要有 <书>_plan.json、narration_<书>.json、<书>_crops.json、pages/
+#   阶段：crops images clips picks bridges bpicks audio compose，默认全部按顺序做；已完成的会跳过（各脚本自己判断）。
+# 环境变量：
+#   ANIM_WORK    工作目录（默认当前目录）
+#   ENGINE       主镜头模式 foreign / domestic / best（默认取 plan 里的 engine）
+#   IMAGE_ENGINE 改图 foreign（Nano Banana）/ domestic（千问改图），默认：国外模式 foreign，其余 domestic
+#   TTS          旁白 domestic（千问，默认）/ foreign（Gemini）
+#   ENV_FILE     .env 路径（默认 $ANIM_WORK/.env）
+set -euo pipefail
+BOOK="$1"; shift || true
+HERE="$(cd "$(dirname "$0")" && pwd)"
+export ANIM_WORK="${ANIM_WORK:-$PWD}"; cd "$ANIM_WORK"
+PLAN="${BOOK}_plan.json"; [ -f "$PLAN" ] || { echo "找不到 $PLAN"; exit 1; }
+ENGINE="${ENGINE:-$(python3 -c "import json;print(json.load(open('$PLAN'))['engine'])")}"
+IMAGE_ENGINE="${IMAGE_ENGINE:-$([ "$ENGINE" = foreign ] && echo foreign || echo domestic)}"
+TTS_ENGINE="${TTS:-domestic}"
+ENV_FILE="${ENV_FILE:-$ANIM_WORK/.env}"
+STAGES="${*:-crops images clips picks bridges bpicks audio compose}"
+log() { echo "[$(date +%H:%M:%S)] $*"; }
+I2V="python3 $HERE/run_i2v.py --pilot $PLAN --engine $ENGINE --image-engine $IMAGE_ENGINE --env $ENV_FILE"
+
+# 让 plan 里的 engine 与本次一致（steps.py 选版本时按它取固定顺序）
+python3 - "$PLAN" "$ENGINE" <<'EOF'
+import json, sys
+f, e = sys.argv[1], sys.argv[2]; p = json.load(open(f, encoding="utf-8"))
+if p.get("engine") != e: p["engine"] = e; json.dump(p, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+EOF
+
+for S in $STAGES; do
+  log "== $S（主镜头 $ENGINE，改图 $IMAGE_ENGINE，旁白 $TTS_ENGINE）"
+  case "$S" in
+    crops)   python3 "$HERE/steps.py" crops "$BOOK" ;;
+    images)  $I2V --stage images ;;
+    clips)   $I2V --stage clips ;;
+    picks)   python3 "$HERE/steps.py" picks "$BOOK" --kind clip ;;
+    bridges) $I2V --stage bridges ;;
+    bpicks)  python3 "$HERE/steps.py" picks "$BOOK" --kind bridge ;;
+    audio)   python3 "$HERE/run_audio.py" --script "narration_${BOOK}.json" --voices soft_female --foreign-voices deep_male \
+               --langs zh,en --tts-engine "$TTS_ENGINE" --env "$ENV_FILE" ;;
+    compose)
+      export BOOK TTS="$TTS_ENGINE"
+      mkdir -p "seg_${BOOK}"
+      for L in zh en; do
+        python3 "$HERE/compose_book.py" $L --audio > "seg_${BOOK}/log_audio_$L.txt" 2>&1
+        for i in 0 2 4 6; do      # 2 核：每次并行两段
+          python3 "$HERE/compose_book.py" $L --part $i 8 > "seg_${BOOK}/log_p${i}_$L.txt" 2>&1 &
+          python3 "$HERE/compose_book.py" $L --part $((i+1)) 8 > "seg_${BOOK}/log_p$((i+1))_$L.txt" 2>&1
+          wait
+          log "  $L 第 $((i+1))–$((i+2)) 段完成"
+        done
+        mkdir -p final
+        CONTENT_ID="${CONTENT_ID:-${BOOK}}_$L" bash "$HERE/finalize_web.sh" "seg_${BOOK}/$L" "final/${BOOK}_$L.mp4"
+      done ;;
+    *) echo "未知阶段 $S"; exit 1 ;;
+  esac
+done
+log "完成：$STAGES"
+python3 "$HERE/cost_ledger.py" 2>/dev/null | tail -5 || true

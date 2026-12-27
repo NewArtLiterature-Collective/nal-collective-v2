@@ -1,0 +1,65 @@
+"""制作流程里的几个小步骤（服务器和沙箱通用）。所有路径相对于工作目录 ANIM_WORK（默认当前目录）。
+
+python3 steps.py crops  <书>                       按 <书>_crops.json 从页面图裁出 frames_<书>/src_<镜头>.jpg
+python3 steps.py picks  <书> --kind clip|bridge    按主镜头模式的固定顺序选版本（质检否决的跳过），写回 plan，
+                                                   并为选中的主镜头抽尾帧 frames_<书>/last_<镜头>.jpg（过渡镜头的首帧）
+质检结果（可选）：qc_<书>.json，格式 {"V01": {"gemini": 1, "hwan": 3}, ...}，数字为最高严重度，>= 3 即否决。
+"""
+import argparse, json, os, subprocess, sys
+
+WORK = os.environ.get("ANIM_WORK") or os.getcwd()
+ORDER = {"foreign": ["gemini"], "domestic": ["hwan", "wan"], "best": ["gemini", "hwan", "wan"]}   # 2026-12-27 质检盲评定案
+VETO = 3
+
+
+def p(*a): return os.path.join(WORK, *a)
+
+
+def crops(book):
+    import cv2
+    spec = json.load(open(p(f"{book}_crops.json"), encoding="utf-8"))
+    n = 0
+    for sid, c in spec.items():
+        im = cv2.imread(p(c["src"]))
+        if im is None: sys.exit(f"读不到页面图 {c['src']}")
+        h, w = im.shape[:2]; x0, y0, x1, y1 = c["box"]
+        out = im[int(y0 * h):int(y1 * h), int(x0 * w):int(x1 * w)]
+        os.makedirs(os.path.dirname(p(c["out"])), exist_ok=True)
+        cv2.imwrite(p(c["out"]), out, [cv2.IMWRITE_JPEG_QUALITY, 93]); n += 1
+    print(f"裁出 {n} 张")
+
+
+def last_frame(src, dst):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", "-0.08", "-i", src, "-frames:v", "1", "-q:v", "2", dst], check=True)
+
+
+def picks(book, kind):
+    plan_f = p(f"{book}_plan.json"); plan = json.load(open(plan_f, encoding="utf-8"))
+    engine = plan.get("engine", "foreign"); order = ORDER[engine]
+    qc = json.load(open(p(f"qc_{book}.json"), encoding="utf-8")) if os.path.exists(p(f"qc_{book}.json")) else {}
+    out = p(plan["out_dir"]); fr = p(f"frames_{book}"); os.makedirs(fr, exist_ok=True)
+    items = plan["clips"] if kind == "clip" else plan["bridges"]
+    key = "clip_picks" if kind == "clip" else "bridge_picks"
+    res, admin = {}, []
+    for it in items:
+        sid = it["id"]
+        have = [m for m in order if os.path.exists(os.path.join(out, f"{sid}_{m}.mp4"))]
+        if not have: admin.append(f"{sid}：没有生成好的版本"); continue
+        ok = [m for m in have if qc.get(sid, {}).get(m, 0) < VETO]
+        res[sid] = (ok or have)[0]
+        if not ok: admin.append(f"{sid}：各版都被质检否决，暂用 {res[sid]}，请管理员处理")
+    plan[key] = res
+    json.dump(plan, open(plan_f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if kind == "clip":
+        for sid, m in res.items():
+            last_frame(os.path.join(out, f"{sid}_{m}.mp4"), os.path.join(fr, f"last_{sid}.jpg"))
+    print(f"{kind}：选定 {len(res)} 个", {m: list(res.values()).count(m) for m in set(res.values())})
+    for a in admin: print("  需处理：", a)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("step", choices=["crops", "picks"]); ap.add_argument("book")
+    ap.add_argument("--kind", choices=["clip", "bridge"], default="clip")
+    a = ap.parse_args()
+    crops(a.book) if a.step == "crops" else picks(a.book, a.kind)

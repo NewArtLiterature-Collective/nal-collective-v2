@@ -57,7 +57,7 @@ def build_request(pages, model, thinking):
         content += [{"type": "text", "text": f"第 {i} 张页面图片："}, image_block(p)]
     content.append({"type": "text", "text":
         f"以上是一本绘本的全部 {len(pages)} 张页面图片。请严格按分镜规程为它写模式二（电影级）的分镜，"
-        "逐条做完规程第九节的自查，然后调用 submit_storyboard 工具提交分镜。"})
+        "逐条做完规程第十节的自查，然后调用 submit_storyboard 工具提交分镜。"})
     body = {"model": model, "max_tokens": 32000, "stream": True,
             "system": rules,
             "tools": [{"name": "submit_storyboard", "description": "提交整本书的分镜", "input_schema": schema}],
@@ -170,7 +170,8 @@ def convert(sb, name, page_dir="pages"):
             "bridge_after": bridge_after, "end_card": sb["end_card"]}
     lines = [dict({"shot": l["shot"], "role": l["role"], "zh": l["zh"], "en": l["en"], "file_no": k},
                   **({"title": True} if l.get("title") else {})) for k, l in enumerate(sb["narration"], 1)]
-    narr = {"title": sb["title"], "lines": lines, "roles": sb["roles"]}
+    narr = {"title": sb["title"], "lines": lines, "roles": sb["roles"],
+            "music": {str(s["no"]): s["music"] for s in sb["scenes"] if s.get("music")}}
     crops = {s["id"]: {"page": s["page"], "box": s["crop"], "src": f"{page_dir}/p-{s['page']:02d}.jpg",
                        "out": f"{fr}/src_{s['id']}.jpg"} for s in shots}
     return plan, narr, crops
