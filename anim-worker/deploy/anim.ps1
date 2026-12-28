@@ -1,4 +1,4 @@
-<#
+﻿<#
   本机（Windows）与 anim-worker 服务器之间收发文件。用 Windows 自带的 ssh / scp，私钥只留在本机。
 
   上传一本书（页面图片 + 分镜文件）：
