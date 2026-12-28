@@ -3,7 +3,8 @@
 #
 # 用法：bash run_book.sh <书> [阶段...]
 #   书：分镜文件的简称，工作目录里需要有 <书>_plan.json、narration_<书>.json、<书>_crops.json、pages/
-#   阶段：模式二 crops images clips picks bridges bpicks audio compose；模式一 prep clips composite picks audio compose；默认全部按顺序做；已完成的会跳过（各脚本自己判断）。
+#   阶段：模式二 crops images qcimages clips qcclips picks bridges qcbridges bpicks audio compose；
+#         模式一 prep clips qcclips composite picks audio compose；默认全部按顺序做；已完成的会跳过（各脚本自己判断）。
 # 环境变量：
 #   ANIM_WORK    工作目录（默认当前目录）
 #   ENGINE       主镜头模式 foreign / domestic / best（默认取 plan 里的 engine）
@@ -21,7 +22,8 @@ TTS_ENGINE="${TTS:-domestic}"
 ENV_FILE="${ENV_FILE:-$ANIM_WORK/.env}"
 ENVARG=""; [ -f "$ENV_FILE" ] && ENVARG="--env $ENV_FILE"     # 容器里 Key 已由 docker compose 的 env_file 注入，没有文件也可以
 MODE="$(python3 -c "import json;print(json.load(open('$PLAN')).get('mode', 2))")"
-if [ "$MODE" = 1 ]; then DEFAULT="prep clips composite picks audio compose"; else DEFAULT="crops images clips picks bridges bpicks audio compose"; fi
+if [ "$MODE" = 1 ]; then DEFAULT="prep clips qcclips composite picks audio compose"
+else DEFAULT="crops images qcimages clips qcclips picks bridges qcbridges bpicks audio compose"; fi
 STAGES="${*:-$DEFAULT}"
 log() { echo "[$(date +%H:%M:%S)] $*"; }
 I2V="python3 $HERE/run_i2v.py --pilot $PLAN --engine $ENGINE --image-engine $IMAGE_ENGINE $ENVARG"
@@ -33,6 +35,18 @@ f, e = sys.argv[1], sys.argv[2]; p = json.load(open(f, encoding="utf-8"))
 if p.get("engine") != e: p["engine"] = e; json.dump(p, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 EOF
 
+# 质检 + 重做：被否决且没有别的版本可用的镜头重新生成，最多两轮（qc.py 记轮次，超过的交管理员）
+qc_loop() {
+  local kind="$1" stage="$2"
+  for round in 1 2 3; do
+    python3 "$HERE/qc.py" "$kind" "$BOOK"
+    local redo; redo="$(cat "qc_redo_${BOOK}.txt" 2>/dev/null)"
+    [ -z "$redo" ] && return 0
+    log "  第 $round 轮重做：$redo"
+    $I2V --stage "$stage" --shots "$redo"
+  done
+}
+
 for S in $STAGES; do
   log "== $S（主镜头 $ENGINE，改图 $IMAGE_ENGINE，旁白 $TTS_ENGINE）"
   case "$S" in
@@ -41,6 +55,9 @@ for S in $STAGES; do
     composite) python3 "$HERE/mode1.py" composite "$BOOK" ;;   # 模式一：贴回原图文字
     images)  $I2V --stage images ;;
     clips)   $I2V --stage clips ;;
+    qcimages)  qc_loop images images ;;
+    qcclips)   qc_loop clips clips ;;
+    qcbridges) qc_loop bridges bridges ;;
     picks)   python3 "$HERE/steps.py" picks "$BOOK" --kind clip ;;
     bridges) $I2V --stage bridges ;;
     bpicks)  python3 "$HERE/steps.py" picks "$BOOK" --kind bridge ;;
