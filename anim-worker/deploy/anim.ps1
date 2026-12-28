@@ -19,7 +19,7 @@ param(
   [string]$Sb,
   [string]$Engine = "",
   [string]$Key = "$HOME\.ssh\anim-worker-secret.pem",
-  [string]$User = "ecs-user",
+  [string]$User = "admin",
   [string]$Server = "47.245.87.237"
 )
 $ErrorActionPreference = "Stop"
