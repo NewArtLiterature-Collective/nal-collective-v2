@@ -55,7 +55,8 @@ def main():
         json.dump(plan, open(plan_f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         victims = []
         img = qc.src_of(f"img:{sid}", plan)
-        if img and not mode1 and not is_bridge:                  # 有改图的主镜头：改图也重做，下游跟着作废
+        img_ok = qc.jload(p(f"qc_{book}.json"), {}).get(sid, {}).get("image", 9) < qc.VETO
+        if img and not mode1 and not is_bridge and not img_ok:   # 改图本身没过质检：改图也重做，下游跟着作废
             os.rename(img, os.path.join(rej, os.path.basename(img) + f".fix{int(time.time())}" + os.path.splitext(img)[1]))
             victims.append(f"{sid}/image"); qc.stale(plan, out, rej, "images", sid)
         else:
