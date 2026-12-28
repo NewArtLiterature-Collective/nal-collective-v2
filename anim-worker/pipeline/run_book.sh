@@ -22,8 +22,8 @@ TTS_ENGINE="${TTS:-domestic}"
 ENV_FILE="${ENV_FILE:-$ANIM_WORK/.env}"
 ENVARG=""; [ -f "$ENV_FILE" ] && ENVARG="--env $ENV_FILE"     # 容器里 Key 已由 docker compose 的 env_file 注入，没有文件也可以
 MODE="$(python3 -c "import json;print(json.load(open('$PLAN')).get('mode', 2))")"
-if [ "$MODE" = 1 ]; then DEFAULT="prep clips qcclips composite picks audio compose"
-else DEFAULT="crops images qcimages clips qcclips picks bridges qcbridges bpicks audio compose"; fi
+if [ "$MODE" = 1 ]; then DEFAULT="prep clips qcclips composite picks audio compose review"
+else DEFAULT="crops images qcimages clips qcclips picks bridges qcbridges bpicks audio compose review"; fi
 STAGES="${*:-$DEFAULT}"
 log() { echo "[$(date +%H:%M:%S)] $*"; }
 WORKERS="${WORKERS:-$([ "$ENGINE" = foreign ] && echo 4 || echo 2)}"     # 百炼个人账号并发低，国内、择优默认 2 路
@@ -90,6 +90,7 @@ for S in $STAGES; do
         mkdir -p final
         CONTENT_ID="${CONTENT_ID:-${BOOK}}_$L" bash "$HERE/finalize_web.sh" "seg_${BOOK}/$L" "final/${BOOK}_$L.mp4"
       done ;;
+    review)  python3 "$HERE/review.py" "$BOOK" ;;       # 管理员审核页 final/review_<书>.html
     *) echo "未知阶段 $S"; exit 1 ;;
   esac
 done

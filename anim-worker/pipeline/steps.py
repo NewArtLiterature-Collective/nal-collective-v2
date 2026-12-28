@@ -55,8 +55,11 @@ def picks(book, kind):
     items = plan["clips"] if kind == "clip" else plan["bridges"]
     key = "clip_picks" if kind == "clip" else "bridge_picks"
     res, admin = {}, []
+    ov = plan.get("pick_overrides", {})                     # 管理员指定（fix.py）：换引擎或退回原画
     for it in items:
         sid = it["id"]
+        if sid in ov and os.path.exists(os.path.join(out, f"{sid}_{ov[sid]}.mp4")):
+            res[sid] = ov[sid]; continue
         have = [m for m in order if os.path.exists(os.path.join(out, f"{sid}_{m}.mp4"))]
         if not have: admin.append(f"{sid}：没有生成好的版本"); continue
         ok = [m for m in have if qc.get(sid, {}).get(m, 0) < VETO]
@@ -78,8 +81,10 @@ def missing(book, what):
     if what == "images":
         miss = [j["id"] for j in plan["images"] if not any(os.path.exists(os.path.join(out, "images", j["id"] + e)) for e in (".png", ".jpg"))]
     else:
+        ov = plan.get("pick_overrides", {})
         for j in (plan["clips"] if what == "clips" else plan["bridges"]):
-            want = order + (["wan"] if (j.get("action") and plan.get("engine") == "domestic") else [])
+            if ov.get(j["id"]) and os.path.exists(os.path.join(out, f"{j['id']}_{ov[j['id']]}.mp4")): continue
+            want = j.get("models") or (order + (["wan"] if (j.get("action") and plan.get("engine") == "domestic") else []))
             if not all(os.path.exists(os.path.join(out, f"{j['id']}_{m}.mp4")) for m in want): miss.append(j["id"])
     print(",".join(miss))
 
