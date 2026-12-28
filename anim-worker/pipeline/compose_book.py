@@ -24,6 +24,7 @@ VOICE_DIR = {"zh": VROOT + "/voice/soft_female_zh", "en": VROOT + "/voice/deep_m
 TEMPO = {"zh": 0.92, "en": 1.0} if TTS == "domestic" else {"zh": 1.10, "en": 1.06}   # 千问中文偏快略放慢；Gemini 偏慢略加快（与《齐天小圣》两版一致）
 SEG = f"seg_{BOOK}"
 GAP, LEAD, PRELAP, SPILL, KMAX = 0.4, 0.3, 1.0, 2.0, 2.0
+MODE1 = PLAN.get("mode") == 1
 
 def pick_path(sid, kind="clip"):
     picks = PLAN["clip_picks"] if kind == "clip" else PLAN.get("bridge_picks", {})
@@ -38,7 +39,9 @@ def timeline():
     segs = []
     def add(sid, path, model, scene, join="dissolve", **kw):
         if path and os.path.exists(path):
-            segs.append(dict(id=sid, path=path, speed=0.8 if model == "wan" else 1.0, scene=scene, join=join, **kw))
+            # 模式一整本只有一场：配乐按场（mscene），旁白与画面的对齐按页（scene 取每页自己的编号），免得长旁白一页页往后拖
+            segs.append(dict(id=sid, path=path, speed=0.8 if model == "wan" else 1.0, mscene=scene,
+                             scene=(len(segs) + 1) if MODE1 else scene, join=join, **kw))
             return True
         return False
     order, joins, ba = PLAN["order"], PLAN.get("joins", {}), PLAN.get("bridge_after", {})
@@ -217,6 +220,7 @@ def build(lang):
     subs = []
     for i, (st, en) in enumerate(zip(starts, ends)):
         if i == 0 and NARR[0].get("title"): continue           # 片名已在画面上
+        if MODE1 and lang == "zh": continue                     # 模式一原页上已有中文，不再叠中文字幕
         subs.append((st - 0.15, en + 0.35, NARR[i][lang]))
     END = 5.0
     return dict(segs=segs, seg_start=seg_start, joins=joins, total=total, END=END, starts=starts, ends=ends, la=la, subs=subs)
@@ -259,9 +263,9 @@ def mix_audio(B, lang, out):
         i = int(st * SR); voice[i:i + len(a)] += a[:max(0, N - i)]
     mus = np.zeros((N, 2), np.float32)
     segs, ss = B["segs"], B["seg_start"]
-    scenes = sorted(set(s["scene"] for s in segs))
+    scenes = sorted(set(s["mscene"] for s in segs))
     for sc in scenes:
-        idx = [i for i, s in enumerate(segs) if s["scene"] == sc]
+        idx = [i for i, s in enumerate(segs) if s["mscene"] == sc]
         a = ss[idx[0]]; b = ss[idx[-1]] + segs[idx[-1]]["clip"].D
         if sc == scenes[-1]: b = total
         path = f"{AUD}/music/ms{sc}.mp3"
