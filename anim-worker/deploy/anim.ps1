@@ -44,7 +44,7 @@ switch ($Action) {
   }
   "run" {
     $e = if ($Engine) { "-e ENGINE=$Engine" } else { "" }
-    $cmd = "cd /srv/anim/repo/anim-worker && setsid nohup docker compose run --rm -T -e ANIM_WORK=/work/$Book $e worker $Book $Stages < /dev/null > $dst/run.log 2>&1 &"
+    $cmd = "cd /srv/anim/repo/anim-worker || exit 1; setsid nohup docker compose run --rm -T -e ANIM_WORK=/work/$Book $e worker $Book $Stages < /dev/null > $dst/run.log 2>&1 &"
     ssh @sshOpt $target $cmd; Check "启动制作"
     Write-Host "已在服务器上开始制作 $Book。看进度：anim.ps1 log $Book"
   }
