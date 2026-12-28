@@ -26,7 +26,8 @@ if [ "$MODE" = 1 ]; then DEFAULT="prep clips qcclips composite picks audio compo
 else DEFAULT="crops images qcimages clips qcclips picks bridges qcbridges bpicks audio compose"; fi
 STAGES="${*:-$DEFAULT}"
 log() { echo "[$(date +%H:%M:%S)] $*"; }
-I2V="python3 $HERE/run_i2v.py --pilot $PLAN --engine $ENGINE --image-engine $IMAGE_ENGINE $ENVARG"
+WORKERS="${WORKERS:-$([ "$ENGINE" = foreign ] && echo 4 || echo 2)}"     # 百炼个人账号并发低，国内、择优默认 2 路
+I2V="python3 $HERE/run_i2v.py --pilot $PLAN --engine $ENGINE --image-engine $IMAGE_ENGINE --workers $WORKERS $ENVARG"
 
 # 让 plan 里的 engine 与本次一致（steps.py 选版本时按它取固定顺序）
 python3 - "$PLAN" "$ENGINE" <<'EOF'
@@ -34,6 +35,18 @@ import json, sys
 f, e = sys.argv[1], sys.argv[2]; p = json.load(open(f, encoding="utf-8"))
 if p.get("engine") != e: p["engine"] = e; json.dump(p, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 EOF
+
+# 生成并补齐：被限流或接口失败的项再跑，最多三轮（已完成的自动跳过）
+gen_all() {
+  local stage="$1"
+  for round in 1 2 3; do
+    $I2V --stage "$stage" || true
+    local miss; miss="$(python3 "$HERE/steps.py" missing "$BOOK" --what "$stage")"
+    [ -z "$miss" ] && return 0
+    log "  还缺：$miss，60 秒后补跑（第 $round 轮）"; sleep 60
+  done
+  log "  仍有未完成：$(python3 "$HERE/steps.py" missing "$BOOK" --what "$stage")，请查看日志"
+}
 
 # 质检 + 重做：被否决且没有别的版本可用的镜头重新生成，最多两轮（qc.py 记轮次，超过的交管理员）
 qc_loop() {
@@ -53,13 +66,13 @@ for S in $STAGES; do
     crops)   python3 "$HERE/steps.py" crops "$BOOK" ;;
     prep)    python3 "$HERE/mode1.py" prep "$BOOK" ;;          # 模式一：原页补成 16:9 + 冻结遮罩
     composite) python3 "$HERE/mode1.py" composite "$BOOK" ;;   # 模式一：贴回原图文字
-    images)  $I2V --stage images ;;
-    clips)   $I2V --stage clips ;;
+    images)  gen_all images ;;
+    clips)   gen_all clips ;;
     qcimages)  qc_loop images images ;;
     qcclips)   qc_loop clips clips ;;
     qcbridges) qc_loop bridges bridges ;;
     picks)   python3 "$HERE/steps.py" picks "$BOOK" --kind clip ;;
-    bridges) $I2V --stage bridges ;;
+    bridges) gen_all bridges ;;
     bpicks)  python3 "$HERE/steps.py" picks "$BOOK" --kind bridge ;;
     audio)   python3 "$HERE/run_audio.py" --script "narration_${BOOK}.json" --voices soft_female --foreign-voices deep_male \
                --langs zh,en --tts-engine "$TTS_ENGINE" $ENVARG ;;

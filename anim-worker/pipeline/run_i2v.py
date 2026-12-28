@@ -86,9 +86,15 @@ SHOTS = {
 
 # ----------------------------------------------------------------- helpers
 def http(method, url, headers=None, body=None, timeout=120, tries=4):
-    for i in range(tries):
+    throttled = 0
+    for i in range(tries + 6):
         try:
-            return _http(method, url, headers, body, timeout)
+            st, raw, ct = _http(method, url, headers, body, timeout)
+            if st == 429 and throttled < 6:          # 限流（百炼个人账号并发低）：等一会儿再试，最多 6 次
+                throttled += 1; wait = 15 * throttled
+                say(f"被限流（429），{wait} 秒后重试 {throttled}/6：{url.split('?')[0][:60]}")
+                time.sleep(wait); continue
+            return st, raw, ct
         except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
             if isinstance(e, urllib.error.HTTPError) or i == tries - 1:
                 raise
@@ -402,6 +408,14 @@ def b64_of(path):
 
 IMAGE_ENGINE = {"value": None}   # 命令行 --image-engine；None 时读分镜文件的 image_engine，默认 foreign
 
+def style_note():
+    """全书画风说明只作参考：《绣远方》国内改图时，千问把说明里写到的人物、太阳、彩点都画进了每一张（质检全部否决）。"""
+    st = PILOT.get("image_style", "")
+    if not st: return ""
+    return ("Only extend what is already in the input image. The following book style notes are a reference for drawing style "
+            "and for how characters look IF they already appear in the input image; never add any character, object, sun, "
+            "colour accent or text from these notes that is not already in the input image. Style notes: " + st)
+
 def cn_key_base():
     key = os.environ.get("I2V_DASHSCOPE_API_KEY") or os.environ.get("DASHSCOPE_API_KEY")
     if not key: raise RuntimeError("缺少 DASHSCOPE_API_KEY")
@@ -414,7 +428,7 @@ def run_image_cn(job, name, inputs, take, dry):
     model = job.get("model") or os.environ.get("I2V_CN_IMAGE_MODEL", "qwen-image-3.0-pro")
     # 2.0 系列：总像素 ≤ 2048*2048，2720*1530 正好在内；edit-max：宽高各 ≤ 2048
     size = "2048*1152" if "edit" in model else "2720*1530"
-    prompt = job["prompt"] + " " + PILOT.get("image_style", "")
+    prompt = job["prompt"] + " " + style_note()
     body = {"model": model,
             "input": {"messages": [{"role": "user", "content":
                       [{"image": f"data:{m};base64," + b64_of(p)} for p, m in inputs] + [{"text": prompt}]}]},
@@ -454,7 +468,7 @@ def run_image_job(job, take, dry):
         return run_image_cn(job, name, inputs, take, dry)
     model = os.environ.get("I2V_IMAGE_MODEL", "gemini-nano-banana-3")
     body = {"model": model,
-            "input": [{"type": "text", "text": job["prompt"] + " " + PILOT.get("image_style", "")}] +
+            "input": [{"type": "text", "text": job["prompt"] + " " + style_note()}] +
                      [{"type": "image", "data": b64_of(p), "mime_type": m} for p, m in inputs],
             "response_format": {"type": "image", "aspect_ratio": "16:9", "image_size": "2K"}}
     if dry:

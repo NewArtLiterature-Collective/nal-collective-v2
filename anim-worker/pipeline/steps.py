@@ -57,9 +57,25 @@ def picks(book, kind):
     for a in admin: print("  需处理：", a)
 
 
+def missing(book, what):
+    """还缺哪些产出（被限流、接口失败的）：打印逗号分隔的镜头号，没有缺的打印空行。"""
+    plan = json.load(open(p(f"{book}_plan.json"), encoding="utf-8")); out = p(plan["out_dir"])
+    order = ORDER[plan.get("engine", "foreign")]; miss = []
+    if what == "images":
+        miss = [j["id"] for j in plan["images"] if not any(os.path.exists(os.path.join(out, "images", j["id"] + e)) for e in (".png", ".jpg"))]
+    else:
+        for j in (plan["clips"] if what == "clips" else plan["bridges"]):
+            want = order + (["wan"] if (j.get("action") and plan.get("engine") == "domestic") else [])
+            if not all(os.path.exists(os.path.join(out, f"{j['id']}_{m}.mp4")) for m in want): miss.append(j["id"])
+    print(",".join(miss))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["crops", "picks"]); ap.add_argument("book")
+    ap.add_argument("step", choices=["crops", "picks", "missing"]); ap.add_argument("book")
     ap.add_argument("--kind", choices=["clip", "bridge"], default="clip")
+    ap.add_argument("--what", choices=["images", "clips", "bridges"], default="images")
     a = ap.parse_args()
-    crops(a.book) if a.step == "crops" else picks(a.book, a.kind)
+    if a.step == "crops": crops(a.book)
+    elif a.step == "picks": picks(a.book, a.kind)
+    else: missing(a.book, a.what)
