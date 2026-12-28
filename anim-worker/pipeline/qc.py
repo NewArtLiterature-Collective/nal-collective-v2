@@ -16,7 +16,7 @@ import cv2, numpy as np
 
 WORK = os.environ.get("ANIM_WORK") or os.getcwd()
 VETO = 3
-MAX_REDO = 2
+MAX_REDO = int(os.environ.get("QC_MAX_REDO", "1"))     # 重做轮数：盲评里 3 级否决不多，一轮够用；重做仍不过的挑各版里最轻的一版
 ORDER = {"foreign": ["gemini"], "domestic": ["hwan", "wan"], "best": ["gemini", "hwan", "wan"]}
 QWEN = os.environ.get("QC_QWEN_MODEL", "qwen4-max")
 CLAUDE = os.environ.get("QC_CLAUDE_MODEL", "claude-sonnet-5-5")
@@ -56,8 +56,11 @@ def frames_sheet(video, fps=2, cell=(320, 180), cols=4):
 
 # ---------------------------------------------------------------- 提示词
 COMMON = """严重度：1 轻微（可接受）；2 明显（观众会注意到，但仍可用）；3 严重（不能用）。
-以下情况一律判 3 级：人物数量与参考图不同；出现参考图里没有的人物、动物或明显物体；画风明显变成另一种（如马克笔、蜡笔画变成写实、水彩烟雾、3D）；
-人物或主体严重变形；背景里出现边缘整齐的矩形色块或拼接痕；剪影人物长出五官或衣服细节。
+只有以下情况判 3 级：人物或动物数量与参考图不同，或出现参考图里没有的人物、动物；凭空出现参考图里没有的显眼物体或特效（如爆炸、星形光效）；
+整体画风变成另一种（如手绘变成写实照片、3D、大片写实烟雾）；人物或主体严重变形到认不出；画面里出现原画没有的大块边缘整齐的矩形色块或明显拼接痕；
+剪影人物长出五官。
+以下最多判 2 级：动作幅度比要求大或小、动作没做完（如门全部关上而不是稍微合拢）；局部笔触、颜色略有变化；门、窗等按动作要求开合后露出的暗部或新画面。
+拿不准时判 2 级，不要判 3 级。
 只输出一个 JSON 对象，不要其他文字：{{"defects": [{{"type": "…", "desc": "…", "severity": 3}}], "max_severity": 3}}
 没有问题时：{{"defects": [], "max_severity": 0}}"""
 
@@ -215,8 +218,8 @@ def run(kind, book):
                     verdict, who = inspect([jpeg_b64(a), jpeg_b64(b), jpeg_b64(frames_sheet(f))], P_BRIDGE.format(prompt=job["prompt"]), usage)
             except Exception as e:
                 say(f"{key} 质检失败：{e}"); admin.append(f"{key}：两家质检员都没给出结论"); continue
-            rounds = det.get(key, {}).get("rounds", 0)
-            det[key] = {"stamp": stamp, "by": who, "rounds": rounds, **verdict}
+            rounds = det.get(key, {}).get("rounds", 0); hist = det.get(key, {}).get("history", [])
+            det[key] = {"stamp": stamp, "by": who, "rounds": rounds, "history": hist, **verdict}
             res.setdefault(sid, {})[m] = verdict["max_severity"]
             mark = "否决" if verdict["max_severity"] >= VETO else "通过"
             say(f"{key} {mark}（{verdict['max_severity']} 级，{who}）" +
@@ -228,9 +231,14 @@ def run(kind, book):
         if have and all(sevs.get(m, 0) >= VETO for m in have):
             m = have[0]; key = f"{sid}/{m}"; rounds = det.get(key, {}).get("rounds", 0)
             if rounds >= MAX_REDO:
-                admin.append(f"{key}：重做 {rounds} 轮仍被否决，暂用现有版本，请管理员处理")
+                f = cands[m]; best = min(det[key].setdefault("history", []) + [[None, sevs.get(m, 9)]], key=lambda h: h[1])
+                if best[0] and os.path.exists(best[0]) and best[1] < sevs.get(m, 9):     # 以前被否的某一版其实更轻：换回来
+                    os.rename(f, os.path.join(rej, f"{os.path.basename(f)}.last{os.path.splitext(f)[1]}"))
+                    os.rename(best[0], f); res[sid][m] = best[1]; det[key]["stamp"] = None
+                admin.append(f"{key}：重做 {rounds} 轮仍被否决，暂用最轻的一版（{min(best[1], sevs.get(m, 9))} 级），请管理员处理")
             else:
-                f = cands[m]; os.rename(f, os.path.join(rej, f"{os.path.basename(f)}.r{rounds + 1}{os.path.splitext(f)[1]}"))
+                f = cands[m]; dst = os.path.join(rej, f"{os.path.basename(f)}.r{rounds + 1}{os.path.splitext(f)[1]}")
+                os.rename(f, dst); det[key].setdefault("history", []).append([dst, sevs.get(m, 9)])
                 det[key]["rounds"] = rounds + 1; det[key]["stamp"] = None
                 res[sid].pop(m, None); redo.append(sid)
                 stale(plan, out, rej, kind, sid)

@@ -30,7 +30,21 @@ def crops(book):
 
 
 def last_frame(src, dst):
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", "-0.08", "-i", src, "-frames:v", "1", "-q:v", "2", dst], check=True)
+    """抽视频最后一帧。-sseof 太靠近结尾时有的视频解不出帧且不报错（《笑魇快跑》重做后的 V02b），
+    所以从结尾前 1 秒开始解码、不断覆盖写同一个文件，最后留下的就是末帧；仍没有文件时用 OpenCV 兜底。"""
+    if os.path.exists(dst): os.remove(dst)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", "-1", "-i", src, "-update", "1", "-q:v", "2", dst], check=False)
+    if not os.path.exists(dst):
+        import cv2
+        cap = cv2.VideoCapture(src); n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)); last = None
+        cap.set(cv2.CAP_PROP_POS_FRAMES, max(0, n - 30))
+        while True:
+            ok, f = cap.read()
+            if not ok: break
+            last = f
+        cap.release()
+        if last is None: raise RuntimeError(f"抽不出末帧：{src}")
+        cv2.imwrite(dst, last, [cv2.IMWRITE_JPEG_QUALITY, 95])
 
 
 def picks(book, kind):
