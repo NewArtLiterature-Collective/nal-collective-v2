@@ -183,9 +183,11 @@ def convert(sb, name, page_dir="pages"):
     images = [{"id": s["id"], "scene": s["scene"], "page": f"{s['page']:02d}",
                "inputs": [f"file:{fr}/src_{s['id']}.jpg"], "prompt": s["image_prompt"]} for s in shots]
     clips = [{"id": s["id"], "scene": s["scene"], "first": f"img:{s['id']}", "duration": s["duration"],
-              "prompt": s["clip_prompt"], **({"action": True} if s.get("action") else {})} for s in shots]
+              "prompt": s["clip_prompt"], **({"action_zh": s["action_zh"]} if s.get("action_zh") else {}),
+              **({"action": True} if s.get("action") else {})} for s in shots]
     bridges = [{"id": b["id"], "after": b["after"], "first": f"file:{fr}/last_{b['after']}.jpg",
-                "last": f"img:{b['to']}", "duration": b.get("duration", 6), "prompt": b["prompt"]} for b in sb["bridges"]]
+                "last": f"img:{b['to']}", "duration": b.get("duration", 6), "prompt": b["prompt"],
+                **({"action_zh": b["action_zh"]} if b.get("action_zh") else {})} for b in sb["bridges"]]
     scene_of_after = {b["after"]: b["id"] for b in sb["bridges"]}
     bridge_after = {}
     for n in scenes:
@@ -211,7 +213,8 @@ def convert1(sb, name, page_dir="pages"):
     """模式一：每页一个镜头，首帧是补成 16:9 的原页（mode1.py prep 生成），没有改图和过渡。"""
     fr = f"frames_{name}"; ids = [p["id"] for p in sb["pages"]]
     clips = [{"id": p["id"], "scene": 1, "first": f"file:{fr}/src_{p['id']}.jpg", "duration": p["duration"],
-              "prompt": p["clip_prompt"]} for p in sb["pages"]]
+              "prompt": p["clip_prompt"], "page": f"{p['page']:02d}" if isinstance(p.get("page"), int) else p.get("page"),
+              **({"action_zh": p["action_zh"]} if p.get("action_zh") else {})} for p in sb["pages"]]
     plan = {"title": f"模式一：《{sb['title']}》（{sb['author']}）", "out_dir": f"out_{name}", "engine": "foreign", "mode": 1,
             "note": "由 storyboard.py --mode 1 自动生成", "images": [], "clips": clips, "bridges": [], "picks": {},
             "clip_picks": {}, "bridge_picks": {}, "scene_names": {"1": sb["title"]},

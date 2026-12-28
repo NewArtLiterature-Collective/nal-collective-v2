@@ -71,7 +71,8 @@
           "crop",
           "image_prompt",
           "clip_prompt",
-          "duration"
+          "duration",
+          "action_zh"
         ],
         "additionalProperties": false,
         "properties": {
@@ -125,6 +126,10 @@
               "type": "string"
             },
             "description": "需保留的手写字"
+          },
+          "action_zh": {
+            "type": "string",
+            "description": "给绘本作者看的一两句中文动作说明：谁、做什么、镜头怎么动，不用技术词（用户审核页显示）"
           }
         }
       }
@@ -137,7 +142,8 @@
           "id",
           "after",
           "to",
-          "prompt"
+          "prompt",
+          "action_zh"
         ],
         "additionalProperties": false,
         "properties": {
@@ -160,6 +166,10 @@
           },
           "prompt": {
             "type": "string"
+          },
+          "action_zh": {
+            "type": "string",
+            "description": "给绘本作者看的一两句中文动作说明：谁、做什么、镜头怎么动，不用技术词（用户审核页显示）"
           }
         }
       }

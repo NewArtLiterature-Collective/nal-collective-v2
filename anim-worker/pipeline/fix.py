@@ -12,8 +12,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import qc
 
 p = qc.p
-STAGES2 = "images qcimages clips qcclips picks bridges qcbridges bpicks compose review"
-STAGES1 = "clips qcclips composite picks compose review"
+STAGES2 = "images qcimages audio custreview clips qcclips picks bridges qcbridges bpicks compose review preview"
+STAGES1 = "audio custreview clips qcclips composite picks compose review preview"
 
 
 def reset_qc(book, keys):
@@ -97,7 +97,7 @@ def main():
         plan.setdefault("pick_overrides", {})[sid] = "still"
         json.dump(plan, open(plan_f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         if not mode1: qc.stale(plan, out, rej, "clips", sid)
-        stages = (STAGES1 if mode1 else "picks bridges qcbridges bpicks compose review")
+        stages = (STAGES1 if mode1 else "picks bridges qcbridges bpicks compose review preview")
         note = "退回原画（静图推镜）"
 
     with open(p(f"fix_{book}.log"), "a", encoding="utf-8") as f:

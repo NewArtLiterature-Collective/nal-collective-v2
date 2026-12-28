@@ -38,7 +38,8 @@
           "page",
           "clip_prompt",
           "duration",
-          "keep_boxes"
+          "keep_boxes",
+          "action_zh"
         ],
         "additionalProperties": false,
         "properties": {
@@ -70,6 +71,10 @@
               "minItems": 4,
               "maxItems": 4
             }
+          },
+          "action_zh": {
+            "type": "string",
+            "description": "给绘本作者看的一两句中文动作说明（用户审核页显示）"
           }
         }
       }

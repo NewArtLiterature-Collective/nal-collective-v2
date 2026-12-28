@@ -18,8 +18,20 @@
    powershell -ExecutionPolicy Bypass -File deploy\anim.ps1 get <书>
    ```
 3. 服务器上 `pipeline/run_book.sh` 按阶段执行，已完成的自动跳过：
-   - 模式二：`crops images qcimages clips qcclips picks bridges qcbridges bpicks audio compose`
-   - 模式一：`prep clips qcclips composite picks audio compose`
+   - 模式二：`sbreview crops images qcimages audio custreview clips qcclips picks bridges qcbridges bpicks compose review preview`
+   - 模式一：`sbreview prep audio custreview clips qcclips composite picks compose review preview`
+4. **分镜复核**（sbreview，管理员审分镜，由 Claude Opus 逐页对照原画核对，2026-12-28 定）：专查"画里的东西认错了没有"，
+   有错直接改，改动记在 `sbreview_<书>.json`。每本约 0.1–0.3 美元。
+5. **用户审核**（custreview，2026-12-28 定）：改图和旁白做好后流水线停下，出 `final/confirm_<书>.html`：
+   每个镜头一行，原页面（红框为取用范围）｜改图｜中文动作说明｜中英文旁白（可试听），每项可写修改意见。
+   - 只能修改一轮；改后再出一次审核页，这一次只能确认。
+   - 时限 1 天：不确认则按现有内容自动确认、继续制作（`deploy/expire.sh`，cron 每 10 分钟）。
+   ```
+   powershell -ExecutionPolicy Bypass -File deploy\anim.ps1 confirm <书>                        全部确认
+   powershell -ExecutionPolicy Bypass -File deploy\anim.ps1 confirm <书> -Notes notes_<书>.json  提交修改意见
+   ```
+6. **样片与正片**：成片后另出带水印的 480p 样片 `final/preview_<书>_<语言>.mp4`。收费按预估价先充值，
+   补齐差价后才给正片（平台侧实现）。
 
 ## 文件
 
@@ -29,6 +41,9 @@
 | `storyboard.py` | 自动分镜、规则检查、转换成 plan / narration / crops |
 | `pipeline/run_i2v.py` | 改图、主镜头、过渡（Gemini / HappyWan / Wan） |
 | `pipeline/qc.py` | 质检：判 3 级否决；主镜头和过渡被否决就逐级补拍下一家引擎，改图重做一轮仍不过则流水线停下等管理员；千问为主、Claude 兜底 |
+| `pipeline/sb_review.py` | 分镜复核（Claude 逐页对照原画，改正认错的物件、人物、旁白；写中文动作说明） |
+| `pipeline/cust_review.py` | 用户审核页、确认 / 一轮修改、1 天超时自动确认 |
+| `pipeline/preview.sh` | 带水印的 480p 样片 |
 | `pipeline/review.py`、`pipeline/fix.py` | 管理员审核页与处理（接受 / 补充要求重做 / 换引擎 / 退回原画） |
 | `pipeline/steps.py` | 裁图、选版本（取第一个通过质检的；国外 Gemini→HappyWan→Wan，国内 HappyWan→Wan）、抽尾帧 |
 | `pipeline/mode1.py` | 模式一：原页补成 16:9、OCR 冻结遮罩、贴回原图文字 |
@@ -42,6 +57,7 @@
 - 改了脚本：`cd /srv/anim/repo && sudo -u anim git pull`（代码只读挂载，不用重建镜像）
 - 改了依赖（requirements.txt / Dockerfile）：再 `cd anim-worker && docker compose build`
 - 密钥只放在 `/srv/anim/.env`（anim:anim，640），不进仓库。
+- 用户审核超时自动续跑：`(crontab -l 2>/dev/null; echo "*/10 * * * * /srv/anim/repo/anim-worker/deploy/expire.sh >> /srv/anim/work/expire.log 2>&1") | crontab -`（admin 用户，需在 docker 组）
 
 ## 主镜头模式（2026-12-28 起）
 

@@ -12,13 +12,16 @@
   处理没过质检的镜头（审核页里每个镜头都给了现成命令）：
     powershell -ExecutionPolicy Bypass -File deploy\anim.ps1 fix  xiaoyan -Shot V04a -Action prompt -Text "只有两个孩子"
     （-Action accept 接受现版本 / prompt 补充要求重做 / engine 换引擎，配 -Engine wan / still 退回原画）
+  用户审核（改图和旁白做好后服务器会停下，出 final\confirm_<书>.html，先 get 取回）：
+    powershell -ExecutionPolicy Bypass -File deploy\anim.ps1 confirm xiaoyan                         全部确认，开始生成视频
+    powershell -ExecutionPolicy Bypass -File deploy\anim.ps1 confirm xiaoyan -Notes notes_xiaoyan.json 提交修改意见（只能一轮）
   取回成片和审核页（放到 final_<书>\）：
     powershell -ExecutionPolicy Bypass -File deploy\anim.ps1 get  xiaoyan_m1
 
   第一次用前，把下面三项改成你自己的（或者每次用 -Key / -User / -Server 参数指定）。
 #>
 param(
-  [Parameter(Mandatory = $true, Position = 0)][ValidateSet("up", "run", "log", "get", "fix")][string]$Command,
+  [Parameter(Mandatory = $true, Position = 0)][ValidateSet("up", "run", "log", "get", "fix", "confirm")][string]$Command,
   [Parameter(Mandatory = $true, Position = 1)][string]$Book,
   [string]$Pages,
   [string]$Sb,
@@ -27,6 +30,7 @@ param(
   [string]$Shot = "",
   [ValidateSet("", "accept", "prompt", "engine", "still")][string]$Action = "",
   [string]$Text = "",
+  [string]$Notes = "",
   [string]$Key = "$HOME\.ssh\anim-worker-secret.pem",
   [string]$User = "admin",
   [string]$Server = "47.245.87.237"
@@ -71,6 +75,19 @@ switch ($Command) {
     Write-Host "已处理 $Shot（$Action），服务器在后台重做受影响的部分并重新合成：$next"
     Write-Host "看进度：anim.ps1 log $Book；完成后 anim.ps1 get $Book 取回成片和新的审核页"
   }
+  "confirm" {
+    $arg = ""
+    if ($Notes) {
+      if (-not (Test-Path $Notes)) { throw "找不到修改意见文件 $Notes" }
+      scp @sshOpt $Notes "${target}:$dst/notes_upload.json"; Check "上传修改意见"
+      $arg = "--notes /work/$Book/notes_upload.json"
+    }
+    $cCmd = "cd /srv/anim/repo/anim-worker && docker compose run --rm -T -e ANIM_WORK=/work/$Book --entrypoint python3 worker /app/pipeline/cust_review.py confirm $Book $arg"
+    $next = (ssh @sshOpt $target $cCmd | Select-Object -Last 1); Check "确认"
+    StartRun $next
+    if ($Notes) { Write-Host "已提交修改意见，服务器在重做相关改图和旁白，完成后 get 取回新的审核页（这一次只能确认）" }
+    else { Write-Host "已确认，服务器开始生成视频。看进度：anim.ps1 log $Book" }
+  }
   "log" { ssh @sshOpt $target "tail -n 30 $dst/run.log" }
   "get" {
     $local = "final_$Book"; New-Item -ItemType Directory -Force $local | Out-Null
@@ -86,6 +103,7 @@ switch ($Command) {
       if (-not $ok) { throw "取回 $f 失败，请稍后再运行 get" }
     }
     Write-Host "成片已取回到 $local\"
+    if (Test-Path "$local\confirm_$Book.html") { Write-Host "用户审核页：$local\confirm_$Book.html" }
     if (Test-Path "$local\review_$Book.html") { Write-Host "审核页：$local\review_$Book.html（用浏览器打开，按里面的命令处理没过质检的镜头）" }
   }
 }

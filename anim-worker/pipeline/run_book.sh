@@ -3,8 +3,12 @@
 #
 # 用法：bash run_book.sh <书> [阶段...]
 #   书：分镜文件的简称，工作目录里需要有 <书>_plan.json、narration_<书>.json、<书>_crops.json、pages/
-#   阶段：模式二 crops images qcimages clips qcclips picks bridges qcbridges bpicks audio compose；
-#         模式一 prep clips qcclips composite picks audio compose；默认全部按顺序做；已完成的会跳过（各脚本自己判断）。
+#   阶段：模式二 sbreview crops images qcimages audio custreview clips qcclips picks bridges qcbridges bpicks compose review preview；
+#         模式一 sbreview prep audio custreview clips qcclips composite picks compose review preview；
+#         默认全部按顺序做；已完成的会跳过（各脚本自己判断）。
+#   sbreview  分镜复核（管理员审分镜，由 Claude 逐页对照原画核对，2026-12-28 定）
+#   custreview 用户审核关口：改图和旁白做好后出用户审核页并停下，用户确认（或 1 天超时）后才生成视频
+#   preview   带水印的样片（用户补齐差价前只看样片）
 # 环境变量：
 #   ANIM_WORK    工作目录（默认当前目录）
 #   ENGINE       主镜头模式 foreign / domestic / best（默认取 plan 里的 engine）
@@ -25,8 +29,8 @@ TTS_ENGINE="${TTS:-domestic}"
 ENV_FILE="${ENV_FILE:-$ANIM_WORK/.env}"
 ENVARG=""; [ -f "$ENV_FILE" ] && ENVARG="--env $ENV_FILE"     # 容器里 Key 已由 docker compose 的 env_file 注入，没有文件也可以
 MODE="$(python3 -c "import json;print(json.load(open('$PLAN')).get('mode', 2))")"
-if [ "$MODE" = 1 ]; then DEFAULT="prep clips qcclips composite picks audio compose review"
-else DEFAULT="crops images qcimages clips qcclips picks bridges qcbridges bpicks audio compose review"; fi
+if [ "$MODE" = 1 ]; then DEFAULT="sbreview prep audio custreview clips qcclips composite picks compose review preview"
+else DEFAULT="sbreview crops images qcimages audio custreview clips qcclips picks bridges qcbridges bpicks compose review preview"; fi
 STAGES="${*:-$DEFAULT}"
 log() { echo "[$(date +%H:%M:%S)] $*"; }
 WORKERS="${WORKERS:-$([ "$ENGINE" = foreign ] && echo 4 || echo 2)}"     # 百炼个人账号并发低，国内、择优默认 2 路
@@ -73,6 +77,13 @@ qc_loop() {
 for S in $STAGES; do
   log "== $S（主镜头 $ENGINE，改图 $IMAGE_ENGINE，旁白 $TTS_ENGINE）"
   case "$S" in
+    sbreview) python3 "$HERE/sb_review.py" "$BOOK" ;;
+    custreview)
+      if [ "$(python3 "$HERE/cust_review.py" status "$BOOK")" != confirmed ]; then
+        python3 "$HERE/cust_review.py" page "$BOOK"
+        log "等用户审核：final/confirm_${BOOK}.html。确认用 anim.ps1 confirm ${BOOK}（有修改意见加 -Notes 文件）；1 天内不确认自动继续。"
+        exit 0
+      fi ;;
     crops)   python3 "$HERE/steps.py" crops "$BOOK" ;;
     prep)    python3 "$HERE/mode1.py" prep "$BOOK" ;;          # 模式一：原页补成 16:9 + 冻结遮罩
     composite) python3 "$HERE/mode1.py" composite "$BOOK" ;;   # 模式一：贴回原图文字
@@ -108,6 +119,7 @@ for S in $STAGES; do
         CONTENT_ID="${CONTENT_ID:-${BOOK}}_$L" bash "$HERE/finalize_web.sh" "seg_${BOOK}/$L" "final/${BOOK}_$L.mp4"
       done ;;
     review)  python3 "$HERE/review.py" "$BOOK" ;;       # 管理员审核页 final/review_<书>.html
+    preview) for L in zh en; do bash "$HERE/preview.sh" "final/${BOOK}_$L.mp4" "final/preview_${BOOK}_$L.mp4"; done ;;
     *) echo "未知阶段 $S"; exit 1 ;;
   esac
 done

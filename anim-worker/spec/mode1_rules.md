@@ -17,6 +17,7 @@
 3. 结尾固定写：`All text and hand-drawn lettering stay perfectly still and unchanged. Do not add anything new.`
 4. 原作是黑白、剪影的，写明 "stays greyscale" / "the figures stay solid black silhouettes"。
 5. 画面里没有可以动的东西（如纯风景页），就写环境的细微变化（光线、云、草、水），不要硬加动作。
+6. 每页另写一两句中文动作说明 `action_zh`，给作者在用户审核页核对（2026-12-28 起必填）；推动情节的小物件要认准、写明是什么。
 
 ## 三、需要保护的区域（keep_boxes）
 
