@@ -17,7 +17,7 @@ import cv2, numpy as np
 WORK = os.environ.get("ANIM_WORK") or os.getcwd()
 VETO = 3
 MAX_REDO = int(os.environ.get("QC_MAX_REDO", "1"))     # 重做轮数：盲评里 3 级否决不多，一轮够用；重做仍不过的挑各版里最轻的一版
-ORDER = {"foreign": ["gemini"], "domestic": ["hwan", "wan"], "best": ["gemini", "hwan", "wan"]}
+ORDER = {"foreign": ["gemini", "hwan", "wan"], "domestic": ["hwan", "wan"], "best": ["gemini", "hwan", "wan"]}   # 逐级补拍的顺序（2026-12-28）
 QWEN = os.environ.get("QC_QWEN_MODEL", "qwen4-max")
 CLAUDE = os.environ.get("QC_CLAUDE_MODEL", "claude-sonnet-5-5")
 PRICE = {QWEN: (10 / 7.2, 30 / 7.2), CLAUDE: (2, 10)}      # 美元 / 百万 token
@@ -227,24 +227,30 @@ def run(kind, book):
 
         # 这个镜头还有没有能用的版本
         sevs = res.get(sid, {})
-        have = [m for m in (["image"] if kind == "images" else order) if m in cands and cands[m] and os.path.exists(cands[m])]
-        if have and all(sevs.get(m, 0) >= VETO for m in have):
-            m = have[0]; key = f"{sid}/{m}"; rounds = det.get(key, {}).get("rounds", 0)
-            if rounds >= MAX_REDO:
-                f = cands[m]; best = min(det[key].setdefault("history", []) + [[None, sevs.get(m, 9)]], key=lambda h: h[1])
-                if best[0] and os.path.exists(best[0]) and best[1] < sevs.get(m, 9):     # 以前被否的某一版其实更轻：换回来
-                    os.rename(f, os.path.join(rej, f"{os.path.basename(f)}.last{os.path.splitext(f)[1]}"))
-                    os.rename(best[0], f); res[sid][m] = best[1]; det[key]["stamp"] = None
-                admin.append(f"{key}：重做 {rounds} 轮仍被否决，暂用最轻的一版（{min(best[1], sevs.get(m, 9))} 级），请管理员处理")
-            else:
-                f = cands[m]; dst = os.path.join(rej, f"{os.path.basename(f)}.r{rounds + 1}{os.path.splitext(f)[1]}")
-                os.rename(f, dst); det[key].setdefault("history", []).append([dst, sevs.get(m, 9)])
-                det[key]["rounds"] = rounds + 1; det[key]["stamp"] = None
-                res[sid].pop(m, None); redo.append(sid)
-                stale(plan, out, rej, kind, sid)
+        if kind == "images":
+            have = ["image"] if cands.get("image") and os.path.exists(cands["image"]) else []
+            if have and sevs.get("image", 0) >= VETO:
+                key = f"{sid}/image"; rounds = det.get(key, {}).get("rounds", 0)
+                if rounds >= MAX_REDO:
+                    admin.append(f"{key}：重做 {rounds} 轮仍被否决，请管理员处理")
+                else:
+                    f = cands["image"]; dst = os.path.join(rej, f"{os.path.basename(f)}.r{rounds + 1}{os.path.splitext(f)[1]}")
+                    os.rename(f, dst); det[key].setdefault("history", []).append([dst, sevs.get("image", 9)])
+                    det[key]["rounds"] = rounds + 1; det[key]["stamp"] = None
+                    res[sid].pop("image", None); redo.append(sid); stale(plan, out, rej, kind, sid)
+            continue
+        have = [m for m in order if m in cands]
+        if not have or any(sevs.get(m, 9) < VETO for m in have): continue          # 有通过的，或还没查
+        nxt = [m for m in order if m not in have]
+        if nxt:                                                                     # 逐级补拍下一家
+            redo.append(f"{sid}:{nxt[0]}")
+            if kind == "clips": stale(plan, out, rej, "clips", sid)                 # 换了镜头，依赖它尾帧的过渡作废
+        else:
+            best = min(have, key=lambda m: sevs.get(m, 9))
+            admin.append(f"{sid}：{'、'.join(have)} 都被否决，暂用最轻的 {best}（{sevs.get(best)} 级），请管理员处理")
 
     jsave(res_f, res); jsave(det_f, det); jsave(use_f, usage)
-    open(redo_f, "w").write(",".join(redo))
+    open(redo_f, "w").write(",".join(redo))      # 改图："V01,V03"；视频："V05:hwan,V09:wan"（镜头:要补拍的引擎）
     if kind == "images":       # 改图是下游视频的起点：重做后仍被否决（且管理员未接受）的，记下来让流水线停在这里
         block = [sid for sid, _, _ in items
                  if res.get(sid, {}).get("image", 0) >= VETO and not det.get(f"{sid}/image", {}).get("accepted") and sid not in redo]

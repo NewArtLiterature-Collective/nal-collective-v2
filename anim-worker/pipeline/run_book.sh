@@ -54,12 +54,19 @@ gen_all() {
 # 质检 + 重做：被否决且没有别的版本可用的镜头重新生成，最多两轮（qc.py 记轮次，超过的交管理员）
 qc_loop() {
   local kind="$1" stage="$2"
-  for round in 1 2 3; do
+  for round in 1 2 3 4; do
     python3 "$HERE/qc.py" "$kind" "$BOOK"
     local redo; redo="$(cat "qc_redo_${BOOK}.txt" 2>/dev/null)"
     [ -z "$redo" ] && return 0
-    log "  第 $round 轮重做：$redo"
-    $I2V --stage "$stage" --shots "$redo"
+    log "  第 $round 轮重做/补拍：$redo"
+    if [[ "$redo" == *:* ]]; then                 # 视频：按要补拍的引擎分组，逐家补拍
+      for m in gemini hwan wan; do
+        local ids; ids="$(echo "$redo" | tr ',' '\n' | grep ":$m\$" | cut -d: -f1 | paste -sd, -)"
+        [ -n "$ids" ] && $I2V --stage "$stage" --shots "$ids" --models "$m"
+      done
+    else
+      $I2V --stage "$stage" --shots "$redo"
+    fi
   done
 }
 

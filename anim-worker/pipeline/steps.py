@@ -8,7 +8,7 @@ python3 steps.py picks  <书> --kind clip|bridge    按主镜头模式的固定�
 import argparse, json, os, subprocess, sys
 
 WORK = os.environ.get("ANIM_WORK") or os.getcwd()
-ORDER = {"foreign": ["gemini"], "domestic": ["hwan", "wan"], "best": ["gemini", "hwan", "wan"]}   # 2026-12-27 质检盲评定案
+ORDER = {"foreign": ["gemini", "hwan", "wan"], "domestic": ["hwan", "wan"], "best": ["gemini", "hwan", "wan"]}   # 逐级补拍的顺序（2026-12-28）   # 2026-12-27 质检盲评定案
 VETO = 3
 
 
@@ -84,8 +84,8 @@ def missing(book, what):
         ov = plan.get("pick_overrides", {})
         for j in (plan["clips"] if what == "clips" else plan["bridges"]):
             if ov.get(j["id"]) and os.path.exists(os.path.join(out, f"{j['id']}_{ov[j['id']]}.mp4")): continue
-            want = j.get("models") or (order + (["wan"] if (j.get("action") and plan.get("engine") == "domestic") else []))
-            if not all(os.path.exists(os.path.join(out, f"{j['id']}_{m}.mp4")) for m in want): miss.append(j["id"])
+            want = j.get("models") or order[:1]               # 只要求首选引擎；补拍的由质检触发
+            if not any(os.path.exists(os.path.join(out, f"{j['id']}_{m}.mp4")) for m in want + order): miss.append(j["id"])
     print(",".join(miss))
 
 

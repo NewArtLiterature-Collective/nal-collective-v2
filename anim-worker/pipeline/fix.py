@@ -76,7 +76,7 @@ def main():
     elif a.action == "engine":
         e = a.engine
         if e not in ("gemini", "hwan", "wan"): sys.exit("引擎只能是 gemini / hwan / wan")
-        if plan.get("engine") == "foreign" and e != "gemini": sys.exit("国外模式只用 Gemini")
+        if plan.get("engine") == "domestic" and e == "gemini": sys.exit("国内模式不用 Gemini（作品不出境）")
         for j in plan["clips"] + plan.get("bridges", []):
             if j["id"] == sid: j["models"] = sorted(set(j.get("models", []) + [e]))
         plan.setdefault("pick_overrides", {})[sid] = e

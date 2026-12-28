@@ -628,11 +628,12 @@ def submit_video(name, model, body, dst):
 #   foreign 国外：只用 Gemini
 #   domestic 国内：以 HappyWan 为主，Wan 3.0 为辅——分镜里标了 "action": true 的动作戏另补一版 Wan 3.0，人工二选一
 #   best 择优：Gemini、Wan 3.0、HappyWan 三家都生成，人工挑选
-ENGINES = {"foreign": ["gemini"], "domestic": ["hwan"], "best": ["gemini", "wan", "hwan"]}
-ENGINE_NAMES = {"foreign": "国外模式（Gemini）", "domestic": "国内模式（HappyWan 为主，动作戏补 Wan 3.0）",
-                "best": "择优模式（Gemini + Wan 3.0 + HappyWan，人工挑选）"}
-ENGINE_ALIAS = {"happywan": "domestic", "best3": "best"}   # 兼容旧写法
-ACTION_EXTRA = {"domestic": ["wan"]}                        # 动作戏在该模式下额外补的模型
+# 2026-12-28 定案：取消择优。每个模式先只生成首选引擎，质检否决了才逐级补拍下一家（顺序见 steps.py / qc.py 的 ORDER）。
+ENGINES = {"foreign": ["gemini"], "domestic": ["hwan"], "best": ["gemini"]}
+ENGINE_NAMES = {"foreign": "国外模式（Gemini，被否决时补拍 HappyWan、Wan）", "domestic": "国内模式（HappyWan，被否决时补拍 Wan 3.0）",
+                "best": "择优模式已取消，按国外模式处理"}
+ENGINE_ALIAS = {"happywan": "domestic", "best3": "foreign", "best": "foreign"}   # 兼容旧写法
+ACTION_EXTRA = {}                                           # 动作戏不再预先补拍，改为被否决时逐级补拍
 def engine_models(engine, j):
     ms = list(ENGINES[engine])
     if j.get("action"):
