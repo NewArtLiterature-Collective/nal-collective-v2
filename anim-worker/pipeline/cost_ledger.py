@@ -73,6 +73,7 @@ def main():
             rows.append((d, name, "HappyWan 视频" if "_hwan" in name else "Wan 视频", f"{sec:g} 秒 {sr} {reg}", cny))
         # Gemini 视频：按生成文件时长
         for vp in sorted(glob.glob(os.path.join(full, "*_gemini*.mp4"))):
+            if os.path.exists(vp[:-4] + "_raw.mp4"): continue     # 模式一：贴回文字后的成品与原始生成各一份，只按原始生成计一次
             sec = mp4_seconds(vp)
             usd = sec * P["gemini_video"]["usd_per_second_720p"]
             rows.append((d, os.path.basename(vp)[:-4], "Gemini 视频", f"{sec:.1f} 秒 720P", usd * rate))
