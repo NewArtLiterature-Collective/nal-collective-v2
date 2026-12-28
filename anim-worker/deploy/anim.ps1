@@ -34,7 +34,7 @@ param(
 $ErrorActionPreference = "Stop"
 $dst = "/srv/anim/work/$Book"
 $target = "$User@$Server"
-$sshOpt = @("-i", $Key, "-o", "StrictHostKeyChecking=accept-new")
+$sshOpt = @("-i", $Key, "-o", "StrictHostKeyChecking=accept-new", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=4", "-o", "ConnectTimeout=20")
 if (-not (Test-Path $Key)) { throw "找不到私钥文件 $Key（用 -Key 指定，或改脚本开头的默认值）" }
 function Check($what) { if ($LASTEXITCODE -ne 0) { throw "$what 失败（退出码 $LASTEXITCODE），上面是 ssh/scp 的报错" } }
 
@@ -74,7 +74,17 @@ switch ($Command) {
   "log" { ssh @sshOpt $target "tail -n 30 $dst/run.log" }
   "get" {
     $local = "final_$Book"; New-Item -ItemType Directory -Force $local | Out-Null
-    scp @sshOpt "${target}:$dst/final/*" "$local\"; Check "取回成片"
+    # 逐个文件取回，卡住或断线（ServerAlive 一分钟没响应即断开）就重试，最多 3 次
+    $files = @(ssh @sshOpt $target "ls -1 $dst/final/"); Check "列出成片"
+    foreach ($f in $files) {
+      $ok = $false
+      for ($i = 1; $i -le 3 -and -not $ok; $i++) {
+        Write-Host "取回 $f（第 $i 次）"
+        scp @sshOpt "${target}:$dst/final/$f" "$local\$f.part"
+        if ($LASTEXITCODE -eq 0) { Move-Item -Force "$local\$f.part" "$local\$f"; $ok = $true }
+      }
+      if (-not $ok) { throw "取回 $f 失败，请稍后再运行 get" }
+    }
     Write-Host "成片已取回到 $local\"
     if (Test-Path "$local\review_$Book.html") { Write-Host "审核页：$local\review_$Book.html（用浏览器打开，按里面的命令处理没过质检的镜头）" }
   }
