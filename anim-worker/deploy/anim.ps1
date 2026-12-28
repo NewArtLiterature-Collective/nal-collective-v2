@@ -18,7 +18,7 @@ param(
   [string]$Pages,
   [string]$Sb,
   [string]$Engine = "",
-  [string]$Key = "$HOME\.ssh\anim-worker-secret.pem",
+  [string]$Key = "$HOME\.ssh\anim-worker",
   [string]$User = "admin",
   [string]$Server = "47.245.87.237"
 )
@@ -26,27 +26,29 @@ $ErrorActionPreference = "Stop"
 $dst = "/srv/anim/work/$Book"
 $target = "$User@$Server"
 $sshOpt = @("-i", $Key, "-o", "StrictHostKeyChecking=accept-new")
+if (-not (Test-Path $Key)) { throw "找不到私钥文件 $Key（用 -Key 指定，或改脚本开头的默认值）" }
+function Check($what) { if ($LASTEXITCODE -ne 0) { throw "$what 失败（退出码 $LASTEXITCODE），上面是 ssh/scp 的报错" } }
 
 switch ($Action) {
   "up" {
     if (-not $Pages -or -not $Sb) { throw "上传需要 -Pages（页面图片文件夹）和 -Sb（分镜输出文件夹）" }
-    ssh @sshOpt $target "mkdir -p $dst/pages"
+    ssh @sshOpt $target "mkdir -p $dst/pages"; Check "连接服务器"
     $pageFiles = @(Get-ChildItem $Pages -File | Where-Object { $_.Extension -in ".jpg", ".jpeg", ".png" -or $_.Name -eq "text.json" } | ForEach-Object FullName)
-    scp @sshOpt $pageFiles "${target}:$dst/pages/"
+    scp @sshOpt $pageFiles "${target}:$dst/pages/"; Check "上传页面"
     $sbFiles = @(Get-ChildItem $Sb -File -Filter "*.json" | Where-Object { $_.Name -ne "usage.json" } | ForEach-Object FullName)
-    scp @sshOpt $sbFiles "${target}:$dst/"
+    scp @sshOpt $sbFiles "${target}:$dst/"; Check "上传分镜"
     Write-Host "已上传 $($pageFiles.Count) 张页面、$($sbFiles.Count) 个分镜文件到 $dst"
   }
   "run" {
     $e = if ($Engine) { "-e ENGINE=$Engine" } else { "" }
     $cmd = "cd /srv/anim/repo/anim-worker && nohup docker compose run --rm -e ANIM_WORK=/work/$Book $e worker $Book > $dst/run.log 2>&1 &"
-    ssh @sshOpt $target $cmd
+    ssh @sshOpt $target $cmd; Check "启动制作"
     Write-Host "已在服务器上开始制作 $Book。看进度：anim.ps1 log $Book"
   }
   "log" { ssh @sshOpt $target "tail -n 30 $dst/run.log" }
   "get" {
     $local = "final_$Book"; New-Item -ItemType Directory -Force $local | Out-Null
-    scp @sshOpt "${target}:$dst/final/*.mp4" "$local\"
+    scp @sshOpt "${target}:$dst/final/*.mp4" "$local\"; Check "取回成片"
     Write-Host "成片已取回到 $local\"
   }
 }
