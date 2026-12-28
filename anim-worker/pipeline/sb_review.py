@@ -22,7 +22,10 @@ ASK = """你是绘本动画的分镜复核员。附图是绘本原书的一页�
   例：海鸥身下一小滴深绿色的东西是鸟屎，不是树叶；拿不准时按故事情节判断。
 2 人物、动物的数量、颜色、发型、衣服，分镜写的与原画是否一致。
 3 动作要求是否与这一页的情节、旁白相符，有没有编出原画和故事里没有的东西。
-4 旁白与页面上印的文字是否一致（页面文字以 text.json 为准时已经给出）。
+4 旁白与页面上印的文字是否一致（页面文字以 text.json 为准时已经给出）。旁白按镜头分配，
+  页面上印的一句可能被安排在下一页的镜头里读（如页尾的"忽然……"放到下一页开头）：说某句"漏了"之前，先查后面附的全书旁白表，
+  别的镜头里已经有的不算漏，不要重复添加。
+5 你只看到这一页，判断情绪和结局时以全书旁白表里的故事为准，不要因为这一页没画出来就删掉合理的情绪描写。
 不要改写风格、不要润色、不要因为个人偏好改动作；没有错就不改。
 另外，为这一页的每个主镜头写一句给作者看的中文动作说明（action_zh）：谁、做什么、镜头怎么动，不用技术词。
 只输出一个 JSON 对象：
@@ -99,6 +102,8 @@ def main(book):
             stem = os.path.splitext(os.path.basename(pg))[0]
             t = text_layer.get(stem) if isinstance(text_layer, dict) else None
             if t: extra = "\n页面印刷文字（文字层）：" + json.dumps(t, ensure_ascii=False)
+        story = [{"shot": ln.get("shot"), "zh": ln.get("zh")} for ln in narr["lines"]]
+        extra += "\n全书旁白表（按镜头顺序，供核对，不要改别页的）：" + json.dumps(story, ensure_ascii=False)
         img = cv2.imread(p(pg))
         try:
             r, ti, to = call(qc.jpeg_b64(img, maxw=1600), ASK + extra + "\n\n镜头：\n" + json.dumps(shots, ensure_ascii=False, indent=1))

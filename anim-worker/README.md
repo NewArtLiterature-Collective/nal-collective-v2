@@ -21,7 +21,7 @@
    - 模式二：`sbreview crops images qcimages audio custreview clips qcclips picks bridges qcbridges bpicks compose review preview`
    - 模式一：`sbreview prep audio custreview clips qcclips composite picks compose review preview`
 4. **分镜复核**（sbreview，管理员审分镜，由 Claude Opus 逐页对照原画核对，2026-12-28 定）：专查"画里的东西认错了没有"，
-   有错直接改，改动记在 `sbreview_<书>.json`。每本约 0.1–0.3 美元。
+   有错直接改，改动记在 `sbreview_<书>.json`。15 页约 0.85 美元（《船的岛》实测）。
 5. **用户审核**（custreview，2026-12-28 定）：改图和旁白做好后流水线停下，出 `final/confirm_<书>.html`：
    每个镜头一行，原页面（红框为取用范围）｜改图｜中文动作说明｜中英文旁白（可试听），每项可写修改意见。
    - 只能修改一轮；改后再出一次审核页，这一次只能确认。
