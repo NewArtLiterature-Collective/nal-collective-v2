@@ -16,6 +16,9 @@ BOOK="$1"; shift || true
 HERE="$(cd "$(dirname "$0")" && pwd)"
 export ANIM_WORK="${ANIM_WORK:-$PWD}"; cd "$ANIM_WORK"
 PLAN="${BOOK}_plan.json"; [ -f "$PLAN" ] || { echo "找不到 $PLAN"; exit 1; }
+# 同一本书同一时间只跑一个任务：后来的排队等前一个结束（两个任务同时改项目文件、同时合成会互相覆盖）
+exec 9>".lock_${BOOK}"
+if ! flock -n 9; then echo "[$(date +%H:%M:%S)] 这本书已有任务在跑，排队等它结束……"; flock 9; fi
 ENGINE="${ENGINE:-$(python3 -c "import json;print(json.load(open('$PLAN'))['engine'])")}"
 IMAGE_ENGINE="${IMAGE_ENGINE:-$([ "$ENGINE" = foreign ] && echo foreign || echo domestic)}"
 TTS_ENGINE="${TTS:-domestic}"

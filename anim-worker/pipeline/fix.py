@@ -30,6 +30,12 @@ def main():
     ap.add_argument("--text-b64", default=""); ap.add_argument("--engine", default="")
     a = ap.parse_args()
     book, sid = a.book, a.shot
+    import fcntl
+    lock = open(p(f".lock_{book}"), "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)        # 有任务在跑时不改项目文件
+    except BlockingIOError:
+        sys.exit("这本书还有任务在跑，请等日志出现“完成”后再处理")
     plan_f = p(f"{book}_plan.json"); plan = json.load(open(plan_f, encoding="utf-8"))
     out = p(plan["out_dir"]); rej = os.path.join(out, "rejected"); os.makedirs(rej, exist_ok=True)
     mode1 = plan.get("mode") == 1
