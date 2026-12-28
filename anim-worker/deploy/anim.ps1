@@ -18,7 +18,7 @@ param(
   [string]$Pages,
   [string]$Sb,
   [string]$Engine = "",
-  [string]$Key = "$HOME\.ssh\anim-worker",
+  [string]$Key = "$HOME\.ssh\anim-worker-secret.pem",
   [string]$User = "admin",
   [string]$Server = "47.245.87.237"
 )
