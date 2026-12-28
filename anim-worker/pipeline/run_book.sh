@@ -71,7 +71,14 @@ for S in $STAGES; do
     composite) python3 "$HERE/mode1.py" composite "$BOOK" ;;   # 模式一：贴回原图文字
     images)  gen_all images ;;
     clips)   gen_all clips ;;
-    qcimages)  qc_loop images images ;;
+    qcimages)  qc_loop images images
+               BLOCK="$(cat "qc_block_${BOOK}.txt" 2>/dev/null)"
+               if [ -n "$BLOCK" ]; then
+                 python3 "$HERE/review.py" "$BOOK"
+                 log "改图 $BLOCK 重做后仍未通过质检，流水线停在改图这一步，免得用有问题的图去生成视频。"
+                 log "请打开审核页 final/review_${BOOK}.html，用 anim.ps1 fix 处理后再运行 run（已完成的会跳过）。"
+                 exit 0
+               fi ;;
     qcclips)   qc_loop clips clips ;;
     qcbridges) qc_loop bridges bridges ;;
     picks)   python3 "$HERE/steps.py" picks "$BOOK" --kind clip ;;

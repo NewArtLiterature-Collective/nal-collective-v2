@@ -245,6 +245,10 @@ def run(kind, book):
 
     jsave(res_f, res); jsave(det_f, det); jsave(use_f, usage)
     open(redo_f, "w").write(",".join(redo))
+    if kind == "images":       # 改图是下游视频的起点：重做后仍被否决（且管理员未接受）的，记下来让流水线停在这里
+        block = [sid for sid, _, _ in items
+                 if res.get(sid, {}).get("image", 0) >= VETO and not det.get(f"{sid}/image", {}).get("accepted") and sid not in redo]
+        open(p(f"qc_block_{book}.txt"), "w").write(",".join(block))
     usd = sum(PRICE.get(k, (0, 0))[0] * v[0] / 1e6 + PRICE.get(k, (0, 0))[1] * v[1] / 1e6 for k, v in usage.items())
     say(f"{kind} 质检完成：需重做 {len(redo)} 个{('（' + ','.join(redo) + '）') if redo else ''}；质检累计约 {usd:.2f} 美元")
     for a in admin: say("  需管理员处理：", a)

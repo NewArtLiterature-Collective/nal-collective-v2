@@ -50,7 +50,7 @@ def main():
         for k in [k for k in det if k.startswith(sid + "/")]:
             det[k]["accepted"] = True; m = k.split("/")[1]; res.setdefault(sid, {})[m] = 0
         qc.jsave(res_f, res); qc.jsave(det_f, det)
-        stages = "picks bpicks compose review" if not mode1 else "picks compose review"
+        stages = STAGES1 if mode1 else STAGES2       # 已完成的都会跳过；接受的若是被卡住的改图，就接着往下生成
         note = "接受现版本"
 
     elif a.action == "prompt":
