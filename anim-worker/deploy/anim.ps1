@@ -1,0 +1,52 @@
+<#
+  本机（Windows）与 anim-worker 服务器之间收发文件。用 Windows 自带的 ssh / scp，私钥只留在本机。
+
+  上传一本书（页面图片 + 分镜文件）：
+    powershell -ExecutionPolicy Bypass -File deploy\anim.ps1 up   xiaoyan_m1 -Pages books\xiaoyan -Sb sb_xiaoyan_m1
+  在服务器上开始制作（后台运行，断开也不停）：
+    powershell -ExecutionPolicy Bypass -File deploy\anim.ps1 run  xiaoyan_m1
+  看进度：
+    powershell -ExecutionPolicy Bypass -File deploy\anim.ps1 log  xiaoyan_m1
+  取回成片（放到 final_<书>\）：
+    powershell -ExecutionPolicy Bypass -File deploy\anim.ps1 get  xiaoyan_m1
+
+  第一次用前，把下面三项改成你自己的（或者每次用 -Key / -User / -Server 参数指定）。
+#>
+param(
+  [Parameter(Mandatory = $true, Position = 0)][ValidateSet("up", "run", "log", "get")][string]$Action,
+  [Parameter(Mandatory = $true, Position = 1)][string]$Book,
+  [string]$Pages,
+  [string]$Sb,
+  [string]$Engine = "",
+  [string]$Key = "$HOME\.ssh\anim-worker-secret.pem",
+  [string]$User = "ecs-user",
+  [string]$Server = "47.245.87.237"
+)
+$ErrorActionPreference = "Stop"
+$dst = "/srv/anim/work/$Book"
+$target = "$User@$Server"
+$sshOpt = @("-i", $Key, "-o", "StrictHostKeyChecking=accept-new")
+
+switch ($Action) {
+  "up" {
+    if (-not $Pages -or -not $Sb) { throw "上传需要 -Pages（页面图片文件夹）和 -Sb（分镜输出文件夹）" }
+    ssh @sshOpt $target "mkdir -p $dst/pages"
+    $pageFiles = @(Get-ChildItem $Pages -File | Where-Object { $_.Extension -in ".jpg", ".jpeg", ".png" -or $_.Name -eq "text.json" } | ForEach-Object FullName)
+    scp @sshOpt $pageFiles "${target}:$dst/pages/"
+    $sbFiles = @(Get-ChildItem $Sb -File -Filter "*.json" | Where-Object { $_.Name -ne "usage.json" } | ForEach-Object FullName)
+    scp @sshOpt $sbFiles "${target}:$dst/"
+    Write-Host "已上传 $($pageFiles.Count) 张页面、$($sbFiles.Count) 个分镜文件到 $dst"
+  }
+  "run" {
+    $e = if ($Engine) { "-e ENGINE=$Engine" } else { "" }
+    $cmd = "cd /srv/anim/repo/anim-worker && nohup docker compose run --rm -e ANIM_WORK=/work/$Book $e worker $Book > $dst/run.log 2>&1 &"
+    ssh @sshOpt $target $cmd
+    Write-Host "已在服务器上开始制作 $Book。看进度：anim.ps1 log $Book"
+  }
+  "log" { ssh @sshOpt $target "tail -n 30 $dst/run.log" }
+  "get" {
+    $local = "final_$Book"; New-Item -ItemType Directory -Force $local | Out-Null
+    scp @sshOpt "${target}:$dst/final/*.mp4" "$local\"
+    Write-Host "成片已取回到 $local\"
+  }
+}

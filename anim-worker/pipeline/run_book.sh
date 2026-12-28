@@ -19,11 +19,12 @@ ENGINE="${ENGINE:-$(python3 -c "import json;print(json.load(open('$PLAN'))['engi
 IMAGE_ENGINE="${IMAGE_ENGINE:-$([ "$ENGINE" = foreign ] && echo foreign || echo domestic)}"
 TTS_ENGINE="${TTS:-domestic}"
 ENV_FILE="${ENV_FILE:-$ANIM_WORK/.env}"
+ENVARG=""; [ -f "$ENV_FILE" ] && ENVARG="--env $ENV_FILE"     # 容器里 Key 已由 docker compose 的 env_file 注入，没有文件也可以
 MODE="$(python3 -c "import json;print(json.load(open('$PLAN')).get('mode', 2))")"
 if [ "$MODE" = 1 ]; then DEFAULT="prep clips composite picks audio compose"; else DEFAULT="crops images clips picks bridges bpicks audio compose"; fi
 STAGES="${*:-$DEFAULT}"
 log() { echo "[$(date +%H:%M:%S)] $*"; }
-I2V="python3 $HERE/run_i2v.py --pilot $PLAN --engine $ENGINE --image-engine $IMAGE_ENGINE --env $ENV_FILE"
+I2V="python3 $HERE/run_i2v.py --pilot $PLAN --engine $ENGINE --image-engine $IMAGE_ENGINE $ENVARG"
 
 # 让 plan 里的 engine 与本次一致（steps.py 选版本时按它取固定顺序）
 python3 - "$PLAN" "$ENGINE" <<'EOF'
@@ -44,7 +45,7 @@ for S in $STAGES; do
     bridges) $I2V --stage bridges ;;
     bpicks)  python3 "$HERE/steps.py" picks "$BOOK" --kind bridge ;;
     audio)   python3 "$HERE/run_audio.py" --script "narration_${BOOK}.json" --voices soft_female --foreign-voices deep_male \
-               --langs zh,en --tts-engine "$TTS_ENGINE" --env "$ENV_FILE" ;;
+               --langs zh,en --tts-engine "$TTS_ENGINE" $ENVARG ;;
     compose)
       export BOOK TTS="$TTS_ENGINE"
       mkdir -p "seg_${BOOK}"

@@ -60,6 +60,11 @@ def build_request(pages, model, thinking, mode=2):
     content = []
     for i, p in enumerate(pages, 1):
         content += [{"type": "text", "text": f"第 {i} 张页面图片："}, image_block(p)]
+    tj = os.path.join(os.path.dirname(pages[0]), "text.json")
+    if os.path.exists(tj):          # PDF 原稿带文字层：交给模型作为旁白用字的依据（图片里的字容易认错，如“魇”认成“魔”）
+        layer = json.load(open(tj, encoding="utf-8"))
+        content.append({"type": "text", "text": "原书的文字层（从 PDF 提取，用字以此为准；顺序、空格和换行可能是乱的，需对照画面整理）：\n"
+                        + "\n".join(f"第 {k} 张：{v}" for k, v in layer.items() if v.strip())})
     content.append({"type": "text", "text":
         f"以上是一本绘本的全部 {len(pages)} 张页面图片。请严格按分镜规程为它写"
         + ("模式二（电影级）的分镜，逐条做完规程最后一节的自查，" if mode == 2 else "模式一（让原作动起来）的分镜，逐条做完规程最后一节的自查，")
