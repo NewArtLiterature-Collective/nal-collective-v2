@@ -69,8 +69,8 @@ def build_request(pages, model, thinking, mode=2):
             "tools": [{"name": "submit_storyboard", "description": "提交整本书的分镜", "input_schema": schema}],
             "messages": [{"role": "user", "content": content}]}
     if thinking:
-        body["thinking"] = {"type": "enabled", "budget_tokens": 16000}
-        body["tool_choice"] = {"type": "auto"}          # 开思考时不能强制指定工具
+        body["thinking"] = {"type": "adaptive"}          # Claude 4.7 以后的模型只接受 adaptive，旧的 enabled + budget_tokens 会报 400
+        body["tool_choice"] = {"type": "auto"}          # 开思考时不强制指定工具
     else:
         body["tool_choice"] = {"type": "tool", "name": "submit_storyboard"}
     return body
@@ -85,7 +85,7 @@ def call_claude(body, key):
     try:
         r = urllib.request.urlopen(req, timeout=1800)
     except urllib.error.HTTPError as e:
-        raise RuntimeError(f"HTTP {e.code}: {e.read().decode(errors='replace')[:800]}")
+        sys.exit(f"接口报错 HTTP {e.code}：{e.read().decode(errors='replace')[:800]}")
     with r:
         for raw in r:
             line = raw.decode("utf-8").strip()
