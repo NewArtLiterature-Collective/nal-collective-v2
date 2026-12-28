@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# 模式二整本制作（命令行版，数据库和下单接入之前用于在服务器上跑通整条链路）。
+# 模式一 / 模式二整本制作（命令行版；plan 里 mode=1 为模式一，数据库和下单接入之前用于在服务器上跑通整条链路）。
 #
 # 用法：bash run_book.sh <书> [阶段...]
 #   书：分镜文件的简称，工作目录里需要有 <书>_plan.json、narration_<书>.json、<书>_crops.json、pages/
-#   阶段：crops images clips picks bridges bpicks audio compose，默认全部按顺序做；已完成的会跳过（各脚本自己判断）。
+#   阶段：模式二 crops images clips picks bridges bpicks audio compose；模式一 prep clips composite picks audio compose；默认全部按顺序做；已完成的会跳过（各脚本自己判断）。
 # 环境变量：
 #   ANIM_WORK    工作目录（默认当前目录）
 #   ENGINE       主镜头模式 foreign / domestic / best（默认取 plan 里的 engine）
@@ -19,7 +19,9 @@ ENGINE="${ENGINE:-$(python3 -c "import json;print(json.load(open('$PLAN'))['engi
 IMAGE_ENGINE="${IMAGE_ENGINE:-$([ "$ENGINE" = foreign ] && echo foreign || echo domestic)}"
 TTS_ENGINE="${TTS:-domestic}"
 ENV_FILE="${ENV_FILE:-$ANIM_WORK/.env}"
-STAGES="${*:-crops images clips picks bridges bpicks audio compose}"
+MODE="$(python3 -c "import json;print(json.load(open('$PLAN')).get('mode', 2))")"
+if [ "$MODE" = 1 ]; then DEFAULT="prep clips composite picks audio compose"; else DEFAULT="crops images clips picks bridges bpicks audio compose"; fi
+STAGES="${*:-$DEFAULT}"
 log() { echo "[$(date +%H:%M:%S)] $*"; }
 I2V="python3 $HERE/run_i2v.py --pilot $PLAN --engine $ENGINE --image-engine $IMAGE_ENGINE --env $ENV_FILE"
 
@@ -34,6 +36,8 @@ for S in $STAGES; do
   log "== $S（主镜头 $ENGINE，改图 $IMAGE_ENGINE，旁白 $TTS_ENGINE）"
   case "$S" in
     crops)   python3 "$HERE/steps.py" crops "$BOOK" ;;
+    prep)    python3 "$HERE/mode1.py" prep "$BOOK" ;;          # 模式一：原页补成 16:9 + 冻结遮罩
+    composite) python3 "$HERE/mode1.py" composite "$BOOK" ;;   # 模式一：贴回原图文字
     images)  $I2V --stage images ;;
     clips)   $I2V --stage clips ;;
     picks)   python3 "$HERE/steps.py" picks "$BOOK" --kind clip ;;

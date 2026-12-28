@@ -4,6 +4,7 @@
 
 用法
   python3 storyboard.py --pages books/xiaoyan --out sb_xiaoyan            # 调 Claude 出分镜
+  python3 storyboard.py --pages books/xiaoyan --out sb_xiaoyan_m1 --mode 1  # 模式一分镜
   python3 storyboard.py --convert sb_xiaoyan/storyboard.json --name xiaoyan  # 只把分镜转成 plan / narration
 
 说明
@@ -48,16 +49,21 @@ def image_block(p):
                                          "data": base64.b64encode(open(p, "rb").read()).decode()}}
 
 
-def build_request(pages, model, thinking):
-    rules = open(os.path.join(SPEC, "storyboard_rules.md"), encoding="utf-8").read()
-    schema = json.load(open(os.path.join(SPEC, "storyboard_schema.json"), encoding="utf-8"))
+SPEC_FILES = {2: ("storyboard_rules.md", "storyboard_schema.json"), 1: ("mode1_rules.md", "mode1_schema.json")}
+
+
+def build_request(pages, model, thinking, mode=2):
+    rf, sf = SPEC_FILES[mode]
+    rules = open(os.path.join(SPEC, rf), encoding="utf-8").read()
+    schema = json.load(open(os.path.join(SPEC, sf), encoding="utf-8"))
     schema.pop("$schema", None); schema.pop("title", None)
     content = []
     for i, p in enumerate(pages, 1):
         content += [{"type": "text", "text": f"第 {i} 张页面图片："}, image_block(p)]
     content.append({"type": "text", "text":
-        f"以上是一本绘本的全部 {len(pages)} 张页面图片。请严格按分镜规程为它写模式二（电影级）的分镜，"
-        "逐条做完规程第十节的自查，然后调用 submit_storyboard 工具提交分镜。"})
+        f"以上是一本绘本的全部 {len(pages)} 张页面图片。请严格按分镜规程为它写"
+        + ("模式二（电影级）的分镜，逐条做完规程最后一节的自查，" if mode == 2 else "模式一（让原作动起来）的分镜，逐条做完规程最后一节的自查，")
+        + "然后调用 submit_storyboard 工具提交分镜。"})
     body = {"model": model, "max_tokens": 32000, "stream": True,
             "system": rules,
             "tools": [{"name": "submit_storyboard", "description": "提交整本书的分镜", "input_schema": schema}],
@@ -115,8 +121,27 @@ def extract_json(text):
     return None
 
 
+def check1(sb, npages):
+    out = []; ids = [p["id"] for p in sb["pages"]]
+    if len(set(ids)) != len(ids): out.append("镜头编号有重复")
+    for p in sb["pages"]:
+        if not 1 <= p["page"] <= npages: out.append(f"{p['id']} 页码 {p['page']} 超出范围")
+        for b in p["keep_boxes"]:
+            if not (0 <= b[0] < b[2] <= 1 and 0 <= b[1] < b[3] <= 1): out.append(f"{p['id']} keep_box 不合法 {b}")
+        if "camera is completely still" not in p["clip_prompt"].lower(): out.append(f"{p['id']} 动作提示词缺少固定镜头的开头")
+    dur = {p["id"]: p["duration"] for p in sb["pages"]}; zh = {}
+    for l in sb["narration"]:
+        if l["shot"] not in ids: out.append(f"旁白挂在不存在的镜头 {l['shot']}")
+        zh[l["shot"]] = zh.get(l["shot"], 0) + len(l["zh"])
+    for k, n in zh.items():
+        if k in dur and n / 4.0 > dur[k]: out.append(f"{k} 旁白约 {n} 字，{dur[k]} 秒读不完")
+    if not any(l.get("title") for l in sb["narration"]): out.append("没有书名旁白（title: true）")
+    return out
+
+
 def check(sb, npages):
     """规则检查：只报问题，不改分镜。"""
+    if "pages" in sb: return check1(sb, npages)
     out = []; ids = [s["id"] for s in sb["shots"]]
     if len(set(ids)) != len(ids): out.append("镜头编号有重复")
     scenes = [s["no"] for s in sb["scenes"]]
@@ -177,11 +202,29 @@ def convert(sb, name, page_dir="pages"):
     return plan, narr, crops
 
 
+def convert1(sb, name, page_dir="pages"):
+    """模式一：每页一个镜头，首帧是补成 16:9 的原页（mode1.py prep 生成），没有改图和过渡。"""
+    fr = f"frames_{name}"; ids = [p["id"] for p in sb["pages"]]
+    clips = [{"id": p["id"], "scene": 1, "first": f"file:{fr}/src_{p['id']}.jpg", "duration": p["duration"],
+              "prompt": p["clip_prompt"]} for p in sb["pages"]]
+    plan = {"title": f"模式一：《{sb['title']}》（{sb['author']}）", "out_dir": f"out_{name}", "engine": "foreign", "mode": 1,
+            "note": "由 storyboard.py --mode 1 自动生成", "images": [], "clips": clips, "bridges": [], "picks": {},
+            "clip_picks": {}, "bridge_picks": {}, "scene_names": {"1": sb["title"]},
+            "joins": {i: "dissolve" for i in ids[1:]}, "order": {"1": ids}, "bridge_after": {}, "end_card": sb["end_card"]}
+    lines = [dict({"shot": l["shot"], "role": l["role"], "zh": l["zh"], "en": l["en"], "file_no": k},
+                  **({"title": True} if l.get("title") else {})) for k, l in enumerate(sb["narration"], 1)]
+    narr = {"title": sb["title"], "lines": lines, "roles": sb["roles"], "music": {"1": sb["music"]}}
+    m1 = {p["id"]: {"page": p["page"], "src": f"{page_dir}/p-{p['page']:02d}.jpg", "keep_boxes": p["keep_boxes"],
+                    "out": f"{fr}/src_{p['id']}.jpg"} for p in sb["pages"]}
+    return plan, narr, m1
+
+
 def write_converted(sb, name, out_dir):
-    plan, narr, crops = convert(sb, name)
-    for fn, obj in [(f"{name}_plan.json", plan), (f"narration_{name}.json", narr), (f"{name}_crops.json", crops)]:
+    plan, narr, crops = convert1(sb, name) if "pages" in sb else convert(sb, name)
+    for fn, obj in [(f"{name}_plan.json", plan), (f"narration_{name}.json", narr),
+                    ((f"{name}_m1.json" if "pages" in sb else f"{name}_crops.json"), crops)]:
         json.dump(obj, open(os.path.join(out_dir, fn), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    say("已生成", f"{name}_plan.json", f"narration_{name}.json", f"{name}_crops.json",
+    say("已生成", f"{name}_plan.json", f"narration_{name}.json", f"{name}_m1.json" if "pages" in sb else f"{name}_crops.json",
         f"（{len(plan['clips'])} 个主镜头，{len(plan['bridges'])} 个过渡，{len(narr['lines'])} 条旁白，"
         f"主镜头共 {sum(c['duration'] for c in plan['clips'])} 秒）")
 
@@ -192,6 +235,7 @@ def main():
     ap.add_argument("--out", help="输出文件夹")
     ap.add_argument("--name", help="书的简称，用于转换后的文件名（默认取输出文件夹名）")
     ap.add_argument("--convert", help="只转换已有的 storyboard.json")
+    ap.add_argument("--mode", type=int, choices=[1, 2], default=2, help="2：电影级（默认）；1：让原作动起来")
     a = ap.parse_args()
     load_env(os.path.join(os.getcwd(), ".env")); load_env(os.path.join(HERE, ".env"))
 
@@ -209,7 +253,7 @@ def main():
     pages = pages_of(a.pages)
     say(f"{len(pages)} 张页面，模型 {model}，思考 {'开' if thinking else '关'}，开始出分镜（约需几分钟）")
     stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-    tool, text, usage = call_claude(build_request(pages, model, thinking), key)
+    tool, text, usage = call_claude(build_request(pages, model, thinking, a.mode), key)
     open(os.path.join(a.out, f"raw_{stamp}.txt"), "w", encoding="utf-8").write(
         text + "\n\n=== tool input ===\n" + json.dumps(tool, ensure_ascii=False, indent=1))
     sb = tool or extract_json(text)
@@ -222,7 +266,8 @@ def main():
     if not sb: sys.exit(f"回答里没有分镜，原文见 raw_{stamp}.txt")
     json.dump(sb, open(os.path.join(a.out, "storyboard.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     probs = check(sb, len(pages))
-    say(f"分镜：{len(sb['scenes'])} 场，{len(sb['shots'])} 个主镜头，{len(sb['bridges'])} 个过渡，{len(sb['narration'])} 条旁白")
+    if "pages" in sb: say(f"模式一分镜：{len(sb['pages'])} 个镜头，{len(sb['narration'])} 条旁白")
+    else: say(f"分镜：{len(sb['scenes'])} 场，{len(sb['shots'])} 个主镜头，{len(sb['bridges'])} 个过渡，{len(sb['narration'])} 条旁白")
     for p in probs: say("  检查：", p)
     if not probs: say("  规则检查通过")
     write_converted(sb, a.name or os.path.basename(os.path.abspath(a.out)).replace("sb_", ""), a.out)
