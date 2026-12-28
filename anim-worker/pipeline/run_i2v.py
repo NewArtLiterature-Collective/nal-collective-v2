@@ -428,7 +428,10 @@ def run_image_cn(job, name, inputs, take, dry):
     model = job.get("model") or os.environ.get("I2V_CN_IMAGE_MODEL", "qwen-image-3.0-pro")
     # 2.0 系列：总像素 ≤ 2048*2048，2720*1530 正好在内；edit-max：宽高各 ≤ 2048
     size = "2048*1152" if "edit" in model else "2720*1530"
-    prompt = job["prompt"] + " " + style_note()
+    # 千问改图不带全书画风说明：它会把说明里写到的人物和图案（《绣远方》的奶奶、绣花头像、太阳）硬画进每一张，
+    # 加了"只作参考"的限定也压不住；千问本来就沿用输入图的画风，只要一句通用要求即可。
+    prompt = job["prompt"] + (" Keep exactly the same drawing style, medium, colours, line work and texture as the input image. "
+                              "Do not add any person, animal, object, sun or text that is not already in the input image.")
     body = {"model": model,
             "input": {"messages": [{"role": "user", "content":
                       [{"image": f"data:{m};base64," + b64_of(p)} for p, m in inputs] + [{"text": prompt}]}]},
