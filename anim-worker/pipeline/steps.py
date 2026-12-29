@@ -8,7 +8,7 @@ python3 steps.py picks  <书> --kind clip|bridge    按主镜头模式的固定�
 import argparse, json, os, subprocess, sys
 
 WORK = os.environ.get("ANIM_WORK") or os.getcwd()
-ORDER = {"foreign": ["gemini", "hwan", "wan"], "domestic": ["hwan", "wan"], "best": ["gemini", "hwan", "wan"]}   # 逐级补拍的顺序（2026-12-28）   # 2026-12-27 质检盲评定案
+from engines import ORDER, order_of   # 逐级补拍的顺序（2026-12-28），可被 plan["engine_order"] 改写
 VETO = 3
 
 
@@ -49,7 +49,7 @@ def last_frame(src, dst):
 
 def picks(book, kind):
     plan_f = p(f"{book}_plan.json"); plan = json.load(open(plan_f, encoding="utf-8"))
-    engine = plan.get("engine", "foreign"); order = ORDER[engine]
+    engine = plan.get("engine", "foreign"); order = order_of(plan)
     qc = json.load(open(p(f"qc_{book}.json"), encoding="utf-8")) if os.path.exists(p(f"qc_{book}.json")) else {}
     out = p(plan["out_dir"]); fr = p(f"frames_{book}"); os.makedirs(fr, exist_ok=True)
     items = plan["clips"] if kind == "clip" else plan["bridges"]
@@ -77,7 +77,7 @@ def picks(book, kind):
 def missing(book, what):
     """还缺哪些产出（被限流、接口失败的）：打印逗号分隔的镜头号，没有缺的打印空行。"""
     plan = json.load(open(p(f"{book}_plan.json"), encoding="utf-8")); out = p(plan["out_dir"])
-    order = ORDER[plan.get("engine", "foreign")]; miss = []
+    order = order_of(plan); miss = []
     if what == "images":
         miss = [j["id"] for j in plan["images"] if not any(os.path.exists(os.path.join(out, "images", j["id"] + e)) for e in (".png", ".jpg"))]
     else:

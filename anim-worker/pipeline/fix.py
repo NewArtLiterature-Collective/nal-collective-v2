@@ -41,7 +41,7 @@ def main():
     mode1 = plan.get("mode") == 1
     is_bridge = sid.startswith("BS")
     kind_key = "bridge_picks" if is_bridge else "clip_picks"
-    cur = plan.get(kind_key, {}).get(sid) or qc.ORDER[plan.get("engine", "foreign")][0]
+    cur = plan.get(kind_key, {}).get(sid) or qc.order_of(plan)[0]
     note = ""
 
     if a.action == "accept":

@@ -17,7 +17,7 @@ import cv2, numpy as np
 WORK = os.environ.get("ANIM_WORK") or os.getcwd()
 VETO = 3
 MAX_REDO = int(os.environ.get("QC_MAX_REDO", "1"))     # 重做轮数：盲评里 3 级否决不多，一轮够用；重做仍不过的挑各版里最轻的一版
-ORDER = {"foreign": ["gemini", "hwan", "wan"], "domestic": ["hwan", "wan"], "best": ["gemini", "hwan", "wan"]}   # 逐级补拍的顺序（2026-12-28）
+from engines import ORDER, order_of   # 逐级补拍的顺序（2026-12-28）
 QWEN = os.environ.get("QC_QWEN_MODEL", "qwen4-max")
 CLAUDE = os.environ.get("QC_CLAUDE_MODEL", "claude-sonnet-5-5")
 PRICE = {QWEN: (10 / 7.2, 30 / 7.2), CLAUDE: (2, 10)}      # 美元 / 百万 token
@@ -187,7 +187,7 @@ def stale(plan, out, rej, kind, sid):
 def run(kind, book):
     plan = load_plan(book)
     if not plan: sys.exit(f"找不到 {book}_plan.json")
-    out = p(plan["out_dir"]); order = ORDER[plan.get("engine", "foreign")]
+    out = p(plan["out_dir"]); order = order_of(plan)
     res_f, det_f, use_f, redo_f = p(f"qc_{book}.json"), p(f"qc_{book}_detail.json"), p(f"qc_{book}_usage.json"), p(f"qc_redo_{book}.txt")
     res, det, usage = jload(res_f, {}), jload(det_f, {}), jload(use_f, {})
     style = plan.get("image_style", "")

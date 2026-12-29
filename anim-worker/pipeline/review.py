@@ -45,7 +45,7 @@ def main(book):
                           for x in d.get("defects", []))
         hist = "、".join(f"第 {i + 1} 版 {h[1]} 级" for i, h in enumerate(d.get("history", []))) or "无"
         cmd = lambda a, extra="": f"powershell -ExecutionPolicy Bypass -File deploy\\anim.ps1 fix {book} -Shot {sid} -Action {a}{extra}"
-        engines = [e for e in qc.ORDER[plan.get("engine", "foreign")] if e != m]
+        engines = [e for e in qc.order_of(plan) if e != m]
         cmds = [("接受现在这一版", cmd("accept")),
                 ("补充要求后重做（改 -Text 的内容）", cmd("prompt", ' -Text "只有两个孩子，不要加任何人物或物体"'))]
         cmds += [(f"换成 {e} 重做", cmd("engine", f" -Engine {e}")) for e in engines if kind != "images"]

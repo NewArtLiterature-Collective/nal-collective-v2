@@ -35,12 +35,14 @@ ASK = """你是绘本动画的分镜复核员。附图是绘本原书的一页�
 
 
 def call(page_img, text):
+    return call_multi([{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": page_img}}], text)
+
+
+def call_multi(images, text):
     key = qc.env_key("ANTHROPIC_API_KEY")
     if not key: raise RuntimeError("没有 ANTHROPIC_API_KEY")
     body = {"model": MODEL, "max_tokens": 16000, "thinking": {"type": "adaptive"},
-            "messages": [{"role": "user", "content": [
-                {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": page_img}},
-                {"type": "text", "text": text}]}]}
+            "messages": [{"role": "user", "content": images + [{"type": "text", "text": text}]}]}
     req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(),
                                  headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
     for k in range(4):

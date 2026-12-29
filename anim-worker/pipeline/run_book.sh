@@ -3,9 +3,10 @@
 #
 # 用法：bash run_book.sh <书> [阶段...]
 #   书：分镜文件的简称，工作目录里需要有 <书>_plan.json、narration_<书>.json、<书>_crops.json、pages/
-#   阶段：模式二 sbreview crops images qcimages audio custreview clips qcclips picks bridges qcbridges bpicks compose review preview；
-#         模式一 sbreview prep audio custreview clips qcclips composite picks compose review preview；
+#   阶段：模式二 sbreview engine crops images qcimages audio custreview clips qcclips picks bridges qcbridges bpicks compose review preview；
+#         模式一 sbreview engine prep audio custreview clips qcclips composite picks compose review preview；
 #         默认全部按顺序做；已完成的会跳过（各脚本自己判断）。
+#   engine    按全书画风推荐主镜头引擎顺序（Claude 看 4 页原画；国内模式只在 HappyWan、Wan 里排）
 #   sbreview  分镜复核（管理员审分镜，由 Claude 逐页对照原画核对，2026-12-28 定）
 #   custreview 用户审核关口：改图和旁白做好后出用户审核页并停下，用户确认（或 1 天超时）后才生成视频
 #   preview   带水印的样片（用户补齐差价前只看样片）
@@ -29,8 +30,8 @@ TTS_ENGINE="${TTS:-domestic}"
 ENV_FILE="${ENV_FILE:-$ANIM_WORK/.env}"
 ENVARG=""; [ -f "$ENV_FILE" ] && ENVARG="--env $ENV_FILE"     # 容器里 Key 已由 docker compose 的 env_file 注入，没有文件也可以
 MODE="$(python3 -c "import json;print(json.load(open('$PLAN')).get('mode', 2))")"
-if [ "$MODE" = 1 ]; then DEFAULT="sbreview prep audio custreview clips qcclips composite picks compose review preview"
-else DEFAULT="sbreview crops images qcimages audio custreview clips qcclips picks bridges qcbridges bpicks compose review preview"; fi
+if [ "$MODE" = 1 ]; then DEFAULT="sbreview engine prep audio custreview clips qcclips composite picks compose review preview"
+else DEFAULT="sbreview engine crops images qcimages audio custreview clips qcclips picks bridges qcbridges bpicks compose review preview"; fi
 STAGES="${*:-$DEFAULT}"
 log() { echo "[$(date +%H:%M:%S)] $*"; }
 WORKERS="${WORKERS:-$([ "$ENGINE" = foreign ] && echo 4 || echo 2)}"     # 百炼个人账号并发低，国内、择优默认 2 路
@@ -78,6 +79,7 @@ for S in $STAGES; do
   log "== $S（主镜头 $ENGINE，改图 $IMAGE_ENGINE，旁白 $TTS_ENGINE）"
   case "$S" in
     sbreview) python3 "$HERE/sb_review.py" "$BOOK" ;;
+    engine)  python3 "$HERE/pick_engine.py" "$BOOK" ;;     # 按画风推荐首选视频引擎，写进 plan 的 engine_order
     custreview)
       if [ "$(python3 "$HERE/cust_review.py" status "$BOOK")" != confirmed ]; then
         python3 "$HERE/cust_review.py" page "$BOOK"

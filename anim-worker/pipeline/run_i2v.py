@@ -636,6 +636,9 @@ ENGINE_ALIAS = {"happywan": "domestic", "best3": "foreign", "best": "foreign"}  
 ACTION_EXTRA = {}                                           # 动作戏不再预先补拍，改为被否决时逐级补拍
 def engine_models(engine, j):
     ms = list(ENGINES[engine])
+    if PILOT.get("engine_order"):                       # 按画风推荐的首选引擎（pick_engine.py）
+        from engines import order_of
+        ms = [order_of(dict(PILOT, engine=engine))[0]]
     if j.get("action"):
         ms += [m for m in ACTION_EXTRA.get(engine, []) if m not in ms]
     return ms
@@ -656,7 +659,11 @@ def run_pilot(a):
     engine = a.engine or PILOT.get("engine", "best")
     engine = ENGINE_ALIAS.get(engine, engine)
     if engine not in ENGINES: raise SystemExit(f"--engine 只能是 {'/'.join(ENGINES)}")
-    if stage != "images": say(f"主镜头模式：{ENGINE_NAMES[engine]}")
+    if stage != "images":
+        if PILOT.get("engine_order"):
+            from engines import order_of, NAMES
+            say("主镜头顺序（按画风推荐）：" + " → ".join(NAMES[e] for e in order_of(dict(PILOT, engine=engine))))
+        else: say(f"主镜头模式：{ENGINE_NAMES[engine]}")
     jobs = []
     for j in items:
         for t in takes:
