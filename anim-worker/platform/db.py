@@ -12,7 +12,8 @@ def _env(n):
 def _req(method, path, body=None, params=None, prefer=None):
     url = _env("SUPABASE_URL").rstrip("/") + "/rest/v1/" + path
     if params: url += "?" + urllib.parse.urlencode(params)
-    key = _env("SUPABASE_SERVICE_ROLE_KEY")
+    try: key = _env("SUPABASE_SERVICE_ROLE_KEY")
+    except RuntimeError: key = _env("SUPABASE_SERVICE_KEY")      # Render 上 nal-api 用的可能是这个名字
     h = {"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"}
     if prefer: h["Prefer"] = prefer
     data = json.dumps(body).encode() if body is not None else None
