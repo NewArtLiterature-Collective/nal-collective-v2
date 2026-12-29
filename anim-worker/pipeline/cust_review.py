@@ -10,6 +10,7 @@ python3 cust_review.py page    <书>                  生成 final/confirm_<书>
 python3 cust_review.py confirm <书> [--notes 文件]   确认；带修改意见（JSON）时改项目文件，打印接下来要跑的阶段
 python3 cust_review.py status  <书>                  打印 none / waiting / revising / confirmed
 python3 cust_review.py expire  [工作根目录]          超时未确认的自动确认，每行打印一个书名（expire.sh 据此续跑）
+python3 cust_review.py export_dir <书> <文件夹>       导出网站订单页用的审核数据（review.json + 图片、录音）
 
 修改意见格式（审核页"下载修改意见"按钮生成）：
   {"shots": {"V12a": {"image": "落下的是鸟屎，不是树叶", "action": "…"}},
@@ -175,6 +176,59 @@ button{{font-size:15px;padding:6px 16px;margin-right:10px;cursor:pointer}}#done{
     print(f"用户审核页：{dst}（{n} 个镜头，确认时限 {st['deadline']}）")
 
 
+# ---------------------------------------------------------------- 网站用的审核数据
+def export(book, dst_dir):
+    """给网站订单页用：把审核页的内容拆成 review.json + 图片、录音文件（写进 dst_dir），由制作端守护进程上传到私有桶。
+    结构：{round, final_round, deadline, title, mode, shots: [{id, page, orig, edited, action_zh,
+            lines: [{file_no, zh, en, audio: {zh, en}}], bridge}]}，文件字段都是 dst_dir 里的相对文件名。"""
+    import cv2
+    plan_f = p(f"{book}_plan.json"); plan = json.load(open(plan_f, encoding="utf-8"))
+    ensure_action_zh(plan, plan_f)
+    st = load_state(book); mode1 = plan.get("mode") == 1
+    os.makedirs(dst_dir, exist_ok=True)
+    lines = qc.jload(p(f"narration_{book}.json"), {"lines": []})["lines"]
+    by_shot = {}
+    for k, ln in enumerate(lines, 1): by_shot.setdefault(ln.get("shot"), []).append((ln.get("file_no", k), ln))
+    bridges_after = {b["after"]: b for b in plan.get("bridges", [])}
+
+    def save_img(img, name, maxw=960):
+        if img is None: return None
+        h, w = img.shape[:2]
+        if w > maxw: img = cv2.resize(img, (maxw, int(h * maxw / w)), interpolation=cv2.INTER_AREA)
+        cv2.imwrite(os.path.join(dst_dir, name), img, [cv2.IMWRITE_JPEG_QUALITY, 85]); return name
+
+    def save_audio(fno, lang):
+        pats = [p(f"out_audio_{book}{s}", "voice", f"*_{lang}", f"{int(fno):02d}_*.wav") for s in ("_cn", "")]
+        files = [f for pat in pats for f in sorted(glob.glob(pat))]
+        if not files: return None
+        name = f"a_{int(fno):02d}_{lang}.m4a"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", files[0], "-c:a", "aac", "-b:a", "48k",
+                        os.path.join(dst_dir, name)], check=True)
+        return name
+
+    shots = []
+    for j in plan["clips"]:
+        sid = j["id"]; first = j.get("first", "")
+        img_id = first[4:] if first.startswith("img:") else sid
+        edited = cv2.imread(qc.src_of(first, plan) or "")
+        orig = edited if mode1 else page_with_box(plan, book, img_id)
+        pg = j.get("page") or next((x.get("page") for x in plan.get("images", []) if x["id"] == img_id), "")
+        br = bridges_after.get(sid)
+        shots.append({
+            "id": sid, "page": str(pg or ""),
+            "orig": save_img(orig, f"o_{sid}.jpg"),
+            "edited": None if mode1 else save_img(edited, f"e_{sid}.jpg"),
+            "action_zh": j.get("action_zh") or j["prompt"],
+            "lines": [{"file_no": fno, "zh": ln.get("zh", ""), "en": ln.get("en", ""),
+                       "audio": {"zh": save_audio(fno, "zh"), "en": save_audio(fno, "en")}}
+                      for fno, ln in by_shot.get(sid, [])],
+            "bridge": (br.get("action_zh") or br["prompt"]) if br else None})
+    data = {"round": st.get("round", 0), "final_round": st.get("round", 0) >= 1, "deadline": st.get("deadline"),
+            "title": plan.get("title", book), "mode": 2 if not mode1 else 1, "shots": shots}
+    json.dump(data, open(os.path.join(dst_dir, "review.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return data
+
+
 # ---------------------------------------------------------------- 确认与修改
 def apply_notes(book, plan, notes):
     plan_f = p(f"{book}_plan.json")
@@ -251,6 +305,7 @@ def confirm(book, notes_file, auto=False):
 
 def expire(root):
     for f in glob.glob(os.path.join(root, "*", "confirm_*.json")):
+        if os.path.exists(os.path.join(os.path.dirname(f), ".platform")): continue   # 网站订单由守护进程处理
         st = qc.jload(f, {})
         if st.get("status") == "waiting" and st.get("deadline", "9") < time.strftime("%Y-%m-%d %H:%M:%S"):
             book = os.path.basename(f)[8:-5]
@@ -262,11 +317,15 @@ def expire(root):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["page", "confirm", "status", "expire"]); ap.add_argument("book", nargs="?")
-    ap.add_argument("--notes", default="")
+    ap.add_argument("cmd", choices=["page", "confirm", "status", "expire", "export_dir"]); ap.add_argument("book", nargs="?")
+    ap.add_argument("dst", nargs="?", help="export_dir：导出到哪个文件夹")
+    ap.add_argument("--notes", default=""); ap.add_argument("--auto", action="store_true", help="超时自动确认")
     a = ap.parse_args()
     if a.cmd == "expire": expire(a.book or "/work")
     elif not a.book: sys.exit("缺书名")
     elif a.cmd == "page": page(a.book)
-    elif a.cmd == "confirm": confirm(a.book, a.notes)
+    elif a.cmd == "export_dir":
+        if not a.dst: sys.exit("缺导出文件夹")
+        export(a.book, a.dst)
+    elif a.cmd == "confirm": confirm(a.book, a.notes, auto=a.auto)
     else: print(load_state(a.book)["status"])
