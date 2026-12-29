@@ -901,6 +901,15 @@ export default function AdminDashboard() {
         {/* ✍️ 陈伯吹新儿童文学创作大赛厅布展 */}
         <WritingHallAdmin addLog={addLog} />
 
+        {/* 🎬 绘本动画订单（独立页面） */}
+        <div style={{ background: '#111', border: '1px solid #333', borderRadius: '8px', padding: '20px', margin: '30px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+          <div>
+            <h2 style={{ margin: 0, color: '#88c0d0', fontSize: '18px' }}>🎬 绘本动画订单</h2>
+            <p style={{ margin: '6px 0 0', color: '#888', fontSize: '12px' }}>暂停 / 恢复接单，查看订单与出错原因，处理完后重新排队，改实际价格。</p>
+          </div>
+          <a href="/admin/animation" style={{ padding: '8px 18px', color: '#88c0d0', border: '1px solid #88c0d0', borderRadius: '4px', textDecoration: 'none' }}>打开</a>
+        </div>
+
         {/* 🩺 存储状态：R2 与阿里云 OSS 公开桶、私有桶 */}
         <StorageStatus addLog={addLog} />
 

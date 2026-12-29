@@ -1,0 +1,64 @@
+{
+ "checked": "2026-12-24",
+ "note": "region 为默认区域：2026-12-24 之前的 Wan 任务都在国际版上生成，日志没有记区域，按此计；之后的任务日志会记下区域，按实际区域计。官方刊例价，不含限时优惠。改价时只改这里。region 填你百炼账号的地域：cn-beijing（华北2 北京）、intl-singapore（新加坡·国际）、global（新加坡/东京/法兰克福/弗吉尼亚/香港·全球）。以控制台账单为最终依据。",
+ "usd_to_cny": 7.2,
+ "wan": {
+  "model": "wan3.0-video",
+  "unit": "元/秒（计费时长 = 输入参考视频时长 + 输出视频时长）",
+  "source": "https://help.aliyun.com/zh/model-studio/wan3-0-video",
+  "region": "intl-singapore",
+  "prices": {
+   "cn-beijing": {
+    "480P": 0.3,
+    "720P": 0.6,
+    "1080P": 1.2
+   },
+   "intl-singapore": {
+    "480P": 0.37471,
+    "720P": 0.74942,
+    "1080P": 1.49884
+   },
+   "global": {
+    "480P": 0.3,
+    "720P": 0.6,
+    "1080P": 1.2
+   }
+  },
+  "note_happywan": "happywan 与 wan3.0-video 同价：2026-12-25 北京账单核实（33 秒 19.80 元 = 0.6 元/秒）"
+ },
+ "gemini_video": {
+  "model": "gemini-omni-1.2-flash",
+  "usd_per_second_720p": 0.07,
+  "usd_per_second_1080p": 0.104,
+  "source": "aistudio.google.com/docs/pricing，2026-12-24 核对"
+ },
+ "image_edit": {
+  "model": "gemini-nano-banana-3",
+  "usd_per_image": 0.0504,
+  "source": "aistudio.google.com/docs/pricing，按 2K 图计（批量 0.0252），2026-12-24 核对；实际输出 2720x1530，以账单复核"
+ },
+ "tts": {
+  "model": "gemini-3.8-flash-tts",
+  "usd_per_million_output_tokens": 9.0,
+  "usd_per_million_output_tokens_from_2027": 18.0,
+  "tokens_per_second": 25,
+  "source": "aistudio.google.com/docs/pricing，2026-12-31 前 9 美元/百万音频 token，2027-01-01 起 18 美元；文本输入另计但极少"
+ },
+ "music": {
+  "model": "lyria-3.5",
+  "usd_per_track": 0.08,
+  "source": "aistudio.google.com/docs/pricing，按次计费，2026-12-24 核对"
+ },
+ "image_edit_cn": {
+  "model": "qwen-image-3.0-pro",
+  "usd_per_image": 0.04,
+  "source": "报道价（aibase，2026-08）：Pro 起价 0.04 美元/张；北京区官方元价待以账单核实",
+  "note_bill": "2026-12-25 账单：qwen-image-2.0-pro 4 张 2.50 元（约 0.625 元/张）；qwen-image-3.0-pro 4 张未出现在账单（可能在免费额度内），单价仍待核实"
+ },
+ "tts_cn": {
+  "model": "qwen-audio-3.1-tts-flash",
+  "usd_per_million_output_tokens": 1.696,
+  "usd_per_million_input_tokens": 0.212,
+  "source": "阿里云国际站模型页，北京区 2026-12-24 核对"
+ }
+}

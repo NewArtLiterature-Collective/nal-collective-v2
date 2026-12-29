@@ -780,6 +780,7 @@ export default function Dashboard({ session }) {
             <button onClick={() => setActiveTab('picturebook')} style={activeTab === 'picturebook' ? styles.navActive : styles.navBtn}>🎨 绘本插画</button>
             <button onClick={() => navigate('/gallery', { state: { from: 'dashboard' } })} style={{...styles.navBtn, border: '1px solid #4b5563', marginTop: '10px', color: '#fff'}}>🏛️ 访问文学展厅</button>
             <button onClick={() => navigate('/lab')} style={{...styles.navBtn, border: '1px solid #4b5563', marginTop: '10px', color: '#fbbf24'}}>🧪 AI 实验室</button>
+            <button onClick={() => navigate('/animation')} style={{...styles.navBtn, border: '1px solid #4b5563', marginTop: '10px', color: '#93c5fd'}}>🎬 绘本动画</button>
             
             {showContestTab && (
               <button 

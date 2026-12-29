@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "绘本转动画 模式一分镜",
+  "type": "object",
+  "required": [
+    "title",
+    "author",
+    "pages",
+    "narration",
+    "roles",
+    "music",
+    "end_card"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "书名，不含书名号"
+    },
+    "author": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "zh",
+        "en",
+        "zh+en"
+      ],
+      "description": "原书印刷文字的语言"
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "page",
+          "clip_prompt",
+          "duration",
+          "keep_boxes",
+          "action_zh"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^V\\d{2}$"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "clip_prompt": {
+            "type": "string"
+          },
+          "duration": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 10
+          },
+          "keep_boxes": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          },
+          "action_zh": {
+            "type": "string",
+            "description": "给绘本作者看的一两句中文动作说明（用户审核页显示）"
+          }
+        }
+      }
+    },
+    "narration": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "shot",
+          "role",
+          "zh",
+          "en"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "shot": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "zh": {
+            "type": "string"
+          },
+          "en": {
+            "type": "string"
+          },
+          "title": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "name",
+          "gender",
+          "age",
+          "traits"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "male",
+              "female",
+              "neutral"
+            ]
+          },
+          "age": {
+            "type": "string",
+            "enum": [
+              "child",
+              "adult",
+              "elder"
+            ]
+          },
+          "traits": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "music": {
+      "type": "string"
+    },
+    "end_card": {
+      "type": "object",
+      "required": [
+        "zh",
+        "en"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "zh": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "en": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "需要人工确认的地方，如看不清的字"
+    }
+  }
+}

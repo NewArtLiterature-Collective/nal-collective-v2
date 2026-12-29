@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# 模式一 / 模式二整本制作（命令行版；plan 里 mode=1 为模式一，数据库和下单接入之前用于在服务器上跑通整条链路）。
+#
+# 用法：bash run_book.sh <书> [阶段...]
+#   书：分镜文件的简称，工作目录里需要有 <书>_plan.json、narration_<书>.json、<书>_crops.json、pages/
+#   阶段：模式二 sbreview engine crops images qcimages audio custreview clips qcclips picks bridges qcbridges bpicks compose review preview；
+#         模式一 sbreview engine prep audio custreview clips qcclips composite picks compose review preview；
+#         默认全部按顺序做；已完成的会跳过（各脚本自己判断）。
+#   engine    按全书画风推荐主镜头引擎顺序（Claude 看 4 页原画；国内模式只在 HappyWan、Wan 里排）
+#   sbreview  分镜复核（管理员审分镜，由 Claude 逐页对照原画核对，2026-12-28 定）
+#   custreview 用户审核关口：改图和旁白做好后出用户审核页并停下，用户确认（或 1 天超时）后才生成视频
+#   preview   带水印的样片（用户补齐差价前只看样片）
+# 环境变量：
+#   ANIM_WORK    工作目录（默认当前目录）
+#   ENGINE       主镜头模式 foreign / domestic / best（默认取 plan 里的 engine）
+#   IMAGE_ENGINE 改图 foreign（Nano Banana）/ domestic（千问改图），默认：国外模式 foreign，其余 domestic
+#   TTS          旁白 domestic（千问，默认）/ foreign（Gemini）
+#   ENV_FILE     .env 路径（默认 $ANIM_WORK/.env）
+set -euo pipefail
+BOOK="$1"; shift || true
+HERE="$(cd "$(dirname "$0")" && pwd)"
+export ANIM_WORK="${ANIM_WORK:-$PWD}"; cd "$ANIM_WORK"
+PLAN="${BOOK}_plan.json"; [ -f "$PLAN" ] || { echo "找不到 $PLAN"; exit 1; }
+# 同一本书同一时间只跑一个任务：后来的排队等前一个结束（两个任务同时改项目文件、同时合成会互相覆盖）
+exec 9>".lock_${BOOK}"
+if ! flock -n 9; then echo "[$(date +%H:%M:%S)] 这本书已有任务在跑，排队等它结束……"; flock 9; fi
+ENGINE="${ENGINE:-$(python3 -c "import json;print(json.load(open('$PLAN'))['engine'])")}"
+IMAGE_ENGINE="${IMAGE_ENGINE:-$([ "$ENGINE" = foreign ] && echo foreign || echo domestic)}"
+TTS_ENGINE="${TTS:-domestic}"
+ENV_FILE="${ENV_FILE:-$ANIM_WORK/.env}"
+ENVARG=""; [ -f "$ENV_FILE" ] && ENVARG="--env $ENV_FILE"     # 容器里 Key 已由 docker compose 的 env_file 注入，没有文件也可以
+MODE="$(python3 -c "import json;print(json.load(open('$PLAN')).get('mode', 2))")"
+if [ "$MODE" = 1 ]; then DEFAULT="sbreview engine prep audio custreview clips qcclips composite picks compose review preview"
+else DEFAULT="sbreview engine crops images qcimages audio custreview clips qcclips picks bridges qcbridges bpicks compose review preview"; fi
+STAGES="${*:-$DEFAULT}"
+log() { echo "[$(date +%H:%M:%S)] $*"; }
+WORKERS="${WORKERS:-$([ "$ENGINE" = foreign ] && echo 4 || echo 2)}"     # 百炼个人账号并发低，国内、择优默认 2 路
+I2V="python3 $HERE/run_i2v.py --pilot $PLAN --engine $ENGINE --image-engine $IMAGE_ENGINE --workers $WORKERS $ENVARG"
+
+# 让 plan 里的 engine 与本次一致（steps.py 选版本时按它取固定顺序）
+python3 - "$PLAN" "$ENGINE" <<'EOF'
+import json, sys
+f, e = sys.argv[1], sys.argv[2]; p = json.load(open(f, encoding="utf-8"))
+if p.get("engine") != e: p["engine"] = e; json.dump(p, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+EOF
+
+# 生成并补齐：被限流或接口失败的项再跑，最多三轮（已完成的自动跳过）
+gen_all() {
+  local stage="$1"
+  for round in 1 2 3; do
+    $I2V --stage "$stage" || true
+    local miss; miss="$(python3 "$HERE/steps.py" missing "$BOOK" --what "$stage")"
+    [ -z "$miss" ] && return 0
+    log "  还缺：$miss，60 秒后补跑（第 $round 轮）"; sleep 60
+  done
+  log "  仍有未完成：$(python3 "$HERE/steps.py" missing "$BOOK" --what "$stage")，请查看日志"
+}
+
+# 质检 + 重做：被否决且没有别的版本可用的镜头重新生成，最多两轮（qc.py 记轮次，超过的交管理员）
+qc_loop() {
+  local kind="$1" stage="$2"
+  for round in 1 2 3 4; do
+    python3 "$HERE/qc.py" "$kind" "$BOOK"
+    local redo; redo="$(cat "qc_redo_${BOOK}.txt" 2>/dev/null)"
+    [ -z "$redo" ] && return 0
+    log "  第 $round 轮重做/补拍：$redo"
+    if [[ "$redo" == *:* ]]; then                 # 视频：按要补拍的引擎分组，逐家补拍
+      for m in gemini hwan wan; do
+        local ids; ids="$(echo "$redo" | tr ',' '\n' | grep ":$m\$" | cut -d: -f1 | paste -sd, -)"
+        [ -n "$ids" ] && $I2V --stage "$stage" --shots "$ids" --models "$m"
+      done
+    else
+      $I2V --stage "$stage" --shots "$redo"
+    fi
+  done
+}
+
+for S in $STAGES; do
+  log "== $S（主镜头 $ENGINE，改图 $IMAGE_ENGINE，旁白 $TTS_ENGINE）"
+  case "$S" in
+    sbreview) python3 "$HERE/sb_review.py" "$BOOK" ;;
+    engine)  python3 "$HERE/pick_engine.py" "$BOOK" ;;     # 按画风推荐首选视频引擎，写进 plan 的 engine_order
+    custreview)
+      if [ "$(python3 "$HERE/cust_review.py" status "$BOOK")" != confirmed ]; then
+        python3 "$HERE/cust_review.py" page "$BOOK"
+        log "等用户审核：final/confirm_${BOOK}.html。确认用 anim.ps1 confirm ${BOOK}（有修改意见加 -Notes 文件）；1 天内不确认自动继续。"
+        exit 0
+      fi ;;
+    crops)   python3 "$HERE/steps.py" crops "$BOOK" ;;
+    prep)    python3 "$HERE/mode1.py" prep "$BOOK" ;;          # 模式一：原页补成 16:9 + 冻结遮罩
+    composite) python3 "$HERE/mode1.py" composite "$BOOK" ;;   # 模式一：贴回原图文字
+    images)  gen_all images ;;
+    clips)   gen_all clips ;;
+    qcimages)  qc_loop images images
+               BLOCK="$(cat "qc_block_${BOOK}.txt" 2>/dev/null)"
+               if [ -n "$BLOCK" ]; then
+                 python3 "$HERE/review.py" "$BOOK"
+                 log "改图 $BLOCK 重做后仍未通过质检，流水线停在改图这一步，免得用有问题的图去生成视频。"
+                 log "请打开审核页 final/review_${BOOK}.html，用 anim.ps1 fix 处理后再运行 run（已完成的会跳过）。"
+                 exit 0
+               fi ;;
+    qcclips)   qc_loop clips clips ;;
+    qcbridges) qc_loop bridges bridges ;;
+    picks)   python3 "$HERE/steps.py" picks "$BOOK" --kind clip ;;
+    bridges) gen_all bridges ;;
+    bpicks)  python3 "$HERE/steps.py" picks "$BOOK" --kind bridge ;;
+    audio)   python3 "$HERE/run_audio.py" --script "narration_${BOOK}.json" --voices soft_female --foreign-voices deep_male \
+               --langs zh,en --tts-engine "$TTS_ENGINE" $ENVARG ;;
+    compose)
+      export BOOK TTS="$TTS_ENGINE"
+      mkdir -p "seg_${BOOK}"
+      for L in zh en; do
+        python3 "$HERE/compose_book.py" $L --audio > "seg_${BOOK}/log_audio_$L.txt" 2>&1
+        for i in 0 2 4 6; do      # 2 核：每次并行两段
+          python3 "$HERE/compose_book.py" $L --part $i 8 > "seg_${BOOK}/log_p${i}_$L.txt" 2>&1 &
+          python3 "$HERE/compose_book.py" $L --part $((i+1)) 8 > "seg_${BOOK}/log_p$((i+1))_$L.txt" 2>&1
+          wait
+          log "  $L 第 $((i+1))–$((i+2)) 段完成"
+        done
+        mkdir -p final
+        CONTENT_ID="${CONTENT_ID:-${BOOK}}_$L" bash "$HERE/finalize_web.sh" "seg_${BOOK}/$L" "final/${BOOK}_$L.mp4"
+      done ;;
+    review)  python3 "$HERE/review.py" "$BOOK" ;;       # 管理员审核页 final/review_<书>.html
+    preview) for L in zh en; do bash "$HERE/preview.sh" "final/${BOOK}_$L.mp4" "final/preview_${BOOK}_$L.mp4"; done ;;
+    *) echo "未知阶段 $S"; exit 1 ;;
+  esac
+done
+log "完成：$STAGES"
+python3 "$HERE/cost_ledger.py" 2>/dev/null | tail -5 || true

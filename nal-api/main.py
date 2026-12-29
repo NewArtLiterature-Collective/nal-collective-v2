@@ -17,6 +17,7 @@ from routes import contest  # 🆕 参赛投稿接口（经后端校验 + 平台
 from routes import account  # 🆕 用户自助注销账号
 from routes import media  # 🆕 文件上传 / 签名（Cloudflare R2）
 from routes import lab  # 🧪 AI 实验室课程（付费开通、受保护的程序与教材）
+from routes import animation  # 🎬 绘本转动画服务（下单、审核、补差价、播放；生成在 anim-worker）
 
 app = FastAPI(title="NAL API")
 install_log_redaction()
@@ -64,6 +65,7 @@ app.include_router(contest.router, prefix="/api/v1/contest", tags=["Contest"])  
 app.include_router(account.router, prefix="/api/v1/account", tags=["Account"])  # 🆕 → /api/v1/account/delete
 app.include_router(media.router, prefix="/api/v1/media", tags=["Media"])  # 🆕 → /api/v1/media/*
 app.include_router(lab.router, prefix="/api/v1/lab", tags=["Lab"])  # 🧪 → /api/v1/lab/*
+app.include_router(animation.router, prefix="/api/v1/anim", tags=["Animation"])  # 🎬 → /api/v1/anim/*
 
 # --- 4. 基础健康检查 ---
 @app.get("/")

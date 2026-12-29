@@ -1,0 +1,27 @@
+# 在服务器上：cd /srv/anim/repo/anim-worker && docker compose build
+# 跑一本书（命令行）：docker compose run --rm worker <书> [阶段...]
+# 网站订单：docker compose up -d daemon（常驻，从 anim_jobs 领任务，一次做一本）
+services:
+  worker:
+    build: .
+    image: anim-worker:latest
+    env_file: /srv/anim/.env
+    volumes:
+      - /srv/anim/work:/work
+      - ./:/app:ro            # 直接用仓库里的代码：改了脚本只要 git pull，不必重新构建镜像（依赖变了才要 build）
+    environment:
+      - ENGINE
+      - IMAGE_ENGINE
+      - TTS
+  daemon:
+    image: anim-worker:latest
+    env_file: /srv/anim/.env
+    volumes:
+      - /srv/anim/work:/work
+      - ./:/app:ro
+    entrypoint: ["python3", "-u", "/app/platform/daemon.py"]
+    environment:
+      - WORKER_NAME=anim-worker-sg
+    restart: unless-stopped
+    logging:
+      options: {max-size: "20m", max-file: "5"}
