@@ -22,6 +22,8 @@ const LabCourse = lazy(() => import('./lab/LabCourse'))
 const LabBulk = lazy(() => import('./lab/LabBulk'))
 const LabRedeem = lazy(() => import('./lab/LabRedeem'))
 const LabRun = lazy(() => import('./lab/LabRun'))
+const Animation = lazy(() => import('./Animation'))            // 🎬 绘本动画（用户端）
+const AnimationAdmin = lazy(() => import('./AnimationAdmin'))  // 🎬 绘本动画订单（管理端）
 const LabFallback = <div style={{ padding: 60, textAlign: 'center', color: '#6b7280' }}>正在加载…</div>
 
 // 《新儿童文学研究》是 public/journal/ 下的静态页面，由服务器直接返回。
@@ -141,6 +143,10 @@ function App() {
           } 
         />
         
+        {/* 🎬 绘本转动画服务 */}
+        <Route path="/animation" element={<ProtectedRoute session={session}><Suspense fallback={null}><Animation /></Suspense></ProtectedRoute>} />
+        <Route path="/admin/animation" element={<AdminGuard><Suspense fallback={null}><AnimationAdmin /></Suspense></AdminGuard>} />
+
         {/* 🔑 设置新密码（忘记密码邮件的回跳页，公开访问） */}
         <Route path="/reset-password" element={<ResetPassword />} />
 

@@ -123,6 +123,13 @@ async def stripe_webhook(request: Request):
             
             print(f"💰 Webhook 成功解析：User:{user_id}, Plan:{plan}")
 
+            if plan in ('anim', 'anim_balance'):
+                # 🎬 绘本动画：预估价充值 / 补差价（见 routes/animation.py）
+                from routes.animation import on_paid
+                r = on_paid(metadata, session_dict)
+                print(f"🎬 绘本动画付款处理结果: {r}")
+                return {"status": "success"}
+
             if user_id:
                 if plan == 'lab_bulk':
                     # 🎟️ AI 实验室大客户批量购买：生成消费码（重复到达不会重复生成）

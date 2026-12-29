@@ -1,0 +1,68 @@
+"""私有桶读写（Cloudflare R2；成片另存阿里云 OSS 香港私有桶，国内用户从那里播放）。
+订单文件都在 anim/<订单号>/ 下：
+  pages/p-01.jpg …          用户上传的书页（网站后端写入）
+  review/r<轮>/…            用户审核页的图片、录音和 review.json
+  out/<订单号>_zh.mp4 …      正片；out/preview_<订单号>_zh.mp4 … 样片
+环境变量与 nal-api 相同：R2_ACCOUNT_ID、R2_ACCESS_KEY_ID、R2_SECRET_ACCESS_KEY、R2_PRIVATE_BUCKET；
+OSS（选填）：OSS_HK_ACCESS_KEY_ID、OSS_HK_ACCESS_KEY_SECRET、OSS_HK_ENDPOINT、OSS_HK_REGION、OSS_HK_PRIVATE_BUCKET。"""
+import mimetypes, os
+from functools import lru_cache
+
+import boto3
+from boto3.s3.transfer import TransferConfig
+from botocore.config import Config
+
+PART = TransferConfig(multipart_threshold=16 * 1024 * 1024, multipart_chunksize=16 * 1024 * 1024, max_concurrency=4)
+
+
+def _opt(n): return "".join((os.environ.get(n) or "").split()).strip("'\"")
+
+
+@lru_cache(maxsize=1)
+def r2():
+    return boto3.client("s3", endpoint_url=f"https://{_opt('R2_ACCOUNT_ID')}.r2.cloudflarestorage.com",
+                        aws_access_key_id=_opt("R2_ACCESS_KEY_ID"), aws_secret_access_key=_opt("R2_SECRET_ACCESS_KEY"),
+                        region_name="auto", config=Config(signature_version="s3v4", retries={"max_attempts": 5, "mode": "standard"}))
+
+
+@lru_cache(maxsize=1)
+def oss():
+    if not all(_opt(n) for n in ("OSS_HK_ACCESS_KEY_ID", "OSS_HK_ACCESS_KEY_SECRET", "OSS_HK_ENDPOINT", "OSS_HK_PRIVATE_BUCKET")):
+        return None
+    return boto3.client("s3", endpoint_url=_opt("OSS_HK_ENDPOINT"), aws_access_key_id=_opt("OSS_HK_ACCESS_KEY_ID"),
+                        aws_secret_access_key=_opt("OSS_HK_ACCESS_KEY_SECRET"), region_name=_opt("OSS_HK_REGION") or "oss-cn-hongkong",
+                        config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"},
+                                      request_checksum_calculation="when_required", response_checksum_validation="when_required",
+                                      retries={"max_attempts": 5, "mode": "standard"}))
+
+
+def bucket(): return _opt("R2_PRIVATE_BUCKET")
+
+
+def download_prefix(prefix, dst):
+    """把 prefix 下的文件下载到 dst（保持文件名），返回文件列表。"""
+    os.makedirs(dst, exist_ok=True); got = []
+    pg = r2().get_paginator("list_objects_v2")
+    for page in pg.paginate(Bucket=bucket(), Prefix=prefix):
+        for o in page.get("Contents", []):
+            name = o["Key"][len(prefix):]
+            if not name or "/" in name: continue
+            f = os.path.join(dst, name); r2().download_file(bucket(), o["Key"], f); got.append(f)
+    return sorted(got)
+
+
+def upload(path, key, mirror=False):
+    ct = mimetypes.guess_type(path)[0] or "application/octet-stream"
+    r2().upload_file(path, bucket(), key, ExtraArgs={"ContentType": ct}, Config=PART)
+    if mirror and oss():
+        try: oss().upload_file(path, _opt("OSS_HK_PRIVATE_BUCKET"), key, ExtraArgs={"ContentType": ct}, Config=PART)
+        except Exception as e: print(f"⚠️ OSS 副本上传失败（国内改用 R2 播放）：{key}: {e}")
+    return key
+
+
+def upload_dir(src, prefix):
+    keys = {}
+    for name in sorted(os.listdir(src)):
+        f = os.path.join(src, name)
+        if os.path.isfile(f): keys[name] = upload(f, prefix + name)
+    return keys
