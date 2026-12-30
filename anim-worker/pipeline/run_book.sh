@@ -37,7 +37,7 @@ log() { echo "[$(date +%H:%M:%S)] $*"; }
 WORKERS="${WORKERS:-$([ "$ENGINE" = foreign ] && echo 4 || echo 2)}"     # 百炼个人账号并发低，国内改图等默认 2 路
 # 视频单独配了账号（国际站新加坡企业账号，HappyWan、Wan 各 5 并发）时，主镜头、过渡用 4 路；否则同上
 HAS_VKEY="${VIDEO_DASHSCOPE_API_KEY:-}"
-[ -z "$HAS_VKEY" ] && [ -f "$ENV_FILE" ] && HAS_VKEY="$(grep -E '^VIDEO_DASHSCOPE_API_KEY=.+' "$ENV_FILE" | head -1)"
+[ -z "$HAS_VKEY" ] && [ -f "$ENV_FILE" ] && HAS_VKEY="$({ grep -E '^VIDEO_DASHSCOPE_API_KEY=.+' "$ENV_FILE" || true; } | head -1)"
 VWORKERS="${VIDEO_WORKERS:-$([ -n "$HAS_VKEY" ] && echo 4 || echo "$WORKERS")}"
 I2V="python3 $HERE/run_i2v.py --pilot $PLAN --engine $ENGINE --image-engine $IMAGE_ENGINE $ENVARG"
 i2v() {          # 按阶段选并发：clips / bridges 走视频账号
