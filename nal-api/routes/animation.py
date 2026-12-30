@@ -354,7 +354,9 @@ async def admin_orders(authorization: str = Header(None), status: Optional[str] 
     if status: q = q.eq("status", status)
     rows = q.execute().data or []
     return {"orders": [{**_public(o), "user_email": o.get("user_email"), "error": o.get("error"),
-                        "cost_cny": o.get("cost_cny"), "engine_note": o.get("engine_note")} for o in rows],
+                        "cost_cny": o.get("cost_cny"), "engine_note": o.get("engine_note"),
+                        "narration": (o.get("voice") or {}).get("narration") or "book",
+                        "narration_texts": (o.get("voice") or {}).get("texts")} for o in rows],
             "settings": _settings()}
 
 
