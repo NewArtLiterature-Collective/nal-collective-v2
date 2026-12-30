@@ -91,17 +91,27 @@ switch ($Command) {
   "log" { ssh @sshOpt $target "tail -n 30 $dst/run.log" }
   "get" {
     $local = "final_$Book"; New-Item -ItemType Directory -Force $local | Out-Null
-    # 逐个文件取回，卡住或断线（ServerAlive 一分钟没响应即断开）就重试，最多 3 次
-    $files = @(ssh @sshOpt $target "find $dst/final -maxdepth 1 -type f -printf '%f\n'"); Check "列出成片"   # 只取文件（网站订单的 review_r0 等子文件夹跳过）
-    foreach ($f in $files) {
+    # 断点续传：先列出服务器上每个文件的大小；本机已有同样大小的跳过；没取完的 .part 用 sftp reget 从断开处接着取。
+    # 卡住或断线（ServerAlive 一分钟没响应即断开）就重试，最多 5 次，每次都从已取到的位置继续。只取文件，审核数据子文件夹跳过。
+    $list = @(ssh @sshOpt $target "find $dst/final -maxdepth 1 -type f -printf '%s %f\n'"); Check "列出成片"
+    $batch = [System.IO.Path]::GetTempFileName()
+    foreach ($line in $list) {
+      if (-not $line.Trim()) { continue }
+      $size = [int64]($line.Split(' ', 2)[0]); $f = $line.Split(' ', 2)[1]
+      $out = Join-Path $local $f; $part = "$out.part"
+      if ((Test-Path $out) -and (Get-Item $out).Length -eq $size) { Write-Host "已有 $f，跳过"; continue }
       $ok = $false
-      for ($i = 1; $i -le 3 -and -not $ok; $i++) {
-        Write-Host "取回 $f（第 $i 次）"
-        scp @sshOpt "${target}:$dst/final/$f" "$local\$f.part"
-        if ($LASTEXITCODE -eq 0) { Move-Item -Force "$local\$f.part" "$local\$f"; $ok = $true }
+      for ($i = 1; $i -le 5 -and -not $ok; $i++) {
+        $have = if (Test-Path $part) { (Get-Item $part).Length } else { 0 }
+        Write-Host ("取回 $f（第 $i 次，已有 {0:N1} / {1:N1} MB）" -f ($have / 1MB), ($size / 1MB))
+        Set-Content -Path $batch -Value "reget `"$dst/final/$f`" `"$(((Resolve-Path $local).Path -replace '\\', '/'))/$f.part`"" -Encoding ascii
+        sftp @sshOpt -q -b $batch $target | Out-Null
+        if ((Test-Path $part) -and (Get-Item $part).Length -eq $size) { Move-Item -Force $part $out; $ok = $true }
+        elseif ((Test-Path $part) -and (Get-Item $part).Length -gt $size) { Remove-Item -Force $part }   # 服务器上的文件变短了（重新生成过）：从头取
       }
-      if (-not $ok) { throw "取回 $f 失败，请稍后再运行 get" }
+      if (-not $ok) { Remove-Item -Force $batch; throw "取回 $f 没有完成，已取到的部分保留着，稍后再运行 get 会接着取" }
     }
+    Remove-Item -Force $batch
     Write-Host "成片已取回到 $local\"
     if (Test-Path "$local\confirm_$Book.html") { Write-Host "用户审核页：$local\confirm_$Book.html" }
     if (Test-Path "$local\review_$Book.html") { Write-Host "审核页：$local\review_$Book.html（用浏览器打开，按里面的命令处理没过质检的镜头）" }
