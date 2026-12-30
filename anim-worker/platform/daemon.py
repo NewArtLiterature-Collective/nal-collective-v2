@@ -48,24 +48,63 @@ def cust(wd, book, *args):
     return r.returncode, r.stdout.strip(), r.stderr.strip()
 
 
+PHASES = {   # 订单页"当前步骤"清单：审核前一段、确认后一段（与 run_book.sh 的默认阶段一致）
+    (2, "prep"): "sbreview engine crops images qcimages audio custreview",
+    (2, "make"): "clips qcclips picks bridges qcbridges bpicks compose preview",
+    (1, "prep"): "sbreview engine prep audio custreview",
+    (1, "make"): "clips qcclips composite picks compose preview",
+}
+DONE_RE = re.compile(r"^\[[\d:]+\] (\S+?)(?:/\w+)? .*?(完成 →|改图完成|图片完成|已存在，跳过|图片已存在|通过（|否决（|复核完|失败)", re.M)
+
+
 class Progress(threading.Thread):
-    """每分钟读一次 run.log 的最后一个阶段，写进订单的 progress（订单页显示）。"""
+    """每 15 秒读一次 run.log：当前阶段、阶段内完成了几项（如"生成主镜头 7/18"），连同整段步骤清单写进订单的 progress。"""
     NAMES = {"sbreview": "分镜复核", "engine": "选择视频引擎", "crops": "裁图", "prep": "整理页面", "images": "改图",
              "qcimages": "检查改图", "audio": "旁白与配乐", "custreview": "生成审核页", "clips": "生成主镜头",
              "qcclips": "检查主镜头", "composite": "贴回原图文字", "picks": "选定版本", "bridges": "生成过渡镜头",
              "qcbridges": "检查过渡镜头", "bpicks": "选定过渡", "compose": "合成", "review": "整理", "preview": "压制样片"}
 
-    def __init__(self, order_id, wd):
-        super().__init__(daemon=True); self.order_id, self.wd, self.stop = order_id, wd, threading.Event(); self.last = None
+    def __init__(self, order_id, wd, book, mode, phase):
+        super().__init__(daemon=True)
+        self.order_id, self.wd, self.book, self.stop = order_id, wd, book, threading.Event()
+        self.steps = PHASES[(mode, phase)].split(); self.last = None
+
+    def totals(self):
+        try: plan = json.load(open(os.path.join(self.wd, f"{self.book}_plan.json"), encoding="utf-8"))
+        except Exception: plan = {}
+        n_img, n_clip, n_br = len(plan.get("images", [])), len(plan.get("clips", [])), len(plan.get("bridges", []))
+        n_pages = len([f for f in os.listdir(os.path.join(self.wd, "pages")) if f.lower().endswith((".jpg", ".png"))]) \
+            if os.path.isdir(os.path.join(self.wd, "pages")) else 0
+        return {"sbreview": n_pages, "images": n_img, "qcimages": n_img, "clips": n_clip, "qcclips": n_clip,
+                "bridges": n_br, "qcbridges": n_br}
+
+    def snapshot(self):
+        txt = open(os.path.join(self.wd, "run.log"), encoding="utf-8", errors="replace").read()[-200000:]
+        heads = list(re.finditer(r"== (\w+)（", txt))
+        if not heads: return None
+        stage = heads[-1].group(1)
+        sec = txt[heads[-1].end():]
+        done = len({m.group(1) for m in DONE_RE.finditer(sec)})
+        m = re.search(r"阶段 \w+：(\d+) 项", sec)
+        total = int(m.group(1)) if m else self.totals().get(stage, 0)
+        if total: done = min(done, total)
+        name = self.NAMES.get(stage, stage)
+        seen = [h.group(1) for h in heads]
+        idx = self.steps.index(stage) if stage in self.steps else -1
+        steps = [{"key": s, "name": self.NAMES.get(s, s),
+                  "state": "now" if s == stage else ("done" if (idx >= 0 and i < idx) or (idx < 0 and s in seen) else "todo")}
+                 for i, s in enumerate(self.steps)]
+        return {"stage": stage, "note": f"{name}（{done}/{total}）" if total else name, "done": done, "total": total,
+                "steps": steps, "at": now_iso()}
 
     def run(self):
-        while not self.stop.wait(60):
+        while not self.stop.wait(15):
             try:
-                txt = open(os.path.join(self.wd, "run.log"), encoding="utf-8", errors="replace").read()[-20000:]
-                m = re.findall(r"== (\w+)（", txt)
-                if m and m[-1] != self.last:
-                    self.last = m[-1]
-                    db.update_order(self.order_id, progress={"stage": m[-1], "note": self.NAMES.get(m[-1], m[-1]), "at": now_iso()})
+                snap = self.snapshot()
+                key = snap and (snap["stage"], snap["done"])
+                if snap and key != self.last:
+                    self.last = key
+                    db.update_order(self.order_id, progress=snap)
             except Exception as e:
                 log("进度更新失败：", e)
 
@@ -167,7 +206,7 @@ def handle(job):
     book = o["order_no"]; wd = os.path.join(WORK, book); os.makedirs(wd, exist_ok=True)
     open(os.path.join(wd, ".platform"), "w").write(o["id"])          # 标记网站订单：命令行的超时脚本跳过它
     log(f"任务 {job['id']} {job['kind']} 订单 {book}（{o['title']}）")
-    prog = Progress(o["id"], wd); prog.start()
+    prog = Progress(o["id"], wd, book, o["mode"], "make" if job["kind"] == "produce" else "prep"); prog.start()
     try:
         HANDLERS[job["kind"]](o, job, wd, book)
         db.finish_job(job["id"], "done"); log(f"任务 {job['id']} 完成")

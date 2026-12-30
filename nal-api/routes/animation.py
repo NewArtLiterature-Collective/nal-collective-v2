@@ -44,8 +44,14 @@ STATUS_TEXT = {
 
 # ---------------------------------------------------------------- 价格与设置
 def _settings() -> dict:
-    r = supabase_admin.table("anim_settings").select("*").eq("id", 1).maybe_single().execute()
-    return (r.data if r else None) or {"accepting": False, "prices": {}}
+    """读不到设置（还没建表、数据库出错）时按"暂停接单"处理，不让页面报错。"""
+    try:
+        r = supabase_admin.table("anim_settings").select("*").eq("id", 1).maybe_single().execute()
+        row = r.data if r else None
+    except Exception as e:
+        print(f"⚠️ 读取 anim_settings 失败（是否已运行 sql/anim_orders.sql？）：{e}")
+        row = None
+    return row or {"accepting": False, "note": "绘本动画即将开放，敬请期待", "prices": {}}
 
 
 def quote(prices: dict, mode: int, engine: str, pages: int, langs: list) -> dict:
@@ -223,7 +229,11 @@ def _sign(key: str, region: str, ttl: int = 3 * 3600) -> str:
 @router.get("/orders")
 async def my_orders(authorization: str = Header(None)):
     user = _user(authorization)
-    r = supabase_admin.table("anim_orders").select("*").eq("user_id", user.id).order("created_at", desc=True).limit(50).execute()
+    try:
+        r = supabase_admin.table("anim_orders").select("*").eq("user_id", user.id).order("created_at", desc=True).limit(50).execute()
+    except Exception as e:
+        print(f"⚠️ 读取 anim_orders 失败（是否已运行 sql/anim_orders.sql？）：{e}")
+        return {"orders": []}
     return {"orders": [_public(o) for o in (r.data or [])]}
 
 
