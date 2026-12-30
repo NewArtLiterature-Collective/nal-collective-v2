@@ -217,12 +217,19 @@ def _region(request: Request) -> str:
     return "cn" if c in ("CN",) else "global"
 
 
-def _sign(key: str, region: str, ttl: int = 3 * 3600) -> str:
+def _sign(key: str, region: str, ttl: int = 3 * 3600, filename: str = "") -> str:
+    """签名地址。给了 filename 就加上 Content-Disposition: attachment，浏览器直接下载而不是打开播放
+    （跨域地址上 <a download> 不起作用，只能靠响应头）。"""
+    from urllib.parse import quote
+    extra = {"ResponseContentDisposition": f"attachment; filename*=UTF-8''{quote(filename)}"} if filename else {}
     if region == "cn" and storage.oss_private_configured():
         try:
             return storage._oss_client().generate_presigned_url(
-                "get_object", Params={"Bucket": storage._opt("OSS_HK_PRIVATE_BUCKET"), "Key": key}, ExpiresIn=ttl)
+                "get_object", Params={"Bucket": storage._opt("OSS_HK_PRIVATE_BUCKET"), "Key": key, **extra}, ExpiresIn=ttl)
         except Exception: pass
+    if extra:
+        return storage._client().generate_presigned_url(
+            "get_object", Params={"Bucket": storage.private_bucket(), "Key": key, **extra}, ExpiresIn=ttl)
     return storage.signed_get_url(storage.private_bucket(), key, ttl)
 
 
@@ -252,6 +259,8 @@ async def order_detail(order_id: str, request: Request, authorization: str = Hea
     region = _region(request)
     if o["status"] == "delivered":
         d["videos"] = {L: _sign(k, region) for L, k in (out.get("final") or {}).items()}
+        d["downloads"] = {L: _sign(k, region, filename=f"{o['title']}_{'中文' if L == 'zh' else '英文'}.mp4")
+                          for L, k in (out.get("final") or {}).items()}
     elif o["status"] == "awaiting_balance":
         d["previews"] = {L: _sign(k, region) for L, k in (out.get("preview") or {}).items()}
         d["balance_due"] = int(o["actual_cny"]) - int(o["paid_cny"] or 0)

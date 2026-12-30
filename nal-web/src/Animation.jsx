@@ -280,7 +280,7 @@ function OrderView({ id, onBack }) {
       {done && (
         <section className="panel">
           <h3>成片</h3>
-          {Object.entries(o.videos || {}).map(([L, u]) => <Player key={L} lang={L} url={u} download />)}
+          {Object.entries(o.videos || {}).map(([L, u]) => <Player key={L} lang={L} url={u} download={o.downloads?.[L] || u} />)}
           <p className="small mute">保存到 {fmt(o.expires_at)}，到期前 14 天会邮件提醒，请及时下载备份。</p>
         </section>
       )}
@@ -291,7 +291,7 @@ function OrderView({ id, onBack }) {
 function Player({ lang, url, download }) {
   return (
     <div className="player">
-      <div className="player-head"><b>{LANG[lang]}版</b>{download && <a href={url} download>下载 MP4</a>}</div>
+      <div className="player-head"><b>{LANG[lang]}版</b>{download && <a href={download} download>下载 MP4</a>}</div>
       <video src={url} controls preload="metadata" />
     </div>
   );
