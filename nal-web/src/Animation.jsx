@@ -246,9 +246,19 @@ function OrderView({ id, onBack }) {
         </ol>
         <div className="now-note">
           <span className={`pill ${pillKind(o.status)}`}>{o.status_text}</span>
-          {o.progress?.note && o.progress.note !== o.status_text && <> 当前步骤：{o.progress.note}</>}
+          {o.progress?.note && o.progress.note !== o.status_text && <> 当前：{o.progress.note}</>}
           {BUSY.includes(o.status) && <span className="small">。制作在后台进行，可以关闭本页。</span>}
         </div>
+        {BUSY.includes(o.status) && o.progress?.steps && (
+          <ol className="substeps" aria-label="当前阶段的步骤">
+            {o.progress.steps.map(s => (
+              <li key={s.key} className={s.state}>
+                {s.name}{s.state === 'now' && o.progress.total ? <em>{o.progress.done}/{o.progress.total}</em> : null}
+              </li>
+            ))}
+          </ol>
+        )}
+        {BUSY.includes(o.status) && o.progress?.at && <div className="small mute" style={{ marginTop: 6 }}>{fmt(o.progress.at)} 更新</div>}
         <div className="money">
           <span className="mute">预估价 <b>¥{o.estimate_cny}</b></span>
           <span className="mute">已付 <b>¥{o.paid_cny}</b></span>
