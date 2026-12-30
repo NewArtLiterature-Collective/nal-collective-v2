@@ -162,8 +162,8 @@ def plan(segs, lines_audio, anchors):
     starts, seg_start, joins, total = place(segs, lines_audio, anchors, ks)
     for s, k in zip(segs, ks):
         s["k"] = k; s["clip"].speed = s["speed"] / min(k, KMAX); s["clip"].D = s["clip"].D0 * k
-    v_end = max(st + dur(i) for i, st in enumerate(starts))
-    return starts, seg_start, joins, max(total, v_end + 2.0)
+    v_end = max((st + dur(i) for i, st in enumerate(starts)), default=0.0)     # 没有旁白时按画面总长
+    return starts, seg_start, joins, max(total, v_end + 2.0) if starts else total
 
 # ---------------------------------------------------------------- 字幕
 _font = ImageFont.truetype(FONT, 46, index=2); _cache = {}
@@ -213,7 +213,8 @@ def build(lang):
     for s in segs: s["clip"] = Clip({k: v for k, v in s.items() if k not in ("clip",)})
     ids = [s["id"] for s in segs]
     anchors = [ids.index(l["shot"]) for l in NARR]
-    byno = {int(f[:2]): f for f in os.listdir(VOICE_DIR[lang]) if f.endswith(".wav") and f[:2].isdigit()}
+    # 无字绘本没有旁白：不读声音目录（不存在），只配乐
+    byno = {int(f[:2]): f for f in os.listdir(VOICE_DIR[lang]) if f.endswith(".wav") and f[:2].isdigit()} if NARR else {}
     la = [load_line(os.path.join(VOICE_DIR[lang], byno[l["file_no"]]), lang) for l in NARR]
     starts, seg_start, joins, total = plan(segs, la, anchors)
     ends = [st + len(a) / SR for st, a in zip(starts, la)]
