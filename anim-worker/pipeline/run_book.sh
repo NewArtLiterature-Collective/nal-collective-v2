@@ -75,8 +75,8 @@ qc_loop() {
     log "  第 $round 轮重做/补拍：$redo"
     if [[ "$redo" == *:* ]]; then                 # 视频：按要补拍的引擎分组，逐家补拍
       for m in gemini hwan wan; do
-        local ids; ids="$(echo "$redo" | tr ',' '\n' | grep ":$m\$" | cut -d: -f1 | paste -sd, -)"
-        [ -n "$ids" ] && i2v --stage "$stage" --shots "$ids" --models "$m"
+        local ids; ids="$(echo "$redo" | tr ',' '\n' | { grep ":$m\$" || true; } | cut -d: -f1 | paste -sd, -)"   # 没有这家时 grep 退出码 1，pipefail 下会让整个流水线退出
+        if [ -n "$ids" ]; then i2v --stage "$stage" --shots "$ids" --models "$m"; fi
       done
     else
       i2v --stage "$stage" --shots "$redo"
