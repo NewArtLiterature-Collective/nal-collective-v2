@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { animSettings, animQuote, myOrders, orderDetail, payOrder, payBalance, confirmOrder, createOrder } from './animApi';
+import { TERMS, TERMS_TITLE, TERMS_INTRO, TERMS_VERSION } from './animTerms';
 import './animation.css';
 
 const fmt = (s) => (s ? new Date(s).toLocaleString('zh-CN', { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
@@ -61,6 +62,7 @@ function NewOrder({ cfg }) {
   const [langs, setLangs] = useState(['zh']);
   const [files, setFiles] = useState([]);
   const [agree, setAgree] = useState(false);
+  const [showTerms, setShowTerms] = useState(false);
   const [q, setQ] = useState(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -75,11 +77,22 @@ function NewOrder({ cfg }) {
     animQuote({ mode, engine, langs: langKey.split(','), pages: nPages }).then(setQ).catch(e => setMsg(e.message));
   }, [mode, engine, langKey, nPages]);
 
-  const pick = (e) => {
-    const fs = [...e.target.files].filter(f => /\.(jpe?g|png)$/i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, 'zh', { numeric: true }));
+  const [over, setOver] = useState(false);
+  const take = (list) => {
+    const all = [...list];
+    const fs = all.filter(f => /\.(jpe?g|png)$/i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, 'zh', { numeric: true }));
+    if (all.length && !fs.length) { setMsg('只接受 JPG 或 PNG 图片。'); return; }
     if (fs.length > max) { setMsg(`一本最多 ${max} 页，您选了 ${fs.length} 页。`); return; }
-    setFiles(fs); setMsg(''); if (!fs.length) setQ(null);
+    setFiles(fs); setMsg(all.length > fs.length ? `已跳过 ${all.length - fs.length} 个不是 JPG、PNG 的文件。` : ''); if (!fs.length) setQ(null);
   };
+  const pick = (e) => { take(e.target.files); e.target.value = ''; };      // 清空，才能再次选同一批文件
+  const dragOver = (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; if (!over) setOver(true); };
+  const drop = (e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); };
+  useEffect(() => {          // 拖偏了落在框外，浏览器会直接打开图片、丢掉已填内容：整页拦下
+    const stop = (e) => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); };
+    window.addEventListener('dragover', stop); window.addEventListener('drop', stop);
+    return () => { window.removeEventListener('dragover', stop); window.removeEventListener('drop', stop); };
+  }, []);
   const toggleLang = (l) => setLangs(ls => ls.includes(l) ? (ls.length > 1 ? ls.filter(x => x !== l) : ls) : [...ls, l]);
   const missing = !title.trim() ? '请填写书名' : !nPages ? '请选择书页' : !agree ? '请阅读并勾选授权承诺' : '';
   const ready = cfg?.accepting && !missing && !busy;
@@ -99,10 +112,11 @@ function NewOrder({ cfg }) {
           <div className="step-head"><span className="step-no">1</span><h3>书名和书页</h3></div>
           <div className="step-body">
             <input className="field" value={title} onChange={e => setTitle(e.target.value)} maxLength={60} placeholder="书名，例如：笑魇快跑" aria-label="书名" />
-            <label className="drop" style={{ marginTop: 10 }}>
+            <label className={`drop ${over ? 'over' : ''}`} style={{ marginTop: 10 }}
+              onDragEnter={dragOver} onDragOver={dragOver} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOver(false); }} onDrop={drop}>
               <input type="file" multiple accept=".jpg,.jpeg,.png" onChange={pick} />
               <span className="btn quiet" aria-hidden>选择书页</span>
-              <span className="small mute">{nPages ? `已选 ${nPages} 页，按文件名排序。重新选择会替换。` : `JPG 或 PNG，每页一张，按 01、02… 命名，最多 ${max} 页`}</span>
+              <span className="small mute">{nPages ? `已选 ${nPages} 页，按文件名排序。重新选择或拖入会替换。` : `点这里选择，或把书页拖到这里。JPG 或 PNG，每页一张，按 01、02… 命名，最多 ${max} 页`}</span>
             </label>
             {nPages > 0 && (
               <div className="film" aria-label="已选书页">
@@ -149,8 +163,9 @@ function NewOrder({ cfg }) {
           <div className="step-body">
             <label className="agree">
               <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />
-              <span>我已阅读并同意《绘本转动画服务 版权声明与授权承诺》，确认所上传的绘本为本人所有或已获全部权利人授权，并知悉付款后不予退款（本平台原因无法交付的除外）。</span>
+              <span>我已阅读并同意<button type="button" className="linkish" onClick={(e) => { e.preventDefault(); setShowTerms(true); }}>《{TERMS_TITLE}》</button>，确认所上传的绘本为本人所有或已获全部权利人授权，并知悉付款后不予退款（本平台原因无法交付的除外）。</span>
             </label>
+            {showTerms && <TermsDialog onClose={() => setShowTerms(false)} onAgree={() => { setAgree(true); setShowTerms(false); }} />}
           </div>
         </div>
       </section>
@@ -365,5 +380,49 @@ function Review({ o, onDone }) {
         </div>
       ))}
     </section>
+  );
+}
+
+// ------------------------------------------------------------ 版权声明与授权承诺（可查看）
+export function TermsDialog({ onClose, onAgree }) {
+  useEffect(() => {
+    const esc = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', esc);
+    const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', esc); document.body.style.overflow = prev; };
+  }, [onClose]);
+  return (
+    <div className="terms-mask" onClick={onClose}>
+      <div className="terms" role="dialog" aria-modal="true" aria-labelledby="terms-title" onClick={(e) => e.stopPropagation()}>
+        <header>
+          <h2 id="terms-title">{TERMS_TITLE}</h2>
+          <button type="button" className="btn quiet" onClick={onClose} aria-label="关闭">关闭</button>
+        </header>
+        <div className="terms-body">
+          <p className="small mute">版本：{TERMS_VERSION}</p>
+          <p>{TERMS_INTRO}</p>
+          {TERMS.map(sec => (
+            <section key={sec.h}>
+              <h3>{sec.h}</h3>
+              {sec.lead && <p>{sec.lead}</p>}
+              <ol>
+                {sec.items.map((it, i) => (
+                  <li key={i}>
+                    {it.b && <b>{it.b}：</b>}{it.t}
+                    {it.sub && <ul>{it.sub.map((x, j) => <li key={j}>{x}</li>)}</ul>}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
+        </div>
+        {onAgree && (
+          <footer>
+            <button type="button" className="btn quiet" onClick={onClose}>返回</button>
+            <button type="button" className="btn" onClick={onAgree}>我已阅读并同意</button>
+          </footer>
+        )}
+      </div>
+    </div>
   );
 }
