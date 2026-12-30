@@ -17,6 +17,12 @@ const ENGINES = {
   domestic: { name: '国内', desc: '只用阿里云模型，不使用境外模型' },
 };
 const LANG = { zh: '中文', en: '英文' };
+const NARR = {
+  book: { name: '朗读书中文字', desc: '按书上印的文字配旁白' },
+  ai: { name: 'AI 看图编写', desc: '按画面写旁白，审核时可以修改' },
+  user: { name: '我来提供', desc: '在下面逐页填写旁白稿' },
+  none: { name: '不要旁白', desc: '只配音乐，画面保留原书文字' },
+};
 const BUSY = ['queued', 'preparing', 'revising', 'producing'];
 const pillKind = (s) => (['awaiting_confirm', 'awaiting_balance', 'pending_payment', 'failed'].includes(s) ? 'act'
   : s === 'delivered' ? 'ok' : BUSY.includes(s) ? 'run' : '');
@@ -63,6 +69,8 @@ function NewOrder({ cfg }) {
   const [files, setFiles] = useState([]);
   const [agree, setAgree] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
+  const [narration, setNarration] = useState('book');
+  const [texts, setTexts] = useState({});            // 逐页旁白稿：按文件名记，重新选页时同名的保留
   const [q, setQ] = useState(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -74,8 +82,11 @@ function NewOrder({ cfg }) {
   const nPages = files.length;
   useEffect(() => {
     if (!nPages) return;
-    animQuote({ mode, engine, langs: langKey.split(','), pages: nPages }).then(setQ).catch(e => setMsg(e.message));
-  }, [mode, engine, langKey, nPages]);
+    animQuote({ mode, engine, langs: langKey.split(','), pages: nPages, narration }).then(setQ).catch(e => setMsg(e.message));
+  }, [mode, engine, langKey, nPages, narration]);
+  const maxText = cfg?.max_text_chars || 300;
+  const textList = files.map(f => (texts[f.name] || '').trim());
+  const aiFee = cfg?.ai_write ?? 19;
 
   const [over, setOver] = useState(false);
   const take = (list) => {
@@ -94,12 +105,14 @@ function NewOrder({ cfg }) {
     return () => { window.removeEventListener('dragover', stop); window.removeEventListener('drop', stop); };
   }, []);
   const toggleLang = (l) => setLangs(ls => ls.includes(l) ? (ls.length > 1 ? ls.filter(x => x !== l) : ls) : [...ls, l]);
-  const missing = !title.trim() ? '请填写书名' : !nPages ? '请选择书页' : !agree ? '请阅读并勾选授权承诺' : '';
+  const missing = !title.trim() ? '请填写书名' : !nPages ? '请选择书页'
+    : narration === 'user' && !textList.some(Boolean) ? '请至少为一页填写旁白' : !agree ? '请阅读并勾选授权承诺' : '';
   const ready = cfg?.accepting && !missing && !busy;
 
   const submit = async () => {
     setBusy(true); setMsg('正在上传书页并做内容检查，约需 1 分钟，请不要关闭页面。');
-    try { window.location.href = (await createOrder({ title: title.trim(), mode, engine, langs, files, agree })).url; }
+    const sendLangs = narration === 'none' ? langs.slice(0, 1) : langs;
+    try { window.location.href = (await createOrder({ title: title.trim(), mode, engine, langs: sendLangs, files, agree, narration, texts: textList })).url; }
     catch (e) { setMsg(e.message); setBusy(false); }
   };
 
@@ -148,14 +161,43 @@ function NewOrder({ cfg }) {
                 </label>
               ))}
             </div>
-            <div className="subhead">旁白语言（第一种含在起步价里，可多选）</div>
-            <div className="langs">
-              {Object.entries(cfg?.langs || LANG).map(([k, v]) => (
-                <label key={k} className={`choice ${langs.includes(k) ? 'on' : ''}`}>
-                  <input type="checkbox" checked={langs.includes(k)} onChange={() => toggleLang(k)} /><b>{v}</b>
+            <div className="subhead">旁白</div>
+            <div className="choices narr">
+              {Object.keys(NARR).map(k => (
+                <label key={k} className={`choice ${narration === k ? 'on' : ''}`}>
+                  <input type="radio" name="narration" checked={narration === k} onChange={() => setNarration(k)} />
+                  <b>{NARR[k].name}{k === 'ai' && <em className="fee">另收 ¥{aiFee}</em>}</b><span>{NARR[k].desc}</span>
                 </label>
               ))}
             </div>
+            {narration === 'user' && (
+              nPages ? (
+                <ol className="page-texts" aria-label="逐页旁白稿">
+                  {files.map((f, i) => (
+                    <li key={f.name}>
+                      <img src={thumbs[i]} alt={`第 ${i + 1} 页`} />
+                      <div>
+                        <label htmlFor={`pt-${i}`} className="small">第 {i + 1} 页</label>
+                        <textarea id={`pt-${i}`} rows={2} maxLength={maxText} value={texts[f.name] || ''} placeholder="这一页的旁白；不需要旁白就空着"
+                          onChange={e => setTexts(t => ({ ...t, [f.name]: e.target.value }))} />
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              ) : <p className="small mute">先在第 1 步选好书页，这里会逐页列出，供您填写旁白。</p>
+            )}
+            {narration !== 'none' ? (
+              <>
+                <div className="subhead">旁白语言（第一种含在起步价里，可多选）</div>
+                <div className="langs">
+                  {Object.entries(cfg?.langs || LANG).map(([k, v]) => (
+                    <label key={k} className={`choice ${langs.includes(k) ? 'on' : ''}`}>
+                      <input type="checkbox" checked={langs.includes(k)} onChange={() => toggleLang(k)} /><b>{v}</b>
+                    </label>
+                  ))}
+                </div>
+              </>
+            ) : <p className="small mute" style={{ marginTop: 8 }}>不要旁白时只出一个版本，不收语言费。</p>}
           </div>
         </div>
         <div className="step">
@@ -178,6 +220,7 @@ function NewOrder({ cfg }) {
             <dt>起步价</dt><dd>¥{q.base}</dd>
             <dt>{q.pages} 页 × ¥{q.per_page}</dt><dd>¥{q.pages * q.per_page}</dd>
             {q.extra_langs > 0 && <><dt>加 {q.extra_langs} 种语言</dt><dd>¥{q.extra_langs * q.per_lang}</dd></>}
+            {q.ai_write > 0 && <><dt>AI 编写旁白</dt><dd>¥{q.ai_write}</dd></>}
           </dl>
         ) : <p className="small mute" style={{ marginBottom: 16 }}>选好书页后显示价格。</p>}
         <button className="btn" disabled={!ready} onClick={submit}>{busy ? '上传中…' : q ? `充值 ¥${q.total}，开始制作` : '充值，开始制作'}</button>
