@@ -139,6 +139,14 @@
 .track li.now::after { border-color: var(--indigo); background: #fff; box-shadow: 0 0 0 3px var(--indigo-soft); }
 .track li.now.wait::after { border-color: var(--seal); box-shadow: 0 0 0 3px var(--seal-soft); }
 .now-note { font-size: 14px; color: var(--mute); margin-top: 10px; }
+.substeps { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; }
+.substeps li { font-size: 13px; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); color: #98a1ad; background: #fff; }
+.substeps li.done { color: var(--indigo); border-color: #c9d5e6; background: var(--indigo-soft); }
+.substeps li.done::before { content: "✓ "; }
+.substeps li.now { color: #fff; background: var(--indigo); border-color: var(--indigo); font-weight: 600; }
+.substeps li em { font-style: normal; font-weight: 400; margin-left: 6px; opacity: .85; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) { .substeps li.now { animation: pulse 2s ease-in-out infinite; } }
+@keyframes pulse { 50% { box-shadow: 0 0 0 4px var(--indigo-soft); } }
 .money { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; }
 .money b { font-variant-numeric: tabular-nums; }
 
