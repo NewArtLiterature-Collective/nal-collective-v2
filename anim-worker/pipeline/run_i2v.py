@@ -203,9 +203,10 @@ def video_key_base():
     """视频（HappyWan、Wan）用的账号：VIDEO_DASHSCOPE_API_KEY + VIDEO_DASHSCOPE_BASE_URL（如国际站新加坡业务空间
     https://<业务空间ID>.ap-southeast-1.maas.aliyuncs.com/api/v1）；没配就沿用改图、旁白、质检同一个账号。
     这样视频可以单独搬到国际站，改图、旁白、质检继续用国内账号（Token Plan、节省计划）。"""
-    key = os.environ.get("VIDEO_DASHSCOPE_API_KEY") or os.environ.get("I2V_DASHSCOPE_API_KEY") or os.environ.get("DASHSCOPE_API_KEY")
-    base = (os.environ.get("VIDEO_DASHSCOPE_BASE_URL") or "").rstrip("/") or dashscope_base()[0]
-    return key, base
+    vkey = os.environ.get("VIDEO_DASHSCOPE_API_KEY")
+    if vkey:          # 只有填了视频 Key 才用视频域名，免得国内 Key 打到新加坡
+        return vkey, (os.environ.get("VIDEO_DASHSCOPE_BASE_URL") or "").rstrip("/") or dashscope_base()[0]
+    return os.environ.get("I2V_DASHSCOPE_API_KEY") or os.environ.get("DASHSCOPE_API_KEY"), dashscope_base()[0]
 
 
 def wan_body(shot, with_audio_flag=True):
