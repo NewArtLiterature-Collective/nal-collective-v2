@@ -34,8 +34,17 @@ if [ "$MODE" = 1 ]; then DEFAULT="sbreview engine prep audio custreview clips qc
 else DEFAULT="sbreview engine crops images qcimages audio custreview clips qcclips picks bridges qcbridges bpicks compose review preview"; fi
 STAGES="${*:-$DEFAULT}"
 log() { echo "[$(date +%H:%M:%S)] $*"; }
-WORKERS="${WORKERS:-$([ "$ENGINE" = foreign ] && echo 4 || echo 2)}"     # 百炼个人账号并发低，国内、择优默认 2 路
-I2V="python3 $HERE/run_i2v.py --pilot $PLAN --engine $ENGINE --image-engine $IMAGE_ENGINE --workers $WORKERS $ENVARG"
+WORKERS="${WORKERS:-$([ "$ENGINE" = foreign ] && echo 4 || echo 2)}"     # 百炼个人账号并发低，国内改图等默认 2 路
+# 视频单独配了账号（国际站新加坡企业账号，HappyWan、Wan 各 5 并发）时，主镜头、过渡用 4 路；否则同上
+HAS_VKEY="${VIDEO_DASHSCOPE_API_KEY:-}"
+[ -z "$HAS_VKEY" ] && [ -f "$ENV_FILE" ] && HAS_VKEY="$(grep -E '^VIDEO_DASHSCOPE_API_KEY=.+' "$ENV_FILE" | head -1)"
+VWORKERS="${VIDEO_WORKERS:-$([ -n "$HAS_VKEY" ] && echo 4 || echo "$WORKERS")}"
+I2V="python3 $HERE/run_i2v.py --pilot $PLAN --engine $ENGINE --image-engine $IMAGE_ENGINE $ENVARG"
+i2v() {          # 按阶段选并发：clips / bridges 走视频账号
+  local w="$WORKERS"
+  case " $* " in *" --stage clips "*|*" --stage bridges "*) w="$VWORKERS" ;; esac
+  $I2V --workers "$w" "$@"
+}
 
 # 让 plan 里的 engine 与本次一致（steps.py 选版本时按它取固定顺序）
 python3 - "$PLAN" "$ENGINE" <<'EOF'
@@ -48,7 +57,7 @@ EOF
 gen_all() {
   local stage="$1"
   for round in 1 2 3; do
-    $I2V --stage "$stage" || true
+    i2v --stage "$stage" || true
     local miss; miss="$(python3 "$HERE/steps.py" missing "$BOOK" --what "$stage")"
     [ -z "$miss" ] && return 0
     log "  还缺：$miss，60 秒后补跑（第 $round 轮）"; sleep 60
@@ -67,10 +76,10 @@ qc_loop() {
     if [[ "$redo" == *:* ]]; then                 # 视频：按要补拍的引擎分组，逐家补拍
       for m in gemini hwan wan; do
         local ids; ids="$(echo "$redo" | tr ',' '\n' | grep ":$m\$" | cut -d: -f1 | paste -sd, -)"
-        [ -n "$ids" ] && $I2V --stage "$stage" --shots "$ids" --models "$m"
+        [ -n "$ids" ] && i2v --stage "$stage" --shots "$ids" --models "$m"
       done
     else
-      $I2V --stage "$stage" --shots "$redo"
+      i2v --stage "$stage" --shots "$redo"
     fi
   done
 }
