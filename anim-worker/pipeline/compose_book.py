@@ -14,7 +14,9 @@ W, H, FPS, SR = 1920, 1080, 24, 48000
 FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc"
 BOOK = os.environ.get("BOOK", "ship")                     # 书名代号：ship_plan.json、narration_ship.json、out_ship、out_audio_ship
 PLAN = json.load(open(os.path.join(HERE, f"{BOOK}_plan.json"), encoding="utf-8"))
-NARR = json.load(open(os.path.join(HERE, f"narration_{BOOK}.json"), encoding="utf-8"))["lines"]
+_NJ = json.load(open(os.path.join(HERE, f"narration_{BOOK}.json"), encoding="utf-8"))
+NARR = _NJ["lines"]
+NARR_SOURCE = _NJ.get("source", "book")          # 旁白来源：book 朗读书中文字 / ai / user / none
 FULL = UP + "/" + PLAN["out_dir"]
 AUD = UP + f"/out_audio_{BOOK}"
 # 旁白默认用千问（2026-12-26 定），放在 out_audio_<BOOK>_cn；TTS=foreign 时改用 Gemini 旁白。配乐始终在 out_audio_<BOOK>/music
@@ -221,7 +223,7 @@ def build(lang):
     subs = []
     for i, (st, en) in enumerate(zip(starts, ends)):
         if i == 0 and NARR[0].get("title"): continue           # 片名已在画面上
-        if MODE1 and lang == "zh": continue                     # 模式一原页上已有中文，不再叠中文字幕
+        if MODE1 and lang == "zh" and NARR_SOURCE == "book": continue   # 模式一原页上已有这句中文，不再叠中文字幕
         subs.append((st - 0.15, en + 0.35, NARR[i][lang]))
     END = 5.0
     return dict(segs=segs, seg_start=seg_start, joins=joins, total=total, END=END, starts=starts, ends=ends, la=la, subs=subs)

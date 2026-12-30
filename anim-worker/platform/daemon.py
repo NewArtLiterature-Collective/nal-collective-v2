@@ -140,8 +140,15 @@ def do_prepare(o, job, wd, book):
     sb = os.path.join(wd, f"sb_{book}")
     if not os.path.exists(os.path.join(sb, f"{book}_plan.json")):
         set_progress(o["id"], "自动分镜")
+        voice = o.get("voice") or {}
+        narration = voice.get("narration") or "book"             # 下单时选的旁白来源
+        extra = ["--narration", narration]
+        if narration == "user":
+            tf = os.path.join(wd, "user_texts.json")
+            json.dump(voice.get("texts") or [], open(tf, "w", encoding="utf-8"), ensure_ascii=False)
+            extra += ["--texts", tf]
         code = run([sys.executable, f"{APP}/storyboard.py", "--pages", os.path.join(wd, "pages"), "--out", sb,
-                    "--name", book, "--mode", str(o["mode"])], wd, book, o["engine"])
+                    "--name", book, "--mode", str(o["mode"])] + extra, wd, book, o["engine"])
         if code != 0 or not os.path.exists(os.path.join(sb, f"{book}_plan.json")):
             raise RuntimeError("自动分镜失败，详见 run.log")
         for f in (f"{book}_plan.json", f"narration_{book}.json", f"{book}_crops.json", f"{book}_m1.json"):

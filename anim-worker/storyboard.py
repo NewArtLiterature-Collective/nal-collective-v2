@@ -49,10 +49,23 @@ def image_block(p):
                                          "data": base64.b64encode(open(p, "rb").read()).decode()}}
 
 
+# 旁白来源（下单时选）：book 朗读书中文字（规程默认）；其余三种在提交前另加说明，覆盖规程"旁白"一节的取字规则
+NARRATION_NOTE = {
+    "ai": "【旁白要求】本订单的旁白由你按画面编写，不取书上印的字：规程“旁白”一节“一字不改取自原书”的规定不适用，改为——"
+          "按画面和情节为全书写旁白，用给 3–8 岁孩子讲绘本的口吻，简洁、具体、有节奏；只写画面里看得到、情节里说得通的东西，"
+          "不编新角色、新情节；每个主镜头 0–2 句，每句中文不超过 25 字；第一条是书名（title: true）；英文是对应的自然译文。"
+          "其余规则照常（镜头时长要够读完旁白）。",
+    "user": "【旁白要求】本订单的旁白由用户逐页提供（见下）：规程“旁白”一节“一字不改取自原书”改为一字不改取自用户提供的文字，"
+            "不取画面上印的字。每页的文字挂在该页对应的镜头上，可在句读处切成几条分给该页的几个镜头，但不得改写、增删或挪到别的页；"
+            "标“不配旁白”的页不写旁白。第一条仍是书名（title: true）。英文是对应的自然译文。其余规则照常。",
+    "none": "【旁白要求】本订单不要旁白：narration 只写一条书名（title: true），其余一律不写；镜头时长按画面和动作需要定，不必为旁白留时间。",
+}
+
+
 SPEC_FILES = {2: ("storyboard_rules.md", "storyboard_schema.json"), 1: ("mode1_rules.md", "mode1_schema.json")}
 
 
-def build_request(pages, model, thinking, mode=2):
+def build_request(pages, model, thinking, mode=2, narration="book", texts=None):
     rf, sf = SPEC_FILES[mode]
     rules = open(os.path.join(SPEC, rf), encoding="utf-8").read()
     schema = json.load(open(os.path.join(SPEC, sf), encoding="utf-8"))
@@ -61,10 +74,14 @@ def build_request(pages, model, thinking, mode=2):
     for i, p in enumerate(pages, 1):
         content += [{"type": "text", "text": f"第 {i} 张页面图片："}, image_block(p)]
     tj = os.path.join(os.path.dirname(pages[0]), "text.json")
-    if os.path.exists(tj):          # PDF 原稿带文字层：交给模型作为旁白用字的依据（图片里的字容易认错，如“魇”认成“魔”）
+    if narration == "book" and os.path.exists(tj):          # PDF 原稿带文字层：交给模型作为旁白用字的依据（图片里的字容易认错，如“魇”认成“魔”）
         layer = json.load(open(tj, encoding="utf-8"))
         content.append({"type": "text", "text": "原书的文字层（从 PDF 提取，用字以此为准；顺序、空格和换行可能是乱的，需对照画面整理）：\n"
                         + "\n".join(f"第 {k} 张：{v}" for k, v in layer.items() if v.strip())})
+    if narration != "book":
+        content.append({"type": "text", "text": NARRATION_NOTE[narration] + (
+            "\n用户提供的逐页旁白稿：\n" + "\n".join(f"第 {k} 张：{t}" if t else f"第 {k} 张：（不配旁白）" for k, t in enumerate(texts or [], 1))
+            if narration == "user" else "")})
     content.append({"type": "text", "text":
         f"以上是一本绘本的全部 {len(pages)} 张页面图片。请严格按分镜规程为它写"
         + ("模式二（电影级）的分镜，逐条做完规程最后一节的自查，" if mode == 2 else "模式一（让原作动起来）的分镜，逐条做完规程最后一节的自查，")
@@ -126,7 +143,7 @@ def extract_json(text):
     return None
 
 
-def check1(sb, npages):
+def check1(sb, npages, narration="book"):
     out = []; ids = [p["id"] for p in sb["pages"]]
     if len(set(ids)) != len(ids): out.append("镜头编号有重复")
     for p in sb["pages"]:
@@ -140,13 +157,13 @@ def check1(sb, npages):
         zh[l["shot"]] = zh.get(l["shot"], 0) + len(l["zh"])
     for k, n in zh.items():
         if k in dur and n / 4.0 > dur[k]: out.append(f"{k} 旁白约 {n} 字，{dur[k]} 秒读不完")
-    if not any(l.get("title") for l in sb["narration"]): out.append("没有书名旁白（title: true）")
+    if narration != "none" and not any(l.get("title") for l in sb["narration"]): out.append("没有书名旁白（title: true）")
     return out
 
 
-def check(sb, npages):
+def check(sb, npages, narration="book"):
     """规则检查：只报问题，不改分镜。"""
-    if "pages" in sb: return check1(sb, npages)
+    if "pages" in sb: return check1(sb, npages, narration)
     out = []; ids = [s["id"] for s in sb["shots"]]
     if len(set(ids)) != len(ids): out.append("镜头编号有重复")
     scenes = [s["no"] for s in sb["scenes"]]
@@ -171,7 +188,7 @@ def check(sb, npages):
         zh[l["shot"]] = zh.get(l["shot"], 0) + len(l["zh"])
     for k, n in zh.items():
         if k in dur and n / 4.0 > dur[k]: out.append(f"{k} 旁白约 {n} 字，{dur[k]} 秒读不完")
-    if not any(l.get("title") for l in sb["narration"]): out.append("没有书名旁白（title: true）")
+    if narration != "none" and not any(l.get("title") for l in sb["narration"]): out.append("没有书名旁白（title: true）")
     return out
 
 
@@ -227,8 +244,10 @@ def convert1(sb, name, page_dir="pages"):
     return plan, narr, m1
 
 
-def write_converted(sb, name, out_dir):
+def write_converted(sb, name, out_dir, narration="book"):
     plan, narr, crops = convert1(sb, name) if "pages" in sb else convert(sb, name)
+    narr["source"] = narration                     # sb_review 按来源复核旁白
+    if narration == "none": narr["lines"] = []     # 不要旁白：只配乐（书名条也不读）
     for fn, obj in [(f"{name}_plan.json", plan), (f"narration_{name}.json", narr),
                     ((f"{name}_m1.json" if "pages" in sb else f"{name}_crops.json"), crops)]:
         json.dump(obj, open(os.path.join(out_dir, fn), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -244,13 +263,16 @@ def main():
     ap.add_argument("--name", help="书的简称，用于转换后的文件名（默认取输出文件夹名）")
     ap.add_argument("--convert", help="只转换已有的 storyboard.json")
     ap.add_argument("--mode", type=int, choices=[1, 2], default=2, help="2：电影级（默认）；1：让原作动起来")
+    ap.add_argument("--narration", choices=["book", "ai", "user", "none"], default="book",
+                    help="旁白来源：book 朗读书中文字（默认）；ai 按画面编写；user 用户逐页提供（--texts）；none 不要旁白")
+    ap.add_argument("--texts", help="--narration user 时：逐页旁白稿 JSON（字符串列表，按页序）")
     a = ap.parse_args()
     load_env(os.path.join(os.getcwd(), ".env")); load_env(os.path.join(HERE, ".env"))
 
     if a.convert:
         sb = json.load(open(a.convert, encoding="utf-8"))
         name = a.name or os.path.basename(os.path.dirname(os.path.abspath(a.convert))).replace("sb_", "")
-        write_converted(sb, name, os.path.dirname(os.path.abspath(a.convert))); return
+        write_converted(sb, name, os.path.dirname(os.path.abspath(a.convert)), a.narration); return
 
     if not (a.pages and a.out): ap.error("需要 --pages 和 --out（或者用 --convert）")
     key = os.environ.get("ANTHROPIC_API_KEY")
@@ -259,9 +281,15 @@ def main():
     thinking = os.environ.get("STORYBOARD_THINKING", "1") != "0"
     os.makedirs(a.out, exist_ok=True)
     pages = pages_of(a.pages)
+    texts = None
+    if a.narration == "user":
+        if not a.texts: ap.error("--narration user 需要 --texts")
+        texts = json.load(open(a.texts, encoding="utf-8"))
+        if len(texts) != len(pages): sys.exit(f"旁白稿 {len(texts)} 页，书页 {len(pages)} 页，对不上")
     say(f"{len(pages)} 张页面，模型 {model}，思考 {'开' if thinking else '关'}，开始出分镜（约需几分钟）")
     stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-    tool, text, usage = call_claude(build_request(pages, model, thinking, a.mode), key)
+    say(f"旁白来源：{a.narration}")
+    tool, text, usage = call_claude(build_request(pages, model, thinking, a.mode, a.narration, texts), key)
     open(os.path.join(a.out, f"raw_{stamp}.txt"), "w", encoding="utf-8").write(
         text + "\n\n=== tool input ===\n" + json.dumps(tool, ensure_ascii=False, indent=1))
     sb = tool or extract_json(text)
@@ -273,12 +301,12 @@ def main():
     say(f"token 输入 {tin:,}，输出 {tout:,}，约 {cost:.2f} 美元")
     if not sb: sys.exit(f"回答里没有分镜，原文见 raw_{stamp}.txt")
     json.dump(sb, open(os.path.join(a.out, "storyboard.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    probs = check(sb, len(pages))
+    probs = check(sb, len(pages), a.narration)
     if "pages" in sb: say(f"模式一分镜：{len(sb['pages'])} 个镜头，{len(sb['narration'])} 条旁白")
     else: say(f"分镜：{len(sb['scenes'])} 场，{len(sb['shots'])} 个主镜头，{len(sb['bridges'])} 个过渡，{len(sb['narration'])} 条旁白")
     for p in probs: say("  检查：", p)
     if not probs: say("  规则检查通过")
-    write_converted(sb, a.name or os.path.basename(os.path.abspath(a.out)).replace("sb_", ""), a.out)
+    write_converted(sb, a.name or os.path.basename(os.path.abspath(a.out)).replace("sb_", ""), a.out, a.narration)
 
 
 if __name__ == "__main__":
