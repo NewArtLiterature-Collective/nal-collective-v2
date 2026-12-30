@@ -92,7 +92,7 @@ switch ($Command) {
   "get" {
     $local = "final_$Book"; New-Item -ItemType Directory -Force $local | Out-Null
     # 逐个文件取回，卡住或断线（ServerAlive 一分钟没响应即断开）就重试，最多 3 次
-    $files = @(ssh @sshOpt $target "find $dst/final -maxdepth 1 -type f -printf %f\n"); Check "列出成片"   # 只取文件（网站订单的 review_r0 等子文件夹跳过）
+    $files = @(ssh @sshOpt $target "find $dst/final -maxdepth 1 -type f -printf '%f\n'"); Check "列出成片"   # 只取文件（网站订单的 review_r0 等子文件夹跳过）
     foreach ($f in $files) {
       $ok = $false
       for ($i = 1; $i -le 3 -and -not $ok; $i++) {
