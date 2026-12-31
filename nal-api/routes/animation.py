@@ -173,7 +173,7 @@ async def create_order(
     authorization: str = Header(None),
     title: str = Form(...), mode: int = Form(2), engine: str = Form("foreign"), langs: str = Form("zh"),
     voice: str = Form("{}"), agree: bool = Form(False), files: List[UploadFile] = File(...),
-    narration: str = Form("book"), texts: str = Form("[]"), hd: bool = Form(False),
+    narration: str = Form("book"), texts: str = Form("[]"), hd: bool = Form(False), auto_confirm: bool = Form(False),
 ):
     user = _user(authorization)
     s = _settings()
@@ -200,7 +200,7 @@ async def create_order(
         raise HTTPException(422, f"第 {'、'.join(map(str, blocked))} 页未通过平台内容检查，本次上传不予接收。")
     try: voice_obj = json.loads(voice or "{}")
     except Exception: voice_obj = {}
-    voice_obj = {**(voice_obj if isinstance(voice_obj, dict) else {}), "narration": narration,
+    voice_obj = {**(voice_obj if isinstance(voice_obj, dict) else {}), "narration": narration, "auto_confirm": bool(auto_confirm),
                  **({"texts": user_texts} if narration == "user" else {})}
     if narration == "none": lang_list = lang_list[:1]               # 不要旁白：只出一个版本
     q = quote(s["prices"], mode, engine, len(datas), lang_list, narration, hd)
@@ -244,7 +244,7 @@ def _own(order_id: str, user) -> dict:
 
 def _public(o: dict) -> dict:
     keep = ("id", "order_no", "title", "pages", "mode", "engine", "langs", "quote", "estimate_cny", "actual_cny", "paid_cny",
-            "status", "review_round", "confirm_deadline", "progress", "created_at", "paid_at", "delivered_at", "expires_at")
+            "status", "review_round", "confirm_deadline", "confirmed_at", "progress", "created_at", "paid_at", "delivered_at", "expires_at")
     d = {k: o.get(k) for k in keep}
     d["status_text"] = STATUS_TEXT.get(o["status"], o["status"])
     return d
@@ -368,9 +368,10 @@ async def admin_orders(authorization: str = Header(None), status: Optional[str] 
     if status: q = q.eq("status", status)
     rows = q.execute().data or []
     return {"orders": [{**_public(o), "user_email": o.get("user_email"), "error": o.get("error"),
-                        "cost_cny": o.get("cost_cny"), "engine_note": o.get("engine_note"),
+                        "cost_cny": o.get("cost_cny"), "engine_note": o.get("engine_note"), "confirmed_at": o.get("confirmed_at"),
                         "narration": (o.get("voice") or {}).get("narration") or "book",
-                        "narration_texts": (o.get("voice") or {}).get("texts")} for o in rows],
+                        "narration_texts": (o.get("voice") or {}).get("texts"),
+                        "auto_confirm": bool((o.get("voice") or {}).get("auto_confirm"))} for o in rows],
             "settings": _settings()}
 
 
@@ -391,8 +392,12 @@ async def admin_requeue(order_id: str, payload: dict, authorization: str = Heade
     _admin(authorization)
     kind = payload.get("kind")
     if kind not in ("prepare", "produce"): raise HTTPException(400, "kind 只能是 prepare 或 produce")
+    if kind == "produce":
+        o = (supabase_admin.table("anim_orders").select("confirmed_at, voice").eq("id", order_id).limit(1).execute().data or [{}])[0]
+        if not o.get("confirmed_at") and not (o.get("voice") or {}).get("auto_confirm"):
+            raise HTTPException(400, "这张单用户还没审核确认过，不能直接生成视频，请用“重新排队：审核前”")
     st = "queued" if kind == "prepare" else "producing"
-    supabase_admin.table("anim_orders").update({"status": st, "error": None}).eq("id", order_id).execute()
+    supabase_admin.table("anim_orders").update({"status": st, "error": None, **({"confirmed_at": None} if kind == "prepare" else {})}).eq("id", order_id).execute()
     supabase_admin.table("anim_jobs").insert({"order_id": order_id, "kind": kind}).execute()
     return {"ok": True}
 

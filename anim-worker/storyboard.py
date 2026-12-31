@@ -252,7 +252,7 @@ def write_converted(sb, name, out_dir, narration="book"):
                     ((f"{name}_m1.json" if "pages" in sb else f"{name}_crops.json"), crops)]:
         json.dump(obj, open(os.path.join(out_dir, fn), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     say("已生成", f"{name}_plan.json", f"narration_{name}.json", f"{name}_m1.json" if "pages" in sb else f"{name}_crops.json",
-        f"（{len(plan['clips'])} 个主镜头，{len(plan['bridges'])} 个过渡，{len(narr['lines'])} 条旁白，"
+        f"（{len(plan['clips'])} 个主镜头，{len(plan['bridges'])} 个过渡，{'不要旁白' if narration == 'none' else str(len(narr['lines'])) + ' 条旁白'}，"
         f"主镜头共 {sum(c['duration'] for c in plan['clips'])} 秒）")
 
 
@@ -302,8 +302,9 @@ def main():
     if not sb: sys.exit(f"回答里没有分镜，原文见 raw_{stamp}.txt")
     json.dump(sb, open(os.path.join(a.out, "storyboard.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     probs = check(sb, len(pages), a.narration)
-    if "pages" in sb: say(f"模式一分镜：{len(sb['pages'])} 个镜头，{len(sb['narration'])} 条旁白")
-    else: say(f"分镜：{len(sb['scenes'])} 场，{len(sb['shots'])} 个主镜头，{len(sb['bridges'])} 个过渡，{len(sb['narration'])} 条旁白")
+    if "pages" in sb: say(f"模式一分镜：{len(sb['pages'])} 个镜头，" + ("不要旁白" if a.narration == "none" else f"{len(sb['narration'])} 条旁白"))
+    else: say(f"分镜：{len(sb['scenes'])} 场，{len(sb['shots'])} 个主镜头，{len(sb['bridges'])} 个过渡，"
+              + ("不要旁白" if a.narration == "none" else f"{len(sb['narration'])} 条旁白"))
     for p in probs: say("  检查：", p)
     if not probs: say("  规则检查通过")
     write_converted(sb, a.name or os.path.basename(os.path.abspath(a.out)).replace("sb_", ""), a.out, a.narration)

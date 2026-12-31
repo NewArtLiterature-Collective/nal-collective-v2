@@ -101,6 +101,7 @@ export default function AnimationAdmin() {
                         <dt>当前步骤</dt><dd>{o.progress?.note || '—'}{o.progress?.at && <span style={{ color: 'var(--mute)' }}>（{fmt(o.progress.at)} 更新）</span>}</dd>
                         {o.error && <><dt>出错原因</dt><dd className="err">{o.error}</dd></>}
                         {o.progress?.warnings?.length > 0 && <><dt>需抽查</dt><dd className="err">{o.progress.warnings.map((w, i) => <div key={i}>{w}</div>)}</dd></>}
+                        <dt>审核</dt><dd>{o.auto_confirm ? '下单时选了自动确认' : '用户审核'}</dd>
                         <dt>画质</dt><dd>{o.quote?.hd ? '高清 1080p' : '标准 720p'}</dd>
                         <dt>旁白</dt><dd>{NARR_NAME[o.narration] || o.narration}{o.narration_texts && <span style={{ color: 'var(--mute)' }}>（用户填了 {o.narration_texts.filter(Boolean).length}/{o.narration_texts.length} 页）</span>}</dd>
                         {o.engine_note?.order && <><dt>视频引擎</dt><dd>首选 {ENG[o.engine_note.order[0]] || o.engine_note.order[0]}{o.engine_note.order.length > 1 ? `，被否决依次补拍 ${o.engine_note.order.slice(1).map(e => ENG[e] || e).join('、')}` : ''}{o.engine_note.style && <div style={{ color: 'var(--mute)' }}>画风：{o.engine_note.style}</div>}{o.engine_note.reason && <div style={{ color: 'var(--mute)' }}>{o.engine_note.reason}</div>}</dd></>}
@@ -111,7 +112,8 @@ export default function AnimationAdmin() {
                       <div className="actions">
                         {o.status === 'failed' && <>
                           <button className="adm-btn ok" onClick={() => act(() => adminRequeue(o.id, 'prepare'), '已重新排队：从审核前的步骤接着做')}>重新排队：审核前</button>
-                          <button className="adm-btn ok" onClick={() => act(() => adminRequeue(o.id, 'produce'), '已重新排队：接着生成视频')}>重新排队：生成视频</button>
+                          {(o.confirmed_at || o.auto_confirm) &&      // 用户确认过审核才能直接接着生成视频
+                            <button className="adm-btn ok" onClick={() => act(() => adminRequeue(o.id, 'produce'), '已重新排队：接着生成视频')}>重新排队：生成视频</button>}
                         </>}
                         {!['delivered', 'expired', 'cancelled', 'refunded'].includes(o.status) &&
                           <button className="adm-btn" onClick={() => { const v = window.prompt('实际价格（元）', o.actual_cny || o.estimate_cny); if (v) act(() => adminActual(o.id, parseInt(v, 10)), '已改实际价格'); }}>改实际价格</button>}
