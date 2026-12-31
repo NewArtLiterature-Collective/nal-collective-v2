@@ -163,6 +163,10 @@ def do_prepare(o, job, wd, book):
     if status != "waiting":
         raise RuntimeError("改图质检未过或流水线没有走到用户审核，等管理员处理（review 页 + anim.ps1 fix）")
     publish_review(o, wd, book)
+    if (o.get("voice") or {}).get("auto_confirm"):      # 下单时选了"自动确认"：审核页照样存档，直接接着生成视频
+        db.update_order(o["id"], status="producing", confirmed_at=now_iso(),
+                        progress={"note": "已按下单时的选择自动确认，生成视频", "at": now_iso()})
+        db.add_job(o["id"], "produce", {"auto": True})
 
 
 def do_revise(o, job, wd, book):
@@ -203,7 +207,7 @@ def do_produce(o, job, wd, book):
         m = re.findall(r"总计\s+([\d.]+)\s*元", txt); cost = float(m[-1]) if m else None
     except Exception: pass
     warn = []                                                    # 质检交给管理员的（各版都被否决、暂用最轻的）：成片照交，管理台标出来抽查
-    for k in ("clips", "bridges"):
+    for k in ("images", "clips", "bridges"):
         try: warn += json.load(open(os.path.join(wd, f"qc_admin_{book}_{k}.json"), encoding="utf-8"))
         except Exception: pass
     actual = o.get("actual_cny") or o["estimate_cny"]           # 实际价格：默认等于预估，管理员可在后台改
@@ -255,11 +259,20 @@ def chores(last):
     return time.time()
 
 
+def code_stamp():
+    """platform/*.py 里最新的修改时间：git pull 后它会变。"""
+    d = os.path.join(APP, "platform")
+    return max(os.path.getmtime(os.path.join(d, f)) for f in os.listdir(d) if f.endswith(".py"))
+
+
 def main():
-    log(f"制作端守护进程启动：{WORKER}，工作目录 {WORK}")
+    stamp = code_stamp()
+    log(f"制作端守护进程启动：{WORKER}，工作目录 {WORK}，代码时间 {time.strftime('%m-%d %H:%M', time.localtime(stamp))}")
     last_purge = 0
     while True:
         try:
+            if code_stamp() != stamp:        # 拉取了新代码：在两单之间退出，由 docker（restart: unless-stopped）用新代码重启
+                log("守护进程代码已更新，重启以加载新代码"); sys.exit(0)
             auto_confirm()
             last_purge = chores(last_purge)
             job = db.claim(WORKER)
