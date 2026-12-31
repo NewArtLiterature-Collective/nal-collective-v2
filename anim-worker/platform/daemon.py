@@ -15,7 +15,7 @@ import datetime, json, os, re, shutil, socket, subprocess, sys, threading, time,
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-import db, store
+import db, store, housekeep
 
 WORK = os.environ.get("ANIM_WORK_ROOT", "/work")
 WORKER = os.environ.get("WORKER_NAME") or socket.gethostname()
@@ -209,7 +209,7 @@ def do_produce(o, job, wd, book):
     done = now_iso(); exp = now_iso(datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=KEEP_DAYS))
     st = "delivered" if (o.get("paid_cny") or 0) >= actual else "awaiting_balance"
     db.update_order(o["id"], status=st, outputs=outputs, actual_cny=actual, cost_cny=cost,
-                    delivered_at=done if st == "delivered" else None, expires_at=exp if st == "delivered" else None,
+                    delivered_at=done if st == "delivered" else None, expires_at=exp,      # 待补差价的同样从成片完成起算 6 个月
                     progress={"note": "已完成" if st == "delivered" else "待补差价", "at": done,
                               **({"warnings": warn} if warn else {})}, error=None)
 
@@ -246,11 +246,23 @@ def auto_confirm():
         db.add_job(o["id"], "produce", {"auto": True})
 
 
+def chores(last):
+    """通知每次轮询都查（便宜）；清理和磁盘检查每小时一次。返回上次清理的时间。"""
+    try: housekeep.notify_all()
+    except Exception as e: log("发通知出错：", e)
+    if time.time() - last < 3600: return last
+    try: housekeep.purge_all(); housekeep.disk_check()
+    except Exception as e: log("清理出错：", e)
+    return time.time()
+
+
 def main():
     log(f"制作端守护进程启动：{WORKER}，工作目录 {WORK}")
+    last_purge = 0
     while True:
         try:
             auto_confirm()
+            last_purge = chores(last_purge)
             job = db.claim(WORKER)
             if job: handle(job); continue
         except Exception as e:
