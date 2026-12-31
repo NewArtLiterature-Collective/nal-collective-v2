@@ -247,9 +247,7 @@ def auto_confirm():
 
 
 def chores(last):
-    """通知每次轮询都查（便宜）；清理和磁盘检查每小时一次。返回上次清理的时间。"""
-    try: housekeep.notify_all()
-    except Exception as e: log("发通知出错：", e)
+    """清理和磁盘检查每小时一次。返回上次清理的时间。"""
     if time.time() - last < 3600: return last
     try: housekeep.purge_all(); housekeep.disk_check()
     except Exception as e: log("清理出错：", e)

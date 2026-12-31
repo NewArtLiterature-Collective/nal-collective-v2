@@ -1,26 +1,21 @@
-"""制作端的例行事务（2026-12-30）：发通知邮件、按版权声明清理文件。由 daemon.py 定时调用，也可单独跑：
-  python3 platform/housekeep.py            发通知 + 清理
-  python3 platform/housekeep.py --dry-run  只列出会做什么，不发信、不删除
-
-通知（每种每单只发一次，记在 anim_orders.notified）：
-  待审核（每轮一次）、审核截止前 4 小时提醒、已完成、待补差价、到期前 14 天提醒；
-  管理员：制作暂停（同一错误只发一次，重新排队后再出错会再发）、交付后需抽查。
+"""制作端的例行事务（2026-12-30）：按版权声明清理文件。由 daemon.py 每小时调用一次，也可单独跑：
+  python3 platform/housekeep.py            清理
+  python3 platform/housekeep.py --dry-run  只列出会删什么，不删除
+（不发邮件：待审核、已完成、待补差价、快到期的提醒，由网站在用户登录后显示，见 nal-web/src/AnimNotices.jsx。）
 清理（记在 anim_orders.purged；版权声明第七条）：
   成片完成 30 天后：删服务器工作目录（中间文件、书页副本）和私有桶里的审核数据；
   到期（完成后 6 个月）：删私有桶里这一单的全部文件（书页、成片、样片），订单改为已过期；
   下单后 30 天仍未付款：删上传的书页，订单改为已取消。
 """
-import datetime, hashlib, os, shutil, sys
+import datetime, os, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import db, notify, store
+import db, store
 
 WORK = os.environ.get("ANIM_WORK_ROOT", "/work")       # 与 daemon.py 相同
 KEEP_DAYS = 182
 TMP_DAYS = 30            # 中间文件：交付后 30 日内删除
 UNPAID_DAYS = 30
-REMIND_HOURS = 4
-WARN_DAYS = 14
 
 
 def now(): return datetime.datetime.now(datetime.timezone.utc)
@@ -35,44 +30,6 @@ def mark(o, field, key, dry):
     d = dict(o.get(field) or {}); d[key] = iso(now())
     if not dry: db.update_order(o["id"], **{field: d})
     o[field] = d
-
-
-def notify_all(dry=False):
-    admins = os.environ.get("ADMIN_EMAIL", "")
-    for o in db.orders_where(status="in.(awaiting_confirm,delivered,awaiting_balance,failed)"):
-        sent = o.get("notified") or {}
-        st = o["status"]; rnd = o.get("review_round") or 0
-        todo = []
-        if st == "awaiting_confirm":
-            if f"review_r{rnd}" not in sent: todo.append(("user", "review", f"review_r{rnd}"))
-            dl = parse(o.get("confirm_deadline"))
-            if dl and dl - now() < datetime.timedelta(hours=REMIND_HOURS) and dl > now() and f"review_r{rnd}_remind" not in sent \
-                    and f"review_r{rnd}" in sent:
-                todo.append(("user", "review_remind", f"review_r{rnd}_remind"))
-        elif st == "delivered":
-            if "delivered" not in sent: todo.append(("user", "delivered", "delivered"))
-            ex = parse(o.get("expires_at"))
-            if ex and now() < ex < now() + datetime.timedelta(days=WARN_DAYS) and "expiry_warn" not in sent:
-                todo.append(("user", "expiry_warn", "expiry_warn"))
-            if (o.get("progress") or {}).get("warnings") and "admin_warn" not in sent and admins:
-                todo.append(("admin", "warn", "admin_warn"))
-        elif st == "awaiting_balance":
-            if "balance" not in sent: todo.append(("user", "balance", "balance"))
-            if (o.get("progress") or {}).get("warnings") and "admin_warn" not in sent and admins:
-                todo.append(("admin", "warn", "admin_warn"))
-        elif st == "failed" and admins:
-            key = "admin_failed:" + hashlib.md5((o.get("error") or "").encode()).hexdigest()[:8]   # 同一错误只发一次
-            if key not in sent: todo.append(("admin", "failed", key))
-        for who, kind, key in todo:
-            if who == "user":
-                subj, body, btn = notify.to_user(o, kind); to = o.get("user_email")
-            else:
-                subj, body, btn = notify.to_admin(o, kind, "\n".join((o.get("progress") or {}).get("warnings") or []))
-                to = admins
-            log(("（演练）" if dry else "") + f"通知 {o['order_no']} {kind} → {to}")
-            if dry: continue
-            if notify.send(to, subj, body, btn) or not notify.configured():
-                mark(o, "notified", key, dry)      # 没配发信服务时也记下，免得配好后把旧通知一股脑补发
 
 
 def purge_all(dry=False):
@@ -109,21 +66,15 @@ def purge_all(dry=False):
 
 
 def disk_check():
-    """工作目录所在磁盘剩余不足 15% 时提醒管理员（服务器只有 40 GB）。"""
+    """工作目录所在磁盘剩余不足 15% 时在日志里提醒（服务器只有 40 GB）。"""
     try:
         du = shutil.disk_usage(WORK); free = du.free / du.total
-        stamp = os.path.join(WORK, ".disk_warned")
-        if free < 0.15 and not (os.path.exists(stamp) and datetime.datetime.now().timestamp() - os.path.getmtime(stamp) < 86400):
-            open(stamp, "w").close()                      # 一天最多提醒一次
-            log(f"磁盘剩余 {free:.0%}")
-            admins = os.environ.get("ADMIN_EMAIL", "")
-            if admins: notify.send(admins, "[绘本动画] 制作服务器磁盘快满了",
-                                   [f"剩余 {du.free / 2**30:.1f} GB（{free:.0%}）。请清理 /srv/anim/work 下已交付的订单目录。"])
-            return free
+        if free < 0.15: log(f"⚠️ 磁盘剩余 {du.free / 2**30:.1f} GB（{free:.0%}），请清理 /srv/anim/work 下已交付的订单目录")
+        return free
     except Exception as e: log("磁盘检查失败：", e)
     return None
 
 
 if __name__ == "__main__":
     dry = "--dry-run" in sys.argv
-    notify_all(dry); purge_all(dry); disk_check()
+    purge_all(dry); disk_check()

@@ -5,6 +5,7 @@ import { usePayment } from './hooks/usePayment';
 import { useEvaluation } from './hooks/useEvaluation';
 import { API_BASE } from './config';
 import logo from './assets/nal_logo.png';
+import AnimNotices from './AnimNotices';
 
 // 🚨 提交格式硬约束：全站仅接受 JPG/PNG（与后端 PIL 管线及 OSS 安全策略对齐）
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png'];
@@ -833,6 +834,7 @@ export default function Dashboard({ session }) {
       </aside>
 
       <main style={styles.main}>
+        <AnimNotices compact />
         <div style={styles.header}>
           <h2 style={{ margin: '0', fontSize: '20px', color: '#111827', fontWeight: 'bold' }}>
             {activeTab === 'contest' && '🏆 参赛作品与进度'}

@@ -4,6 +4,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { animSettings, animQuote, myOrders, orderDetail, payOrder, payBalance, confirmOrder, createOrder } from './animApi';
+import AnimNotices from './AnimNotices';
+import { markSeen } from './animNoticeUtil';
 import { TERMS, TERMS_TITLE, TERMS_INTRO, TERMS_VERSION } from './animTerms';
 import './animation.css';
 
@@ -52,6 +54,7 @@ export default function Animation() {
         {openId
           ? <OrderView id={openId} onBack={() => { setSp({}); load(); }} />
           : <>
+              <AnimNotices orders={orders} />
               <NewOrder cfg={cfg} />
               <OrderList orders={orders} onOpen={(id) => setSp({ order: id })} />
             </>}
@@ -296,6 +299,7 @@ function OrderView({ id, onBack }) {
     return () => clearInterval(t);
   }, [id, status]);
   const reload = () => orderDetail(id).then(setO).catch(e => setErr(e.message));
+  useEffect(() => { if (status === 'delivered') markSeen(id); }, [id, status]);    // 看过成片就不再提醒"已完成"
   if (err) return <div className="panel"><div className="alert">{err}</div><button className="btn quiet" onClick={onBack}>返回列表</button></div>;
   if (!o) return <div className="panel mute">正在读取订单…</div>;
   const go = async (fn) => { try { window.location.href = (await fn(o.id)).url; } catch (e) { setErr(e.message); } };
