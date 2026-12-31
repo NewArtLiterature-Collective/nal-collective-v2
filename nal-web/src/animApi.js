@@ -26,7 +26,7 @@ export const myOrders = async () => req('/orders', { headers: await auth() });
 export const orderDetail = async (id) => req(`/orders/${id}`, { headers: await auth() });
 export const payOrder = async (id) => req(`/orders/${id}/pay`, await json({}));
 export const payBalance = async (id) => req(`/orders/${id}/balance`, await json({}));
-export const confirmOrder = async (id, notes) => req(`/orders/${id}/confirm`, await json(notes ? { notes } : {}));
+export const confirmOrder = async (id, notes, revert = false) => req(`/orders/${id}/confirm`, await json(revert ? { revert: true } : notes ? { notes } : {}));
 
 export async function createOrder({ title, mode, engine, langs, files, agree, narration = 'book', texts = [], hd = false }) {
   const fd = new FormData();
