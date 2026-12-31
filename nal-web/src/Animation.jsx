@@ -310,7 +310,9 @@ function OrderView({ id, onBack }) {
   if (err) return <div className="panel"><div className="alert">{err}</div><button className="btn quiet" onClick={onBack}>返回列表</button></div>;
   if (!o) return <div className="panel mute">正在读取订单…</div>;
   const go = async (fn) => { try { window.location.href = (await fn(o.id)).url; } catch (e) { setErr(e.message); } };
-  const at = TRACK.findIndex(t => t.st.includes(o.status));
+  // 暂停（failed）停在哪一步：还没确认过审核的，是停在"分镜与配音"；确认过的，停在"生成视频"
+  const at = o.status === 'failed' ? (o.confirmed_at ? TRACK.findIndex(t => t.key === 'make') : 1)
+    : TRACK.findIndex(t => t.st.includes(o.status));
   const waiting = ['awaiting_confirm', 'awaiting_balance', 'pending_payment', 'failed'].includes(o.status);
   const done = o.status === 'delivered';
   return (

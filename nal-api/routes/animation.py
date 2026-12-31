@@ -244,7 +244,7 @@ def _own(order_id: str, user) -> dict:
 
 def _public(o: dict) -> dict:
     keep = ("id", "order_no", "title", "pages", "mode", "engine", "langs", "quote", "estimate_cny", "actual_cny", "paid_cny",
-            "status", "review_round", "confirm_deadline", "progress", "created_at", "paid_at", "delivered_at", "expires_at")
+            "status", "review_round", "confirm_deadline", "confirmed_at", "progress", "created_at", "paid_at", "delivered_at", "expires_at")
     d = {k: o.get(k) for k in keep}
     d["status_text"] = STATUS_TEXT.get(o["status"], o["status"])
     return d
