@@ -21,6 +21,12 @@ import argparse, base64, glob, html, json, os, subprocess, sys, tempfile, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import qc
 
+LANG_NAME = {"zh": "中文", "en": "英文", "fr": "法文", "es": "西班牙文"}
+def shown_langs():
+    """审核页列哪些语言：中文（旁白底稿）+ 订单选的外文（环境变量 LANGS，命令行默认中英）。"""
+    ls = [l for l in os.environ.get("LANGS", "zh,en").split(",") if l in LANG_NAME and l != "zh"]
+    return ["zh"] + ls
+
 p = qc.p
 HOURS = float(os.environ.get("CONFIRM_HOURS", "24"))
 STAGES_REVISE2 = "images qcimages audio custreview"
@@ -117,11 +123,11 @@ def page(book):
         pg_no = j.get("page") or next((x.get("page") for x in plan.get("images", []) if x["id"] == img_id), "")
         narr = ""
         for fno, ln in by_shot.get(sid, []):
+            ls = shown_langs()
             narr += (f"<div class='line'><div class='lno'>旁白 {fno}</div>"
-                     f"<div>中文：{html.escape(ln.get('zh', ''))} {audio_tag(book, fno, 'zh')}</div>"
-                     f"<div>英文：{html.escape(ln.get('en', ''))} {audio_tag(book, fno, 'en')}</div>"
-                     f"<textarea data-line='{fno}' data-lang='zh' placeholder='中文旁白要改成（不改就空着）'></textarea>"
-                     f"<textarea data-line='{fno}' data-lang='en' placeholder='英文旁白要改成（不改就空着）'></textarea></div>")
+                     + "".join(f"<div>{LANG_NAME[l]}：{html.escape(ln.get(l, ''))} {audio_tag(book, fno, l)}</div>" for l in ls)
+                     + "".join(f"<textarea data-line='{fno}' data-lang='{l}' placeholder='{LANG_NAME[l]}旁白要改成（不改就空着）'></textarea>" for l in ls)
+                     + "</div>")
         narr = narr or "<div class='miss'>这个镜头没有旁白</div>"
         figs = (f"<figure>{img_tag(orig, 420)}<figcaption>{'原页面（本模式镜头固定，只让画中人物动）' if mode1 else '原页面（红框为这个镜头取用的范围）'}</figcaption></figure>"
                 + ("" if mode1 else f"<figure>{img_tag(edited, 420)}<figcaption>改图：视频的第一个画面</figcaption></figure>"))
@@ -219,8 +225,8 @@ def export(book, dst_dir):
             "orig": save_img(orig, f"o_{sid}.jpg"),
             "edited": None if mode1 else save_img(edited, f"e_{sid}.jpg"),
             "action_zh": j.get("action_zh") or j["prompt"],
-            "lines": [{"file_no": fno, "zh": ln.get("zh", ""), "en": ln.get("en", ""),
-                       "audio": {"zh": save_audio(fno, "zh"), "en": save_audio(fno, "en")}}
+            "lines": [{"file_no": fno, **{l: ln.get(l, "") for l in shown_langs()},
+                       "audio": {l: save_audio(fno, l) for l in shown_langs()}}
                       for fno, ln in by_shot.get(sid, [])],
             "bridge": (br.get("action_zh") or br["prompt"]) if br else None})
     data = {"round": st.get("round", 0), "final_round": st.get("round", 0) >= 1, "deadline": st.get("deadline"),
@@ -258,9 +264,13 @@ def apply_notes(book, plan, notes):
     for fno, d in notes.get("lines", {}).items():
         hit = [ln for k, ln in enumerate(narr["lines"], 1) if str(ln.get("file_no", k)) == str(fno)]
         if not hit: sys.exit(f"没有第 {fno} 句旁白")
-        for lang, txt in d.items():
-            if lang not in ("zh", "en") or not txt.strip(): continue
-            hit[0][lang] = txt.strip(); changed.append(f"旁白 {fno}（{lang}）：{txt.strip()}")
+        edits = {l: t.strip() for l, t in d.items() if l in LANG_NAME and (t or "").strip()}
+        if "zh" in edits:          # 改了中文、没改的外文：清掉，translate.py 按新中文重译
+            for l in shown_langs():
+                if l != "zh" and l not in edits: hit[0][l] = ""; edits[l] = None
+        for lang, txt in edits.items():
+            if txt is None: changed.append(f"旁白 {fno}（{lang}）：按新中文重译")
+            else: hit[0][lang] = txt; changed.append(f"旁白 {fno}（{lang}）：{txt}")
             for s in ("_cn", ""):
                 for f in glob.glob(p(f"out_audio_{book}{s}", "voice", f"*_{lang}", f"{int(fno):02d}_*.wav")): os.remove(f)
     json.dump(plan, open(plan_f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

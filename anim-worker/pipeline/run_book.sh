@@ -39,7 +39,8 @@ WORKERS="${WORKERS:-$([ "$ENGINE" = foreign ] && echo 4 || echo 2)}"     # 百�
 HAS_VKEY="${VIDEO_DASHSCOPE_API_KEY:-}"
 [ -z "$HAS_VKEY" ] && [ -f "$ENV_FILE" ] && HAS_VKEY="$({ grep -E '^VIDEO_DASHSCOPE_API_KEY=.+' "$ENV_FILE" || true; } | head -1)"
 VWORKERS="${VIDEO_WORKERS:-$([ -n "$HAS_VKEY" ] && echo 4 || echo "$WORKERS")}"
-OUT_LANGS="${LANGS:-zh,en}"; OUT_LANGS="${OUT_LANGS//,/ }"    # 合成、样片只做订单选的语言（平台传 LANGS；命令行默认中英）
+LANGS_CSV="${LANGS:-zh,en}"; OUT_LANGS="${LANGS_CSV//,/ }"   # 订单选的语言（平台传 LANGS；命令行默认中英）：译文、配音、合成、样片只做这几种
+export LANGS="$LANGS_CSV"                                       # cust_review 审核页也只列这几种
 I2V="python3 $HERE/run_i2v.py --pilot $PLAN --engine $ENGINE --image-engine $IMAGE_ENGINE $ENVARG"
 i2v() {          # 按阶段选并发：clips / bridges 走视频账号
   local w="$WORKERS"
@@ -114,8 +115,9 @@ for S in $STAGES; do
     picks)   python3 "$HERE/steps.py" picks "$BOOK" --kind clip ;;
     bridges) gen_all bridges ;;
     bpicks)  python3 "$HERE/steps.py" picks "$BOOK" --kind bridge ;;
-    audio)   python3 "$HERE/run_audio.py" --script "narration_${BOOK}.json" --voices soft_female --foreign-voices deep_male \
-               --langs zh,en --tts-engine "$TTS_ENGINE" $ENVARG ;;
+    audio)   python3 "$HERE/translate.py" "$BOOK" --langs "$LANGS_CSV"        # 补齐订单所选外文的译文（英、法、西）
+             python3 "$HERE/run_audio.py" --script "narration_${BOOK}.json" --voices soft_female --foreign-voices deep_male \
+               --langs "$LANGS_CSV" --tts-engine "$TTS_ENGINE" $ENVARG ;;
     compose)
       export BOOK TTS="$TTS_ENGINE"
       mkdir -p "seg_${BOOK}"

@@ -16,7 +16,7 @@ const ENGINES = {
   foreign: { name: '国外', desc: '按画风自动选用 Gemini 或阿里云模型' },
   domestic: { name: '国内', desc: '只用阿里云模型，不使用境外模型' },
 };
-const LANG = { zh: '中文', en: '英文' };
+const LANG = { zh: '中文', en: '英文', fr: '法文', es: '西班牙文' };
 const NARR = {
   book: { name: '朗读书中文字', desc: '按书上印的文字配旁白' },
   ai: { name: 'AI 看图编写', desc: '按画面写旁白，审核时可以修改' },
@@ -406,14 +406,16 @@ function Review({ o, onDone }) {
               {s.lines.map(ln => (
                 <div key={ln.file_no} className="line-item">
                   <div className="lno">旁白 {ln.file_no}</div>
-                  <div>{ln.zh}</div>
-                  {ln.audio?.zh && <audio src={ln.audio.zh} controls preload="none" />}
-                  <div className="mute">{ln.en}</div>
-                  {ln.audio?.en && <audio src={ln.audio.en} controls preload="none" />}
-                  {!finalRound && <>
-                    <textarea className="note" placeholder="中文旁白改成…" value={notes.lines[ln.file_no]?.zh || ''} onChange={e => setLine(ln.file_no, 'zh', e.target.value)} />
-                    <textarea className="note" placeholder="英文旁白改成…" value={notes.lines[ln.file_no]?.en || ''} onChange={e => setLine(ln.file_no, 'en', e.target.value)} />
-                  </>}
+                  {Object.keys(LANG).filter(l => l in ln).map((l, i) => (
+                    <div key={l}>
+                      <div className={i ? 'mute' : ''}>{i > 0 && <span className="small">{LANG[l]}：</span>}{ln[l]}</div>
+                      {ln.audio?.[l] && <audio src={ln.audio[l]} controls preload="none" />}
+                    </div>
+                  ))}
+                  {!finalRound && Object.keys(LANG).filter(l => l in ln).map(l => (
+                    <textarea key={l} className="note" placeholder={`${LANG[l]}旁白改成…${l === 'zh' ? '（改了中文、没改的外文会按新中文重译）' : ''}`}
+                      value={notes.lines[ln.file_no]?.[l] || ''} onChange={e => setLine(ln.file_no, l, e.target.value)} />
+                  ))}
                 </div>
               ))}
               {!s.lines.length && <div className="small mute">这个镜头没有旁白。</div>}

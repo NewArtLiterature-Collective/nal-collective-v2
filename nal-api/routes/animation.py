@@ -33,7 +33,7 @@ router = APIRouter()
 MAX_PAGES = 30
 MAX_PAGE_BYTES = 10 * 1024 * 1024
 MAX_TOTAL_BYTES = 120 * 1024 * 1024
-LANGS = {"zh": "中文", "en": "英文"}
+LANGS = {"zh": "中文", "en": "英文", "fr": "法文", "es": "西班牙文"}
 KEEP_DAYS = 182
 STATUS_TEXT = {
     "pending_payment": "待充值", "queued": "排队中", "preparing": "出分镜、改图与旁白", "awaiting_confirm": "待您审核",
@@ -73,7 +73,7 @@ def _check_params(mode: int, engine: str, langs: list):
     if mode not in (1, 2): raise HTTPException(400, "模式只能是 1 或 2")
     if engine not in ("foreign", "domestic"): raise HTTPException(400, "主镜头模式只能是国外或国内")
     if not langs or any(l not in LANGS for l in langs) or len(set(langs)) != len(langs):
-        raise HTTPException(400, "语言只能选中文、英文")
+        raise HTTPException(400, "语言只能选中文、英文、法文、西班牙文")
 
 
 def _check_narration(narration: str, texts, pages: int) -> list:
@@ -305,7 +305,7 @@ async def confirm_order(order_id: str, payload: dict, authorization: str = Heade
     notes = payload.get("notes") or {}
     shots = {k: {kk: str(vv).strip()[:300] for kk, vv in (v or {}).items() if kk in ("image", "action") and str(vv).strip()}
              for k, v in (notes.get("shots") or {}).items()}
-    lines = {str(k): {kk: str(vv).strip()[:500] for kk, vv in (v or {}).items() if kk in ("zh", "en") and str(vv).strip()}
+    lines = {str(k): {kk: str(vv).strip()[:500] for kk, vv in (v or {}).items() if kk in LANGS and str(vv).strip()}
              for k, v in (notes.get("lines") or {}).items()}
     shots = {k: v for k, v in shots.items() if v}; lines = {k: v for k, v in lines.items() if v}
     now = datetime.now(timezone.utc).isoformat()

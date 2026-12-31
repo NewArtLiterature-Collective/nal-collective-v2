@@ -38,7 +38,7 @@ def run(cmd, wd, book, engine, extra_env=None):
 
 
 def run_book(wd, book, engine, stages=(), langs=None):
-    """langs：订单选的语言，合成、样片只做这几种（旁白稿和审核页仍出中英两种）。"""
+    """langs：订单选的语言（handle 已写进环境变量 LANGS，这里可再显式指定）。"""
     return run(["bash", f"{APP}/pipeline/run_book.sh", book, *stages], wd, book, engine,
                {"LANGS": ",".join(langs)} if langs else None)
 
@@ -214,6 +214,7 @@ def handle(job):
     if not o: db.finish_job(job["id"], "failed", "订单不存在"); return
     book = o["order_no"]; wd = os.path.join(WORK, book); os.makedirs(wd, exist_ok=True)
     open(os.path.join(wd, ".platform"), "w").write(o["id"])          # 标记网站订单：命令行的超时脚本跳过它
+    os.environ["LANGS"] = ",".join(o.get("langs") or ["zh"])         # 订单语言：译文、配音、审核页、合成都只做这几种（一次只做一单）
     log(f"任务 {job['id']} {job['kind']} 订单 {book}（{o['title']}）")
     prog = Progress(o["id"], wd, book, o["mode"], "make" if job["kind"] == "produce" else "prep"); prog.start()
     try:
