@@ -300,6 +300,7 @@ def run(kind, book):
     say(f"{kind} 质检完成：需重做 {len(redo)} 个{('（' + ','.join(redo) + '）') if redo else ''}；质检累计约 {usd:.2f} 美元")
     for a in admin: say("  需管理员处理：", a)
     jsave(p(f"qc_admin_{book}_{kind}.json"), admin)     # 制作端把它带到管理台（需抽查）
+    return redo
 
 
 if __name__ == "__main__":

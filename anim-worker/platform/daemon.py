@@ -55,6 +55,8 @@ PHASES = {   # 订单页"当前步骤"清单：审核前一段、确认后一段
     (2, "make"): "clips qcclips picks bridges qcbridges bpicks compose preview",
     (1, "prep"): "sbreview engine prep audio custreview",
     (1, "make"): "clips qcclips composite picks compose preview",
+    (3, "prep"): "engine images qcimages audio custreview",
+    (3, "make"): "clips qcclips picks bridges qcbridges bpicks compose preview",
 }
 DONE_RE = re.compile(r"^\[[\d:]+\] (\S+?)(?:/\w+)? .*?(完成 →|改图完成|图片完成|已存在，跳过|图片已存在|通过（|否决（|复核完|失败)", re.M)
 
@@ -157,7 +159,8 @@ def do_prepare(o, job, wd, book):
             if os.path.exists(os.path.join(sb, f)): shutil.copy(os.path.join(sb, f), os.path.join(wd, f))
         tl = os.path.join(wd, "pages", "text.json")
         if os.path.exists(tl): shutil.copy(tl, os.path.join(sb, "text.json"))
-    code = run_book(wd, book, o["engine"])
+    # 审核前的任务只跑到审核页为止：即使审核状态被误标成已确认，也不会接着生成视频（2026-12-31《十一的城市》）
+    code = run_book(wd, book, o["engine"], PHASES[(o["mode"], "prep")].split())
     if code != 0: raise RuntimeError(f"流水线出错（退出码 {code}），详见 run.log")
     code, status, _ = cust(wd, book, "status", book)
     if status != "waiting":
