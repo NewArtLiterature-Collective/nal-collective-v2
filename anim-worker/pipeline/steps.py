@@ -12,7 +12,7 @@ import argparse, json, os, subprocess, sys
 WORK = os.environ.get("ANIM_WORK") or os.getcwd()
 from engines import ORDER, order_of   # 逐级补拍的顺序（2026-12-28），可被 plan["engine_order"] 改写
 VETO = 3
-SLOW = float(os.environ.get("QC_SLOW", "8"))     # 与 qc.py 一致：运动量低于它算动作偏小
+SLOW = float(os.environ.get("QC_SLOW", "1.5"))   # 与 qc.py 一致：运动量低于它算动作偏小
 
 
 def p(*a): return os.path.join(WORK, *a)
@@ -67,7 +67,7 @@ def picks(book, kind):
         have = [m for m in order if os.path.exists(os.path.join(out, f"{sid}_{m}.mp4"))]
         if not have: admin.append(f"{sid}：没有生成好的版本"); continue
         ok = [m for m in have if qc.get(sid, {}).get(m, 0) < VETO]
-        mv = lambda m: det.get(f"{sid}/{m}", {}).get("motion")
+        mv = lambda m: det.get(f"{sid}/{m}", {}).get("motion") if det.get(f"{sid}/{m}", {}).get("motion_v") == 2 else None   # 只认新测法
         if ok:
             res[sid] = ok[0]
             m0 = mv(ok[0])          # 首选的合格版本动作偏小，另一合格版本明显更生动：换用（2026-12-31 静止镜头太多）

@@ -42,7 +42,7 @@ def main():
         for eng, f in vers:
             mv = qc.motion(f); fr = frames_of(f)
             table.append((sid, NAMES.get(eng, eng), mv, len(fr) / FPS))
-            tiles.append((f"{sid}  {NAMES.get(eng, eng)}  motion {mv:.1f}", fr))
+            tiles.append((f"{sid}  {NAMES.get(eng, eng)}  motion {mv:.2f}", fr))
         rows.append(tiles)
         print(f"{sid}：" + "  ".join(f"{t[0].split('  ', 1)[1]}" for t in tiles))
     if not rows: sys.exit("没有可对比的视频")
@@ -64,7 +64,7 @@ def main():
         for _ in range(FPS // 2): p.stdin.write(np.zeros((TH, TW * cols, 3), np.uint8).tobytes())   # 镜头之间半秒黑场
     p.stdin.close(); p.wait()
     print("\n镜头   引擎        运动量   时长")
-    for sid, eng, mv, dur in table: print(f"{sid:6s} {eng:10s} {mv:6.1f}  {dur:5.1f}s")
+    for sid, eng, mv, dur in table: print(f"{sid:6s} {eng:10s} {mv:6.2f}  {dur:5.1f}s")
     print(f"\n对比视频：{out}")
 
 
