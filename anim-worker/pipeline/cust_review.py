@@ -16,7 +16,7 @@ python3 cust_review.py export_dir <书> <文件夹>       导出网站订单页�
   {"shots": {"V12a": {"image": "落下的是鸟屎，不是树叶", "action": "…"}},
    "lines": {"18": {"zh": "新的中文旁白", "en": "New English line"}}}
 """
-import argparse, base64, glob, html, json, os, re, subprocess, sys, tempfile, time
+import argparse, base64, glob, html, json, os, re, shutil, subprocess, sys, tempfile, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import qc
@@ -325,7 +325,37 @@ def apply_notes(book, plan, notes):
     return changed
 
 
-def confirm(book, notes_file, auto=False):
+# ------------------------------------------------------------------ 修改前的版本：提交修改意见前整份存起来，第二轮可选"按修改前的版本制作"
+def snap_dir(book): return p(f"before_r1_{book}")
+
+
+def snapshot(book, plan):
+    """存下修改前会被改动的东西：plan、旁白稿、质检记录、改图、录音。"""
+    d = snap_dir(book); shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+    for f in (f"{book}_plan.json", f"narration_{book}.json", f"qc_{book}.json", f"qc_{book}_detail.json"):
+        if os.path.exists(p(f)): shutil.copy2(p(f), os.path.join(d, f))
+    img = p(plan["out_dir"], "images")
+    if os.path.isdir(img): shutil.copytree(img, os.path.join(d, "images"))
+    for s in ("_cn", ""):
+        v = p(f"out_audio_{book}{s}", "voice")
+        if os.path.isdir(v): shutil.copytree(v, os.path.join(d, f"voice{s or '_'}"))
+
+
+def restore(book):
+    d = snap_dir(book)
+    if not os.path.isdir(d): sys.exit("没有修改前的版本可以恢复")
+    for f in os.listdir(d):
+        if f.endswith(".json"): shutil.copy2(os.path.join(d, f), p(f))
+    plan = qc.load_plan(book)
+    if os.path.isdir(os.path.join(d, "images")):
+        img = p(plan["out_dir"], "images"); shutil.rmtree(img, ignore_errors=True); shutil.copytree(os.path.join(d, "images"), img)
+    for s in ("_cn", ""):
+        src = os.path.join(d, f"voice{s or '_'}")
+        if os.path.isdir(src):
+            v = p(f"out_audio_{book}{s}", "voice"); shutil.rmtree(v, ignore_errors=True); shutil.copytree(src, v)
+
+
+def confirm(book, notes_file, auto=False, revert=False):
     import fcntl
     lock = open(p(f".lock_{book}"), "w")
     try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -339,7 +369,15 @@ def confirm(book, notes_file, auto=False):
     if has and time.strftime("%Y-%m-%d %H:%M:%S") > st.get("deadline", "9"):
         sys.exit("已超过确认时限，不能再修改")
     plan = qc.load_plan(book)
+    if revert:                                       # 第二轮：不用修改后的版本，按修改前的版本制作
+        if st["round"] < 1: sys.exit("还没有修改过，直接确认即可")
+        restore(book)
+        st.update(status="confirmed", confirmed=now(), auto=False, reverted=True)
+        st["history"].append({"at": now(), "event": "用户选择按修改前的版本制作"})
+        save_state(book, st)
+        print("已恢复修改前的版本，开始生成视频", file=sys.stderr); print(""); return
     if has:
+        snapshot(book, plan)
         changed = apply_notes(book, plan, notes)
         st.update(status="revising", round=st["round"] + 1)
         st["history"].append({"at": now(), "event": "用户提交修改意见", "changes": changed})
@@ -372,6 +410,7 @@ if __name__ == "__main__":
     ap.add_argument("cmd", choices=["page", "confirm", "status", "expire", "export_dir"]); ap.add_argument("book", nargs="?")
     ap.add_argument("dst", nargs="?", help="export_dir：导出到哪个文件夹")
     ap.add_argument("--notes", default=""); ap.add_argument("--auto", action="store_true", help="超时自动确认")
+    ap.add_argument("--revert", action="store_true", help="第二轮：按修改前的版本制作")
     a = ap.parse_args()
     if a.cmd == "expire": expire(a.book or "/work")
     elif not a.book: sys.exit("缺书名")
@@ -379,5 +418,5 @@ if __name__ == "__main__":
     elif a.cmd == "export_dir":
         if not a.dst: sys.exit("缺导出文件夹")
         export(a.book, a.dst)
-    elif a.cmd == "confirm": confirm(a.book, a.notes, auto=a.auto)
+    elif a.cmd == "confirm": confirm(a.book, a.notes, auto=a.auto, revert=a.revert)
     else: print(load_state(a.book)["status"])

@@ -182,7 +182,8 @@ def do_revise(o, job, wd, book):
 def do_produce(o, job, wd, book):
     code, status, _ = cust(wd, book, "status", book)
     if status == "waiting":
-        args = ["confirm", book] + (["--auto"] if (job.get("payload") or {}).get("auto") else [])
+        pl = job.get("payload") or {}
+        args = ["confirm", book] + (["--auto"] if pl.get("auto") else []) + (["--revert"] if pl.get("revert") else [])
         code, _, err = cust(wd, book, *args)
         if code != 0: raise RuntimeError(f"确认失败：{err[-300:]}")
     db.update_order(o["id"], status="producing", confirmed_at=o.get("confirmed_at") or now_iso(),

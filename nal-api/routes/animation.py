@@ -308,7 +308,8 @@ async def order_detail(order_id: str, request: Request, authorization: str = Hea
 # ---------------------------------------------------------------- 用户审核
 @router.post("/orders/{order_id}/confirm")
 async def confirm_order(order_id: str, payload: dict, authorization: str = Header(None)):
-    """payload：{} 全部确认；{"notes": {"shots": {...}, "lines": {...}}} 提交修改意见（只能一轮）。"""
+    """payload：{} 全部确认；{"notes": {"shots": {...}, "lines": {...}}} 提交修改意见（只能一轮）；
+    {"revert": true} 第二轮按修改前的版本制作。"""
     o = _own(order_id, _user(authorization))
     if o["status"] != "awaiting_confirm": raise HTTPException(400, "这张订单现在不在审核阶段")
     if o.get("confirm_deadline") and datetime.fromisoformat(o["confirm_deadline"].replace("Z", "+00:00")) < datetime.now(timezone.utc):
@@ -325,9 +326,11 @@ async def confirm_order(order_id: str, payload: dict, authorization: str = Heade
         supabase_admin.table("anim_orders").update({"status": "revising", "progress": {"note": "按修改意见重做", "at": now}}).eq("id", o["id"]).execute()
         supabase_admin.table("anim_jobs").insert({"order_id": o["id"], "kind": "revise", "payload": {"shots": shots, "lines": lines}}).execute()
         return {"ok": True, "status": "revising"}
+    revert = bool(payload.get("revert"))                     # 第二轮可选：按修改前的版本制作
+    if revert and (o.get("review_round") or 0) < 1: raise HTTPException(400, "还没有修改过，直接确认即可。")
     supabase_admin.table("anim_orders").update({"status": "producing", "confirmed_at": now,
-                                                "progress": {"note": "已确认，生成视频", "at": now}}).eq("id", o["id"]).execute()
-    supabase_admin.table("anim_jobs").insert({"order_id": o["id"], "kind": "produce"}).execute()
+                                                "progress": {"note": "按修改前的版本制作" if revert else "已确认，生成视频", "at": now}}).eq("id", o["id"]).execute()
+    supabase_admin.table("anim_jobs").insert({"order_id": o["id"], "kind": "produce", "payload": {"revert": True} if revert else {}}).execute()
     return {"ok": True, "status": "producing"}
 
 

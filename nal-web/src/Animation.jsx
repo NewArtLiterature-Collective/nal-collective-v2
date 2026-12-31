@@ -394,18 +394,25 @@ function Review({ o, onDone }) {
     try { await confirmOrder(o.id, withNotes ? notes : null); onDone(); }
     catch (e) { setMsg(e.message); setBusy(false); }
   };
+  const revert = async () => {
+    if (!window.confirm('将放弃这次修改，按修改前的版本（画面、动作、旁白）生成视频。确定吗？')) return;
+    setBusy(true); setMsg('');
+    try { await confirmOrder(o.id, null, true); onDone(); }
+    catch (e) { setMsg(e.message); setBusy(false); }
+  };
 
   return (
     <section className="panel">
       <div className="review-bar">
         <h3 style={{ margin: 0 }}>{finalRound ? '请确认修改后的版本' : '请逐个镜头审核'}</h3>
         <p className="small" style={{ marginTop: 4 }}>{finalRound
-          ? '这是按您的意见修改后的版本。只能修改一轮，这一次请直接确认。'
+          ? '这是按您的意见修改后的版本。只能修改一轮：满意请确认；如果修改后反而不如原来，可以选择按修改前的版本制作。'
           : '看画面有没有画错、动作对不对、旁白文字和读音对不对。要改的写在对应格子里，写清“应该是什么样”，例如“头发是灰色小发髻”；没问题就空着。只能修改一轮。'}</p>
         <div className="deadline">请在 {fmt(o.confirm_deadline)} 前确认，到时未确认将按现有内容继续制作。</div>
         <div className="actions">
-          <button className="btn green" disabled={busy} onClick={() => send(false)}>全部确认，开始生成视频</button>
+          <button className="btn green" disabled={busy} onClick={() => send(false)}>{finalRound ? '确认修改后的版本，开始生成视频' : '全部确认，开始生成视频'}</button>
           {!finalRound && <button className="btn seal" disabled={busy} onClick={() => send(true)}>提交修改意见{count ? `（${count} 条）` : ''}</button>}
+          {finalRound && <button className="btn quiet" disabled={busy} onClick={revert}>按修改前的版本制作</button>}
           {msg && <span className="small" style={{ color: 'var(--seal)' }}>{msg}</span>}
         </div>
       </div>
