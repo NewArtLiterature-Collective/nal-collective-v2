@@ -22,8 +22,8 @@ AUD = UP + f"/out_audio_{BOOK}"
 # 旁白默认用千问（2026-12-26 定），放在 out_audio_<BOOK>_cn；TTS=foreign 时改用 Gemini 旁白。配乐始终在 out_audio_<BOOK>/music
 TTS = os.environ.get("TTS", "domestic" if os.path.isdir(AUD + "_cn/voice") else "foreign")
 VROOT = AUD + "_cn" if TTS == "domestic" else AUD
-VOICE_DIR = {"zh": VROOT + "/voice/soft_female_zh", "en": VROOT + "/voice/deep_male_en"}
-TEMPO = {"zh": 0.92, "en": 1.0} if TTS == "domestic" else {"zh": 1.10, "en": 1.06}   # 千问中文偏快略放慢；Gemini 偏慢略加快（与《齐天小圣》两版一致）
+VOICE_DIR = {l: VROOT + ("/voice/soft_female_zh" if l == "zh" else f"/voice/deep_male_{l}") for l in ("zh", "en", "fr", "es")}
+TEMPO = {"zh": 0.92, "en": 1.0, "fr": 1.0, "es": 1.0} if TTS == "domestic" else {"zh": 1.10, "en": 1.06, "fr": 1.04, "es": 1.04}   # 千问中文偏快略放慢；Gemini 偏慢略加快（与《齐天小圣》两版一致）
 SEG = f"seg_{BOOK}"
 GAP, LEAD, PRELAP, SPILL, KMAX = 0.4, 0.3, 1.0, 2.0, 2.0
 MODE1 = PLAN.get("mode") == 1
@@ -198,7 +198,9 @@ def sub_layer(text, lang):
     rgb = comp[a0:a1, :, :3][..., ::-1].astype(np.float32); al = comp[a0:a1, :, 3:].astype(np.float32) / 255
     _cache[key] = (rgb, al, a0); return _cache[key]
 
-END_CARD = PLAN.get("end_card", {"zh": [PLAN.get("title", ""), "本片含 AI 生成内容"], "en": [PLAN.get("title", ""), "Contains AI-generated content"]})
+END_CARD = {"zh": [PLAN.get("title", ""), "本片含 AI 生成内容"], "en": [PLAN.get("title", ""), "Contains AI-generated content"],
+            "fr": [PLAN.get("title", ""), "Contient du contenu généré par IA"], "es": [PLAN.get("title", ""), "Contiene contenido generado por IA"],
+            **PLAN.get("end_card", {})}       # 译文由 translate.py 写进 plan.end_card
 def end_card(lang):
     im = Image.new("RGB", (W, H), (12, 10, 10)); d = ImageDraw.Draw(im)
     big = ImageFont.truetype(FONT, 72, index=2); small = ImageFont.truetype(FONT, 38, index=2)
