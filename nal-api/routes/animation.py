@@ -368,7 +368,7 @@ async def admin_orders(authorization: str = Header(None), status: Optional[str] 
     if status: q = q.eq("status", status)
     rows = q.execute().data or []
     return {"orders": [{**_public(o), "user_email": o.get("user_email"), "error": o.get("error"),
-                        "cost_cny": o.get("cost_cny"), "engine_note": o.get("engine_note"),
+                        "cost_cny": o.get("cost_cny"), "engine_note": o.get("engine_note"), "confirmed_at": o.get("confirmed_at"),
                         "narration": (o.get("voice") or {}).get("narration") or "book",
                         "narration_texts": (o.get("voice") or {}).get("texts"),
                         "auto_confirm": bool((o.get("voice") or {}).get("auto_confirm"))} for o in rows],
@@ -392,8 +392,12 @@ async def admin_requeue(order_id: str, payload: dict, authorization: str = Heade
     _admin(authorization)
     kind = payload.get("kind")
     if kind not in ("prepare", "produce"): raise HTTPException(400, "kind 只能是 prepare 或 produce")
+    if kind == "produce":
+        o = (supabase_admin.table("anim_orders").select("confirmed_at, voice").eq("id", order_id).limit(1).execute().data or [{}])[0]
+        if not o.get("confirmed_at") and not (o.get("voice") or {}).get("auto_confirm"):
+            raise HTTPException(400, "这张单用户还没审核确认过，不能直接生成视频，请用“重新排队：审核前”")
     st = "queued" if kind == "prepare" else "producing"
-    supabase_admin.table("anim_orders").update({"status": st, "error": None}).eq("id", order_id).execute()
+    supabase_admin.table("anim_orders").update({"status": st, "error": None, **({"confirmed_at": None} if kind == "prepare" else {})}).eq("id", order_id).execute()
     supabase_admin.table("anim_jobs").insert({"order_id": order_id, "kind": kind}).execute()
     return {"ok": True}
 
