@@ -91,7 +91,7 @@ qc_loop() {
 }
 
 for S in $STAGES; do
-  log "== $S（主镜头 $ENGINE，改图 $IMAGE_ENGINE，旁白 $TTS_ENGINE）"
+  log "== $S（主镜头 $ENGINE，改图 $IMAGE_ENGINE，旁白 $TTS_ENGINE，语言 $LANGS_CSV，${VIDEO_RES:-720p}）"
   case "$S" in
     sbreview) python3 "$HERE/sb_review.py" "$BOOK" ;;
     engine)  python3 "$HERE/pick_engine.py" "$BOOK" ;;     # 按画风推荐首选视频引擎，写进 plan 的 engine_order
