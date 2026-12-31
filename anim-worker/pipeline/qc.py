@@ -57,25 +57,35 @@ def frames_sheet(video, fps=2, cell=(320, 180), cols=4):
 
 
 # ---------------------------------------------------------------- 运动量
-STILL = float(os.environ.get("QC_STILL", "4"))    # 低于它判"几乎不动"，否决
-SLOW = float(os.environ.get("QC_SLOW", "8"))      # 低于它算"动作偏小"：选版本时，有明显更生动的合格版本就换用
+STILL = float(os.environ.get("QC_STILL", "0.8"))  # 低于它判"几乎不动"，否决
+SLOW = float(os.environ.get("QC_SLOW", "1.5"))    # 低于它算"动作偏小"：选版本时，有明显更生动的合格版本就换用
 
 
 def motion(video):
-    """每秒 4 帧、缩到 160×90 灰度，相邻两帧逐像素差的第 97 百分位，取中位数。
-    用高百分位而不是平均值：画面里小小的角色在动也能量出来，整页静止时只剩压缩噪声（≤3）。
-    《十一的城市》实测：完全不动 1–3，小鱼游动 8–10，正常的动作 15–50。"""
-    cap = cv2.VideoCapture(video); vf = cap.get(cv2.CAP_PROP_FPS) or 24; step = max(1, int(round(vf / 4)))
-    prev, vals, i = None, [], 0
+    """画面里东西自己动了多少（扣掉镜头整体的推拉摇移）。单位：缩到 320 宽时、相隔半秒两帧之间的像素位移。
+    做法：每隔 1/4 秒取一对相隔半秒的帧，算稠密光流，用 RANSAC 拟合整体的平移缩放旋转（镜头运动），
+    剩下的残差取第 97 百分位（画面里小小的角色在动也量得出来），各对取中位数。
+    2026-12-31 用《十一的城市》三家引擎对比校准：真正不动 0.07–0.33，静图推镜 0.4–0.65（不算动），
+    眨眼皱眉、裂纹蔓延这类细腻动作 2.0–3.0，正常动作 2–4。第一版用帧差，推镜会被算成"在动"、表情会被算成"不动"，已弃用。"""
+    cap = cv2.VideoCapture(video); vf = cap.get(cv2.CAP_PROP_FPS) or 24
+    frames = []
     while True:
         ok, f = cap.read()
         if not ok: break
-        if i % step == 0:
-            g = cv2.cvtColor(cv2.resize(f, (160, 90), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY).astype(np.float32)
-            if prev is not None: vals.append(float(np.percentile(np.abs(g - prev), 97)))
-            prev = g
-        i += 1
+        h, w = f.shape[:2]
+        frames.append(cv2.cvtColor(cv2.resize(f, (320, max(2, int(320 * h / w))), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY))
     cap.release()
+    gap, step = max(1, int(round(vf / 2))), max(1, int(round(vf / 4)))
+    if len(frames) <= gap: return 0.0
+    H, W = frames[0].shape
+    ys, xs = np.mgrid[4:H - 4:4, 4:W - 4:4]; ys, xs = ys.ravel(), xs.ravel()
+    pts = np.stack([xs, ys], 1).astype(np.float32); vals = []
+    for i in range(0, len(frames) - gap, step):
+        fl = cv2.calcOpticalFlowFarneback(frames[i], frames[i + gap], None, 0.5, 3, 15, 3, 5, 1.2, 0)
+        q = pts + fl[ys, xs]
+        M, _ = cv2.estimateAffinePartial2D(pts, q, method=cv2.RANSAC, ransacReprojThreshold=1.0)
+        pred = pts if M is None else pts @ M[:, :2].T + M[:, 2]
+        vals.append(float(np.percentile(np.linalg.norm(q - pred, axis=1), 97)))
     return float(np.median(vals)) if vals else 0.0
 
 
@@ -257,12 +267,15 @@ def run(kind, book, quiet=False):
             stamp = f"{os.path.getsize(f)}:{int(os.path.getmtime(f))}"
             key = f"{sid}/{m}"
             if det.get(key, {}).get("stamp") == stamp:                     # 查过且文件没变
-                if kind != "clips" or "motion" in det[key]: continue
-                mv = motion(f); det[key]["motion"] = round(mv, 1)          # 运动量检查上线前查过的：只补量运动量，不再送模型
-                if mv >= STILL: continue
-                det[key].update(max_severity=3, by="运动量检查",
-                                defects=[{"severity": 3, "desc": f"画面几乎不动（运动量 {mv:.1f}，低于 {STILL:g}）"}])
-                res.setdefault(sid, {})[m] = 3; say(f"{key} 否决（画面几乎不动，运动量 {mv:.1f}）"); continue
+                if kind != "clips" or det[key].get("motion_v") == 2: continue
+                # 运动量检查（或第一版测法）之前查过的：用现在的测法补量一次
+                mv = motion(f); old_by = det[key].get("by"); det[key].update(motion=round(mv, 2), motion_v=2)
+                if mv < STILL:
+                    det[key].update(max_severity=3, by="运动量检查",
+                                    defects=[{"severity": 3, "desc": f"画面几乎不动（运动量 {mv:.2f}，低于 {STILL:g}）"}])
+                    res.setdefault(sid, {})[m] = 3; say(f"{key} 否决（画面几乎不动，运动量 {mv:.2f}）"); continue
+                if old_by != "运动量检查": continue                        # 模型查过、动得也够：结论不变
+                say(f"{key} 第一版测法误判为不动（现为 {mv:.2f}），重新送模型质检")   # 往下走，当场送模型
             try:
                 if kind == "images" and plan.get("mode") == 3:       # 模式三：参考素材重新构图
                     refs = [cv2.imread(src_of(r, plan)) for r in job["inputs"]]; new = cv2.imread(f)
@@ -274,11 +287,11 @@ def run(kind, book, quiet=False):
                 elif kind == "clips":
                     mv = motion(f)
                     if mv < STILL:
-                        verdict, who = {"max_severity": 3, "defects": [{"severity": 3, "desc": f"画面几乎不动（运动量 {mv:.1f}，低于 {STILL:g}）"}]}, "运动量检查"
+                        verdict, who = {"max_severity": 3, "defects": [{"severity": 3, "desc": f"画面几乎不动（运动量 {mv:.2f}，低于 {STILL:g}）"}]}, "运动量检查"
                     else:
                         first = cv2.imread(src_of(job["first"], plan))
                         verdict, who = inspect([jpeg_b64(first), jpeg_b64(frames_sheet(f))], P_CLIP.format(prompt=job["prompt"]), usage)
-                    verdict = {**verdict, "motion": round(mv, 1)}
+                    verdict = {**verdict, "motion": round(mv, 2), "motion_v": 2}
                 else:
                     a = cv2.imread(src_of(job["first"], plan)); b = cv2.imread(src_of(job["last"], plan))
                     verdict, who = inspect([jpeg_b64(a), jpeg_b64(b), jpeg_b64(frames_sheet(f))], P_BRIDGE.format(prompt=job["prompt"]), usage)
