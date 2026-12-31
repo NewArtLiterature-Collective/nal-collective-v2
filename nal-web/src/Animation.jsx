@@ -113,7 +113,16 @@ function NewOrder({ cfg }) {
     window.addEventListener('dragover', stop); window.addEventListener('drop', stop);
     return () => { window.removeEventListener('dragover', stop); window.removeEventListener('drop', stop); };
   }, []);
-  const toggleLang = (l) => setLangs(ls => ls.includes(l) ? (ls.length > 1 ? ls.filter(x => x !== l) : ls) : [...ls, l]);
+  const [langTouched, setLangTouched] = useState(false);
+  // 2026-12-31：默认勾着中文，用户点"法文"以为是换成法文，结果下成了中、法两版（多收一种语言费）。
+  // 现在第一次点别的语言是"换成"它；之后再点才是加选。下方写明一共出几个版本。
+  const toggleLang = (l) => {
+    setLangs(ls => {
+      if (!langTouched && ls.length === 1 && ls[0] === 'zh' && l !== 'zh') return [l];
+      return ls.includes(l) ? (ls.length > 1 ? ls.filter(x => x !== l) : ls) : [...ls, l];
+    });
+    setLangTouched(true);
+  };
   const missing = !title.trim() ? '请填写书名' : !nPages ? '请选择书页'
     : narration === 'user' && !textList.some(Boolean) ? '请至少为一页填写旁白' : !agree ? '请阅读并勾选授权承诺' : '';
   const ready = cfg?.accepting && !missing && !busy;
@@ -220,13 +229,17 @@ function NewOrder({ cfg }) {
             )}
             {narration !== 'none' ? (
               <>
-                <div className="subhead">旁白语言（第一种含在起步价里，可多选）</div>
+                <div className="subhead">旁白语言（每种语言出一个版本；第一种含在起步价里，多一种另收费）</div>
                 <div className="langs">
                   {Object.entries(cfg?.langs || LANG).map(([k, v]) => (
                     <label key={k} className={`choice ${langs.includes(k) ? 'on' : ''}`}>
                       <input type="checkbox" checked={langs.includes(k)} onChange={() => toggleLang(k)} /><b>{v}</b>
                     </label>
                   ))}
+                </div>
+                <div className={`small ${langs.length > 1 ? 'note-box' : 'mute'}`} style={{ marginTop: 6 }}>
+                  将做 {langs.length} 个版本：{langs.map(l => (cfg?.langs || LANG)[l]).join('、')}
+                  {langs.length > 1 && q?.per_lang ? `（多 ${langs.length - 1} 种语言，另收 ¥${(langs.length - 1) * q.per_lang}）。只要一种的话，把不要的取消勾选。` : '。'}
                 </div>
               </>
             ) : <p className="small mute" style={{ marginTop: 8 }}>不要旁白时只出一个版本，不收语言费。</p>}
@@ -465,12 +478,14 @@ function Review({ o, onDone }) {
                   <div className="lno">{ln.caption ? `画面文字 ${ln.file_no}（显示在画面下方，不配音）` : `旁白 ${ln.file_no}`}</div>
                   {Object.keys(LANG).filter(l => l in ln).map((l, i) => (
                     <div key={l}>
-                      <div className={i ? 'mute' : ''}>{i > 0 && <span className="small">{LANG[l]}：</span>}{ln[l]}</div>
+                      <div className={i || (l === 'zh' && !o.langs.includes('zh')) ? 'mute' : ''}>
+                        {l === 'zh' && !o.langs.includes('zh') ? <span className="small">中文底稿（供参考，不配音、不出片）：</span> : i > 0 && <span className="small">{LANG[l]}：</span>}{ln[l]}
+                      </div>
                       {ln.audio?.[l] && <audio src={ln.audio[l]} controls preload="none" />}
                     </div>
                   ))}
                   {!finalRound && Object.keys(LANG).filter(l => l in ln).map(l => (
-                    <textarea key={l} className="note" placeholder={l === 'zh' ? (ln.caption ? '这段文字怎么改：直接写新句子，或写要求，如“把外婆改成奶奶”' : '中文旁白怎么改：直接写新句子，或写要求，如“把外婆改成奶奶”（会全片统一改）；没改的外文按新中文重译') : `${LANG[l]}${ln.caption ? '文字' : '旁白'}怎么改：直接写新句子，或写修改要求`}
+                    <textarea key={l} className="note" placeholder={l === 'zh' ? (ln.caption ? '这段文字怎么改：直接写新句子，或写要求，如“把外婆改成奶奶”' : (o.langs.includes('zh') ? '中文旁白怎么改' : '中文底稿怎么改') + '：直接写新句子，或写要求，如“把外婆改成奶奶”（会全片统一改）；没改的外文按新中文重译') : `${LANG[l]}${ln.caption ? '文字' : '旁白'}怎么改：直接写新句子，或写修改要求`}
                       value={notes.lines[ln.file_no]?.[l] || ''} onChange={e => setLine(ln.file_no, l, e.target.value)} />
                   ))}
                 </div>
