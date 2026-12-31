@@ -5,7 +5,7 @@ order: 1
 language: zh
 title:
   zh: 新大众文艺语境下中国儿童文学的现代性困境及其突围
-  en: The Modernity Predicament of Chinese Children’s Literature in the Context of New Mass Literature and Art and Its Paths of Transcendence
+  en: The Modernity Predicament of Chinese Children’s Literature in the Context of New Mass Literature and Art and Paths to Overcoming It
 authors:
 - name_zh: 洪晨莹
   name_en: Chenying Hong
@@ -17,7 +17,7 @@ accepted: '2026-07-29'
 published: '2026-12-11'
 abstract:
   zh: 新大众文艺的勃兴带来了文艺主体、媒介形态与接受方式的深刻变革，为中国儿童文学注入了全民参与和跨媒介互动的活力。然而，在平台资本、算法逻辑与工具理性的隐性规训下，儿童文学“社会现代性”与“审美现代性”发生严重失衡。其突围路径在于将悬浮的理论话语重新锚定于中国儿童文学的文学史地标与扎实的文本内部，在跨媒介狂欢中确立文字本身不可化约的美学尊严，将“大众参与”从盲目的数据狂欢转化为具有反思能力的文化共建，由此在“儿童本位”与“大众化”的百年对话中，构建一种具有历史韧性与可持续精神厚度的儿童文学生态。
-  en: The rise of New Mass Literature and Art has brought profound changes to the subjects of literary creation, to media forms and to modes of reception, injecting into Chinese children’s literature a vitality characterized by mass participation and cross-media interaction. Under the implicit discipline of platform capital, algorithmic logic and instrumental rationality, however, a severe imbalance has emerged between the “social modernity” and the “aesthetic modernity” of children’s literature. The way out of this predicament lies in re-anchoring a free-floating theoretical discourse in the landmarks of Chinese children’s literary history and in close engagement with texts; in reaffirming the irreducible aesthetic dignity of the written word amid the carnival of cross-media expression; and in transforming “mass participation” from a blind carnival of data into a reflexive project of cultural co-construction. In this way, within the century-long dialogue between “child-orientation” and “popularization,” an ecology of children’s literature can be built that possesses both historical resilience and lasting spiritual depth.
+  en: The rise of New Mass Literature and Art has brought profound changes to the subjects of literary creation, to media forms and to modes of reception, injecting into Chinese children’s literature a vitality characterized by mass participation and cross-media interaction. Under the implicit discipline of platform capital, algorithmic logic and instrumental rationality, however, a severe imbalance has emerged between “social modernity” and “aesthetic modernity” in children’s literature. The way out of this predicament lies in grounding a free-floating theoretical discourse in Chinese children’s literary history and in close engagement with texts; in reaffirming the irreducible aesthetic dignity of the written word amid the carnival of cross-media expression; and in transforming “mass participation” from a blind carnival of data into a reflective project of cultural co-construction. In this way, within the century-long dialogue between “child-orientation” and “popularization,” an ecology of children’s literature with both historical resilience and lasting spiritual depth can be fostered.
 keywords:
   zh:
   - 新大众文艺
@@ -65,25 +65,25 @@ works_cited:
 - Zhu Ziqiang 朱自强. *Ertong wenxue lun* 儿童文学论 [*On Children’s Literature*]. Zhongguo Haiyang Daxue Chubanshe, 2005.
 works_cited_en:
 - 'Călinescu, Matei. *Xiandaixing de wufu miankong: xiandai zhuyi, xianfengpai, tuifei, meisu yishu, houxiandai zhuyi* [*Five Faces of Modernity: Modernism, Avant-Garde, Decadence, Kitsch, Postmodernism*]. Translated by Gu Aibin and Li Ruihua, Yilin Chubanshe, 2015.'
-- 'Hall, S. “Encoding/Decoding.” *Culture, Media, Language: Working Papers in Cultural Studies, 1972-79*, edited by S. Hall et al., Hutchinson, 1980.'
+- 'Hall, Stuart. “Encoding/Decoding.” *Culture, Media, Language: Working Papers in Cultural Studies, 1972–79*, edited by Stuart Hall et al., Hutchinson, 1980, pp. 128–38.'
 - Han, Byung-Chul. *Mei de jiushu* [*Saving Beauty*]. Translated by Guan Yuhong, Zhongxin Chubanshe, 2019.
 - 'He Shaojun. “Dazhong wenyi de jieruxing—cong Yan’an shiqi de yangge wu dao xin shidai de guangchang wu [The Interventionist Character of Mass Art: From the Yangge Dance of the Yan’an Period to the Square Dancing of the New Era].” *Wenyi zhengming*, no. 6, 2025.'
 - Hu Lina. *Dazhong chuanmei shiyu xia Zhongguo dangdai ertong wenxue zhuanxing yanjiu* [*The Transformation of Contemporary Chinese Children’s Literature from the Perspective of Mass Media*]. Zhongguo Shehui Kexue Chubanshe, 2012.
-- Ji Zhongyang. “Xin dazhong wenyi de sanchong jiazhi jiqi shixian [The Threefold Value of New Mass Literature and Art and Its Realization].” 29 Apr. 2026, https://www.nopss.gov.cn/n1/2026/0429/c461624-40711170.html. Accessed 31 May 2026.
+- Ji Zhongyang. “Xin dazhong wenyi de sanchong jiazhi jiqi shixian [The Threefold Value of New Mass Literature and Art and Its Realization].” *Guangming ribao*, 29 Apr. 2026. *Quanguo zhexue shehui kexue gongzuo bangongshi*, https://www.nopss.gov.cn/n1/2026/0429/c461624-40711170.html. Accessed 31 May 2026.
 - Jiang Xinyan, and Fan Yugang. “Xin dazhong wenyi de xianshi kunjing yu weilai zouxiang [The Present Predicament and Future Direction of New Mass Literature and Art].” *Hebei daxue xuebao (zhexue shehui kexue ban)*, vol. 51, no. 3, 2026, pp. 32–43.
+- 'Jin Xin. “Zhongguo wangmin guimo da 11.25 yi ren: hulianwang pujilü da 80.1% [China’s Internet Users Reach 1.125 Billion, with an Internet Penetration Rate of 80.1%].” *Renmin ribao haiwai ban*, 6 Feb. 2026, p. 1. *Renminwang*, https://paper.people.com.cn/rmrbhwb/pc/content/202602/06/content_30138774.html. Accessed 31 May 2026.'
 - Kuhn, Thomas S. *Kexue geming de jiegou* [*The Structure of Scientific Revolutions*]. Translated by Jin Lunwu and Hu Xinhe, Beijing Daxue Chubanshe, 2003.
-- Li Lifang. “Xin shidai ertong wenxue de renminxing [The People-Centred Character of Children’s Literature in the New Era].” 7 June 2024, https://www.chinawriter.com.cn/n1/2024/0607/c404072-40252600.html. Accessed 31 May 2026.
+- Li Lifang. “Xin shidai ertong wenxue de renminxing [The People-Centred Character of Children’s Literature in the New Era].” *Zhongguo zuojia wang*, 7 June 2024, https://www.chinawriter.com.cn/n1/2024/0607/c404072-40252600.html. Accessed 31 May 2026.
 - Li Shulei. “Jifa quan minzu wenhua chuangxin chuangzao huoli [Stimulating the Cultural Innovation and Creativity of the Whole Nation].” *Renmin ribao*, 7 Nov. 2025, p. 6.
-- 'Li Yangquan. “Cong shenmei xing dao jiaowang xing: shejiao meiti yujing xia wenyi piping de fanshi biange [From the Aesthetic to the Communicative: The Paradigm Shift of Literary and Art Criticism in the Context of Social Media].” *Shehui kexue jikan*, no. 2, 2023, pp. 176–179.'
-- 'Linell, P. “Discourse across Boundaries: On Recontextualizations and the Blending of Voices in Professional Discourse.” *Text & Talk*, vol. 18, no. 2, 1998, pp. 143–158.'
+- 'Li Yangquan. “Cong shenmei xing dao jiaowang xing: shejiao meiti yujing xia wenyi piping de fanshi biange [From the Aesthetic to the Communicative: The Paradigm Shift of Literary and Art Criticism in the Context of Social Media].” *Shehui kexue jikan*, no. 2, 2023, pp. 176–79.'
+- 'Linell, Per. “Discourse across Boundaries: On Recontextualizations and the Blending of Voices in Professional Discourse.” *Text & Talk*, vol. 18, no. 2, 1998, pp. 143–58.'
 - Liu Daxian. “Xin dazhong wenyi de renzhi zhuanxing yu fangfa biange lungang [An Outline of the Cognitive Transformation and Methodological Change of New Mass Literature and Art].” *Wenyi zhengming*, no. 6, 2025.
 - Liu Jiangwei, and Zhu Yan. “Xin dazhong wenyi xin zai nali [What Is New about New Mass Literature and Art].” *Guangming ribao*, 15 Jan. 2025, p. 13.
 - Luo Chonghong. *Jindai yilai Zhongguo ‘dazhong’ huayu de shengcheng yu liubian* [*The Formation and Evolution of the Discourse of ‘the Masses’ in Modern China*]. Shehui Kexue Wenxian Chubanshe, 2019.
 - 'Qu Qiubai. *Qu Qiubai wenji wenxue bian: di 1 juan* [*Collected Works of Qu Qiubai: Literature, Vol. 1*]. Renmin Wenxue Chubanshe, 1985.'
-- Renminwang. “Zhongguo wangmin guimo da 11.25 yi ren hulianwang pujilü da 80.1% [China’s Internet Users Reach 1.125 Billion, with an Internet Penetration Rate of 80.1%].” 5 Feb. 2026, https://paper.people.com.cn/rmrbhwb/pc/content/202602/06/content_30138774.html. Accessed 25 Mar. 2026.
-- 'Shifman, L. “Memes in a Digital World: Reconciling with a Conceptual Troublemaker.” *Journal of Computer-Mediated Communication*, vol. 18, no. 3, 2013, pp. 362–377.'
+- 'Shifman, Limor. “Memes in a Digital World: Reconciling with a Conceptual Troublemaker.” *Journal of Computer-Mediated Communication*, vol. 18, no. 3, 2013, pp. 362–77.'
 - Todorov, Tzvetan, editor. *Esu xingshi zhuyi lunwenxuan* [*Selected Essays of Russian Formalism*]. Translated by Cai Hongbin, Zhongguo Shehui Kexue Chubanshe, 1989.
-- Wang Xiaohui. “Xin dazhong wenyi langchao zhong Zhongguo kehuan wenxue de xianshi kunjing yu weilai zouxiang [The Present Predicament and Future Direction of Chinese Science Fiction amid the Wave of New Mass Literature and Art].” *Shehui kexuejia*, no. 3, 2026, pp. 160–165.
+- Wang Xiaohui. “Xin dazhong wenyi langchao zhong Zhongguo kehuan wenxue de xianshi kunjing yu weilai zouxiang [The Present Predicament and Future Direction of Chinese Science Fiction amid the Wave of New Mass Literature and Art].” *Shehui kexuejia*, no. 3, 2026, pp. 160–65.
 - 'Wang Yusu. “Xin meijie xin jingyan: shilun xin dazhong wenyi de fanchou yu tezheng [New Media, New Experience: On the Scope and Characteristics of New Mass Literature and Art].” *Wenyi zhengming*, no. 7, 2025, pp. 30–39.'
 - Wen Zhenting. *Wenyi dazhonghua wenti taolun ziliao* [*Materials from the Debate on the Popularization of Literature and Art*]. Shanghai Wenyi Chubanshe, 1987.
 - Xu Miaomiao. “Xin dazhong wenyi de laiyuan yu qulu [The Origins and Future of New Mass Literature and Art].” *Dangdai zuojia pinglun*, no. 5, 2025.
