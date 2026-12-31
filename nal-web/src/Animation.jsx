@@ -15,8 +15,8 @@ const MODES = {
   1: { name: '模式一 · 让原画动起来', desc: '一页一个镜头，镜头不动，只让画中人物动' },
 };
 const ENGINES = {
-  foreign: { name: '国外', desc: '按画风自动选用 Gemini 或阿里云模型' },
-  domestic: { name: '国内', desc: '只用阿里云模型，不使用境外模型' },
+  foreign: { name: '国外', desc: '效果最好：动作生动，最守原画。按画风自动选用 Gemini 或阿里云模型' },
+  domestic: { name: '国内', desc: '作品不出境，只用阿里云模型。适合画面简洁、以光影和氛围为主的书' },
 };
 const LANG = { zh: '中文', en: '英文', fr: '法文', es: '西班牙文' };
 const NARR = {
@@ -175,6 +175,12 @@ function NewOrder({ cfg }) {
                 </label>
               ))}
             </div>
+            {engine === 'domestic' && (    // 2026-12-31《十一的城市》三家对比：国产视频模型在复杂画面上动作偏小或多画东西
+              <div className="small note-box">
+                国内模型在角色多、画面密、动作细的页面上，常会动作偏小，或多画出原书没有的东西，成片效果明显不如“国外”。
+                这类书建议选“国外”；必须不出境时再选“国内”。
+              </div>
+            )}
             {hdPrice && <>
               <div className="subhead">画质</div>
               <div className="choices">
