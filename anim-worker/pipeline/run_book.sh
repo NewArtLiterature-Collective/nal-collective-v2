@@ -34,8 +34,19 @@ if [ "$MODE" = 1 ]; then DEFAULT="sbreview engine prep audio custreview clips qc
 else DEFAULT="sbreview engine crops images qcimages audio custreview clips qcclips picks bridges qcbridges bpicks compose review preview"; fi
 STAGES="${*:-$DEFAULT}"
 log() { echo "[$(date +%H:%M:%S)] $*"; }
-WORKERS="${WORKERS:-$([ "$ENGINE" = foreign ] && echo 4 || echo 2)}"     # 百炼个人账号并发低，国内、择优默认 2 路
-I2V="python3 $HERE/run_i2v.py --pilot $PLAN --engine $ENGINE --image-engine $IMAGE_ENGINE --workers $WORKERS $ENVARG"
+WORKERS="${WORKERS:-$([ "$ENGINE" = foreign ] && echo 4 || echo 2)}"     # 百炼个人账号并发低，国内改图等默认 2 路
+# 视频单独配了账号（国际站新加坡企业账号，HappyWan、Wan 各 5 并发）时，主镜头、过渡用 4 路；否则同上
+HAS_VKEY="${VIDEO_DASHSCOPE_API_KEY:-}"
+[ -z "$HAS_VKEY" ] && [ -f "$ENV_FILE" ] && HAS_VKEY="$({ grep -E '^VIDEO_DASHSCOPE_API_KEY=.+' "$ENV_FILE" || true; } | head -1)"
+VWORKERS="${VIDEO_WORKERS:-$([ -n "$HAS_VKEY" ] && echo 4 || echo "$WORKERS")}"
+LANGS_CSV="${LANGS:-zh,en}"; OUT_LANGS="${LANGS_CSV//,/ }"   # 订单选的语言（平台传 LANGS；命令行默认中英）：译文、配音、合成、样片只做这几种
+export LANGS="$LANGS_CSV"                                       # cust_review 审核页也只列这几种
+I2V="python3 $HERE/run_i2v.py --pilot $PLAN --engine $ENGINE --image-engine $IMAGE_ENGINE $ENVARG"
+i2v() {          # 按阶段选并发：clips / bridges 走视频账号
+  local w="$WORKERS"
+  case " $* " in *" --stage clips "*|*" --stage bridges "*) w="$VWORKERS" ;; esac
+  $I2V --workers "$w" "$@"
+}
 
 # 让 plan 里的 engine 与本次一致（steps.py 选版本时按它取固定顺序）
 python3 - "$PLAN" "$ENGINE" <<'EOF'
@@ -48,7 +59,7 @@ EOF
 gen_all() {
   local stage="$1"
   for round in 1 2 3; do
-    $I2V --stage "$stage" || true
+    i2v --stage "$stage" || true
     local miss; miss="$(python3 "$HERE/steps.py" missing "$BOOK" --what "$stage")"
     [ -z "$miss" ] && return 0
     log "  还缺：$miss，60 秒后补跑（第 $round 轮）"; sleep 60
@@ -66,11 +77,11 @@ qc_loop() {
     log "  第 $round 轮重做/补拍：$redo"
     if [[ "$redo" == *:* ]]; then                 # 视频：按要补拍的引擎分组，逐家补拍
       for m in gemini hwan wan; do
-        local ids; ids="$(echo "$redo" | tr ',' '\n' | grep ":$m\$" | cut -d: -f1 | paste -sd, -)"
-        [ -n "$ids" ] && $I2V --stage "$stage" --shots "$ids" --models "$m"
+        local ids; ids="$(echo "$redo" | tr ',' '\n' | { grep ":$m\$" || true; } | cut -d: -f1 | paste -sd, -)"   # 没有这家时 grep 退出码 1，pipefail 下会让整个流水线退出
+        if [ -n "$ids" ]; then i2v --stage "$stage" --shots "$ids" --models "$m"; fi
       done
     else
-      $I2V --stage "$stage" --shots "$redo"
+      i2v --stage "$stage" --shots "$redo"
     fi
   done
 }
@@ -104,12 +115,13 @@ for S in $STAGES; do
     picks)   python3 "$HERE/steps.py" picks "$BOOK" --kind clip ;;
     bridges) gen_all bridges ;;
     bpicks)  python3 "$HERE/steps.py" picks "$BOOK" --kind bridge ;;
-    audio)   python3 "$HERE/run_audio.py" --script "narration_${BOOK}.json" --voices soft_female --foreign-voices deep_male \
-               --langs zh,en --tts-engine "$TTS_ENGINE" $ENVARG ;;
+    audio)   python3 "$HERE/translate.py" "$BOOK" --langs "$LANGS_CSV"        # 补齐订单所选外文的译文（英、法、西）
+             python3 "$HERE/run_audio.py" --script "narration_${BOOK}.json" --voices soft_female --foreign-voices deep_male \
+               --langs "$LANGS_CSV" --tts-engine "$TTS_ENGINE" $ENVARG ;;
     compose)
       export BOOK TTS="$TTS_ENGINE"
       mkdir -p "seg_${BOOK}"
-      for L in zh en; do
+      for L in $OUT_LANGS; do
         python3 "$HERE/compose_book.py" $L --audio > "seg_${BOOK}/log_audio_$L.txt" 2>&1
         for i in 0 2 4 6; do      # 2 核：每次并行两段
           python3 "$HERE/compose_book.py" $L --part $i 8 > "seg_${BOOK}/log_p${i}_$L.txt" 2>&1 &
@@ -121,7 +133,7 @@ for S in $STAGES; do
         CONTENT_ID="${CONTENT_ID:-${BOOK}}_$L" bash "$HERE/finalize_web.sh" "seg_${BOOK}/$L" "final/${BOOK}_$L.mp4"
       done ;;
     review)  python3 "$HERE/review.py" "$BOOK" ;;       # 管理员审核页 final/review_<书>.html
-    preview) for L in zh en; do bash "$HERE/preview.sh" "final/${BOOK}_$L.mp4" "final/preview_${BOOK}_$L.mp4"; done ;;
+    preview) for L in $OUT_LANGS; do bash "$HERE/preview.sh" "final/${BOOK}_$L.mp4" "final/preview_${BOOK}_$L.mp4"; done ;;
     *) echo "未知阶段 $S"; exit 1 ;;
   esac
 done

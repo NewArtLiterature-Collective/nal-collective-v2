@@ -33,6 +33,14 @@ ASK = """你是绘本动画的分镜复核员。附图是绘本原书的一页�
  "action_zh": {"V12a": "…"}}
 没有错时 issues 为空数组。"""
 
+# 旁白来源不是"朗读书中文字"时，第 4 项改按下面核对（narration_<书>.json 的 source，下单时选）
+SOURCE_NOTE = {
+    "ai": "\n注意：本书旁白是按画面新编的，不取书上印的字。第 4 项改为：只查旁白与画面、情节是否相符，"
+          "有没有说出画面里没有的东西；不要求与页面文字一致，也不要把旁白改成书上的字。",
+    "user": "\n注意：本书旁白由用户提供，必须一字不改。第 4 项不做，不要报 kind=line 的问题。",
+    "none": "\n注意：本书不要旁白，第 4 项不做。",
+}
+
 
 def call(page_img, text):
     return call_multi([{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": page_img}}], text)
@@ -99,8 +107,8 @@ def main(book):
             shots.append({"shot": sid, "image": im["prompt"] if im else None, "clip": c["prompt"],
                           "lines": [{"file_no": ln.get("file_no", k), "zh": ln.get("zh"), "en": ln.get("en")}
                                     for k, ln in enumerate(narr["lines"], 1) if ln.get("shot") == sid]})
-        extra = ""
-        if text_layer:
+        extra = SOURCE_NOTE.get(narr.get("source", "book"), "")
+        if text_layer and narr.get("source", "book") == "book":
             stem = os.path.splitext(os.path.basename(pg))[0]
             t = text_layer.get(stem) if isinstance(text_layer, dict) else None
             if t: extra = "\n页面印刷文字（文字层）：" + json.dumps(t, ensure_ascii=False)
@@ -128,6 +136,7 @@ def main(book):
                 ln = next((ln for k, ln in enumerate(narr["lines"], 1) if str(ln.get("file_no", k)) == str(it.get("file_no"))), None)
                 lang = it.get("lang", "zh")
                 if not ln or lang not in ("zh", "en"): continue
+                if narr.get("source") == "user" and lang == "zh": continue      # 用户提供的中文旁白一字不改
                 old = ln.get(lang); ln[lang] = new
             else: continue
             log["changes"].append({"shot": sid, "kind": kind, "problem": it.get("problem", ""), "old": old, "new": new,

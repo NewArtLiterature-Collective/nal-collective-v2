@@ -37,8 +37,10 @@ def run(cmd, wd, book, engine, extra_env=None):
         return subprocess.call(cmd, cwd=wd, env=env, stdout=f, stderr=subprocess.STDOUT)
 
 
-def run_book(wd, book, engine, stages=()):
-    return run(["bash", f"{APP}/pipeline/run_book.sh", book, *stages], wd, book, engine)
+def run_book(wd, book, engine, stages=(), langs=None):
+    """langs：订单选的语言（handle 已写进环境变量 LANGS，这里可再显式指定）。"""
+    return run(["bash", f"{APP}/pipeline/run_book.sh", book, *stages], wd, book, engine,
+               {"LANGS": ",".join(langs)} if langs else None)
 
 
 def cust(wd, book, *args):
@@ -140,8 +142,15 @@ def do_prepare(o, job, wd, book):
     sb = os.path.join(wd, f"sb_{book}")
     if not os.path.exists(os.path.join(sb, f"{book}_plan.json")):
         set_progress(o["id"], "自动分镜")
+        voice = o.get("voice") or {}
+        narration = voice.get("narration") or "book"             # 下单时选的旁白来源
+        extra = ["--narration", narration]
+        if narration == "user":
+            tf = os.path.join(wd, "user_texts.json")
+            json.dump(voice.get("texts") or [], open(tf, "w", encoding="utf-8"), ensure_ascii=False)
+            extra += ["--texts", tf]
         code = run([sys.executable, f"{APP}/storyboard.py", "--pages", os.path.join(wd, "pages"), "--out", sb,
-                    "--name", book, "--mode", str(o["mode"])], wd, book, o["engine"])
+                    "--name", book, "--mode", str(o["mode"])] + extra, wd, book, o["engine"])
         if code != 0 or not os.path.exists(os.path.join(sb, f"{book}_plan.json")):
             raise RuntimeError("自动分镜失败，详见 run.log")
         for f in (f"{book}_plan.json", f"narration_{book}.json", f"{book}_crops.json", f"{book}_m1.json"):
@@ -175,9 +184,9 @@ def do_produce(o, job, wd, book):
         if code != 0: raise RuntimeError(f"确认失败：{err[-300:]}")
     db.update_order(o["id"], status="producing", confirmed_at=o.get("confirmed_at") or now_iso(),
                     progress={"note": "生成视频", "at": now_iso()})
-    code = run_book(wd, book, o["engine"])
-    if code != 0: raise RuntimeError(f"制作出错（退出码 {code}），详见 run.log")
     langs = o.get("langs") or ["zh"]
+    code = run_book(wd, book, o["engine"], langs=langs)
+    if code != 0: raise RuntimeError(f"制作出错（退出码 {code}），详见 run.log")
     outputs = {"final": {}, "preview": {}}
     for L in langs:
         f, pv = os.path.join(wd, "final", f"{book}_{L}.mp4"), os.path.join(wd, "final", f"preview_{book}_{L}.mp4")
@@ -205,6 +214,7 @@ def handle(job):
     if not o: db.finish_job(job["id"], "failed", "订单不存在"); return
     book = o["order_no"]; wd = os.path.join(WORK, book); os.makedirs(wd, exist_ok=True)
     open(os.path.join(wd, ".platform"), "w").write(o["id"])          # 标记网站订单：命令行的超时脚本跳过它
+    os.environ["LANGS"] = ",".join(o.get("langs") or ["zh"])         # 订单语言：译文、配音、审核页、合成都只做这几种（一次只做一单）
     log(f"任务 {job['id']} {job['kind']} 订单 {book}（{o['title']}）")
     prog = Progress(o["id"], wd, book, o["mode"], "make" if job["kind"] == "produce" else "prep"); prog.start()
     try:

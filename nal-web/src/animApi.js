@@ -28,11 +28,12 @@ export const payOrder = async (id) => req(`/orders/${id}/pay`, await json({}));
 export const payBalance = async (id) => req(`/orders/${id}/balance`, await json({}));
 export const confirmOrder = async (id, notes) => req(`/orders/${id}/confirm`, await json(notes ? { notes } : {}));
 
-export async function createOrder({ title, mode, engine, langs, files, agree }) {
+export async function createOrder({ title, mode, engine, langs, files, agree, narration = 'book', texts = [] }) {
   const fd = new FormData();
   fd.append('title', title); fd.append('mode', String(mode)); fd.append('engine', engine);
   fd.append('langs', langs.join(',')); fd.append('agree', agree ? 'true' : 'false');
-  files.forEach(f => fd.append('files', f, f.name));
+  fd.append('narration', narration); fd.append('texts', JSON.stringify(narration === 'user' ? texts : []));
+  files.forEach(f => fd.append('files', f, f.name));          // 顺序即页序（已按文件名排好），逐页旁白稿按这个顺序对应
   return req('/orders', { method: 'POST', headers: await auth(), body: fd });
 }
 
