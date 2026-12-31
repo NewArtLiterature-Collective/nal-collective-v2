@@ -173,6 +173,9 @@ def do_revise(o, job, wd, book):
     if code != 0: raise RuntimeError(f"修改意见没能应用：{err[-300:]}")
     code = run_book(wd, book, o["engine"], stages.split())
     if code != 0: raise RuntimeError(f"重做出错（退出码 {code}），详见 run.log")
+    code, status, _ = cust(wd, book, "status", book)
+    if status != "waiting":         # 重做的改图仍未过质检时流水线停在改图，不能把有问题的图发给用户
+        raise RuntimeError("重做的改图质检未过，等管理员处理（review 页 + anim.ps1 fix）")
     publish_review(o, wd, book)
 
 
@@ -198,12 +201,17 @@ def do_produce(o, job, wd, book):
         txt = open(os.path.join(wd, "run.log"), encoding="utf-8", errors="replace").read()
         m = re.findall(r"总计\s+([\d.]+)\s*元", txt); cost = float(m[-1]) if m else None
     except Exception: pass
+    warn = []                                                    # 质检交给管理员的（各版都被否决、暂用最轻的）：成片照交，管理台标出来抽查
+    for k in ("clips", "bridges"):
+        try: warn += json.load(open(os.path.join(wd, f"qc_admin_{book}_{k}.json"), encoding="utf-8"))
+        except Exception: pass
     actual = o.get("actual_cny") or o["estimate_cny"]           # 实际价格：默认等于预估，管理员可在后台改
     done = now_iso(); exp = now_iso(datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=KEEP_DAYS))
     st = "delivered" if (o.get("paid_cny") or 0) >= actual else "awaiting_balance"
     db.update_order(o["id"], status=st, outputs=outputs, actual_cny=actual, cost_cny=cost,
                     delivered_at=done if st == "delivered" else None, expires_at=exp if st == "delivered" else None,
-                    progress={"note": "已完成" if st == "delivered" else "待补差价", "at": done}, error=None)
+                    progress={"note": "已完成" if st == "delivered" else "待补差价", "at": done,
+                              **({"warnings": warn} if warn else {})}, error=None)
 
 
 HANDLERS = {"prepare": do_prepare, "revise": do_revise, "produce": do_produce}
@@ -215,6 +223,7 @@ def handle(job):
     book = o["order_no"]; wd = os.path.join(WORK, book); os.makedirs(wd, exist_ok=True)
     open(os.path.join(wd, ".platform"), "w").write(o["id"])          # 标记网站订单：命令行的超时脚本跳过它
     os.environ["LANGS"] = ",".join(o.get("langs") or ["zh"])         # 订单语言：译文、配音、审核页、合成都只做这几种（一次只做一单）
+    os.environ["VIDEO_RES"] = "1080p" if (o.get("quote") or {}).get("hd") else "720p"   # 高清版：视频与成片 1080p
     log(f"任务 {job['id']} {job['kind']} 订单 {book}（{o['title']}）")
     prog = Progress(o["id"], wd, book, o["mode"], "make" if job["kind"] == "produce" else "prep"); prog.start()
     try:

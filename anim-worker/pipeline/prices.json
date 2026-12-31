@@ -35,7 +35,8 @@
   "model": "gemini-omni-1.2-flash",
   "usd_per_second_720p": 0.07,
   "usd_per_second_1080p": 0.104,
-  "source": "aistudio.google.com/docs/pricing，2026-12-24 核对"
+  "source": "aistudio.google.com/docs/pricing，2026-12-24 核对",
+  "note_1080p": "1080p 为上采样，约 0.104 美元/秒（按输出 token 计，2026-12-30 查）"
  },
  "image_edit": {
   "model": "gemini-nano-banana-3",
