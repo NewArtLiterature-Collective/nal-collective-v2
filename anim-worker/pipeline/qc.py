@@ -177,6 +177,25 @@ def src_of(ref, plan):
     return None
 
 
+def pad_to_169(src, dst, W=2048, H=1152):
+    """原图（裁图）等比放进 16:9：四周底色均匀时用底色补边，否则用同一张图放大模糊作底。返回用的哪种。"""
+    im = cv2.imread(src)
+    if im is None: raise RuntimeError(f"读不到原图 {src}")
+    h, w = im.shape[:2]; k = min(W / w, H / h)
+    fg = cv2.resize(im, (max(1, int(w * k)), max(1, int(h * k))), interpolation=cv2.INTER_LANCZOS4 if k > 1 else cv2.INTER_AREA)
+    b = max(2, int(min(h, w) * 0.03))
+    edge = np.concatenate([im[:b].reshape(-1, 3), im[-b:].reshape(-1, 3), im[:, :b].reshape(-1, 3), im[:, -b:].reshape(-1, 3)])
+    if edge.std(axis=0).max() < 14:
+        bg = np.full((H, W, 3), np.median(edge, axis=0), np.uint8); how = "补底色"
+    else:
+        kk = max(W / w, H / h); big = cv2.resize(im, (int(w * kk) + 1, int(h * kk) + 1))
+        y0, x0 = (big.shape[0] - H) // 2, (big.shape[1] - W) // 2
+        bg = (cv2.GaussianBlur(big[y0:y0 + H, x0:x0 + W], (0, 0), 40) * 0.85).astype(np.uint8); how = "模糊补边"
+    y, x = (H - fg.shape[0]) // 2, (W - fg.shape[1]) // 2
+    bg[y:y + fg.shape[0], x:x + fg.shape[1]] = fg
+    cv2.imwrite(dst, bg); return how
+
+
 def stale(plan, out, rej, kind, sid):
     """重做一张改图或一个主镜头后，依赖它的下游视频也作废，移到 rejected/ 等着重新生成：
     改图 → 用它当首帧的主镜头（各引擎）、以它为终点的过渡；主镜头 → 以它的尾帧为起点的过渡。"""
@@ -242,8 +261,19 @@ def run(kind, book):
             have = ["image"] if cands.get("image") and os.path.exists(cands["image"]) else []
             if have and sevs.get("image", 0) >= VETO:
                 key = f"{sid}/image"; rounds = det.get(key, {}).get("rounds", 0)
-                if rounds >= MAX_REDO:
-                    admin.append(f"{key}：重做 {rounds} 轮仍被否决，请管理员处理")
+                if rounds >= MAX_REDO:          # AI 改图重做后仍被否决：用原图补边兜底（不增不减任何东西），不让整单卡住
+                    try:
+                        f = cands["image"]; dst = os.path.join(rej, f"{os.path.basename(f)}.r{rounds + 1}{os.path.splitext(f)[1]}")
+                        os.rename(f, dst); det[key].setdefault("history", []).append([dst, sevs.get("image", 9)])
+                        how = pad_to_169(src_of(job["inputs"][0], plan), os.path.splitext(f)[0] + ".png")
+                        f2 = os.path.splitext(f)[0] + ".png"
+                        det[key].update(stamp=f"{os.path.getsize(f2)}:{int(os.path.getmtime(f2))}", accepted=True, fallback=how,
+                                        max_severity=0)
+                        res[sid]["image"] = 0; stale(plan, out, rej, kind, sid)
+                        admin.append(f"{key}：AI 改图重做 {rounds} 轮仍被否决，已改用原图{how}兜底，请抽查")
+                        say(f"{key} 改用原图{how}兜底")
+                    except Exception as e:
+                        admin.append(f"{key}：重做 {rounds} 轮仍被否决，兜底也失败（{e}），请管理员处理")
                 else:
                     f = cands["image"]; dst = os.path.join(rej, f"{os.path.basename(f)}.r{rounds + 1}{os.path.splitext(f)[1]}")
                     os.rename(f, dst); det[key].setdefault("history", []).append([dst, sevs.get("image", 9)])
@@ -269,7 +299,7 @@ def run(kind, book):
     usd = sum(PRICE.get(k, (0, 0))[0] * v[0] / 1e6 + PRICE.get(k, (0, 0))[1] * v[1] / 1e6 for k, v in usage.items())
     say(f"{kind} 质检完成：需重做 {len(redo)} 个{('（' + ','.join(redo) + '）') if redo else ''}；质检累计约 {usd:.2f} 美元")
     for a in admin: say("  需管理员处理：", a)
-    if kind != "images": jsave(p(f"qc_admin_{book}_{kind}.json"), admin)     # 制作端把它带到管理台
+    jsave(p(f"qc_admin_{book}_{kind}.json"), admin)     # 制作端把它带到管理台（需抽查）
 
 
 if __name__ == "__main__":

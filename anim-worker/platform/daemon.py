@@ -207,7 +207,7 @@ def do_produce(o, job, wd, book):
         m = re.findall(r"总计\s+([\d.]+)\s*元", txt); cost = float(m[-1]) if m else None
     except Exception: pass
     warn = []                                                    # 质检交给管理员的（各版都被否决、暂用最轻的）：成片照交，管理台标出来抽查
-    for k in ("clips", "bridges"):
+    for k in ("images", "clips", "bridges"):
         try: warn += json.load(open(os.path.join(wd, f"qc_admin_{book}_{k}.json"), encoding="utf-8"))
         except Exception: pass
     actual = o.get("actual_cny") or o["estimate_cny"]           # 实际价格：默认等于预估，管理员可在后台改
