@@ -8,13 +8,21 @@ Wan：读百炼任务返回的 usage（计费秒数 duration、分辨率 SR）�
 Gemini 视频：按生成的 mp4 实际时长计（Gemini 按秒计费），失败/被过滤的任务没有文件，不计。
 价格见 prices.json，需按账号所在区域和最新官方价维护；以百炼、Google 控制台的账单为最终依据。
 """
-import json, os, sys, glob, struct, csv
+import json, os, sys, glob, struct, csv, subprocess
 
 HERE = os.environ.get("ANIM_WORK") or os.path.dirname(os.path.abspath(__file__))   # 服务器上由 ANIM_WORK 指定工作目录
 
 def load_prices():
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prices.json")
     return json.load(open(p, encoding="utf-8"))
+
+def mp4_height(f):
+    try:
+        out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=height",
+                              "-of", "csv=p=0", f], capture_output=True, text=True).stdout.strip()
+        return int(out.split()[0])
+    except Exception: return 720
+
 
 def mp4_seconds(path):
     """读 mp4 的 mvhd 盒子得到时长（秒）。"""
@@ -75,8 +83,9 @@ def main():
         for vp in sorted(glob.glob(os.path.join(full, "*_gemini*.mp4"))):
             if os.path.exists(vp[:-4] + "_raw.mp4"): continue     # 模式一：贴回文字后的成品与原始生成各一份，只按原始生成计一次
             sec = mp4_seconds(vp)
-            usd = sec * P["gemini_video"]["usd_per_second_720p"]
-            rows.append((d, os.path.basename(vp)[:-4], "Gemini 视频", f"{sec:.1f} 秒 720P", usd * rate))
+            hd = mp4_height(vp) >= 1000                      # 高清版按 1080p 计
+            usd = sec * P["gemini_video"]["usd_per_second_1080p" if hd else "usd_per_second_720p"]
+            rows.append((d, os.path.basename(vp)[:-4], "Gemini 视频", f"{sec:.1f} 秒 {'1080P' if hd else '720P'}", usd * rate))
         # 改图
         seen = {}   # 同一张图可能同时有 .png 和转出的 .jpg：按文件名主干只计一次
         for ip in glob.glob(os.path.join(full, "images", "*.*")):

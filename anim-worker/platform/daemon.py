@@ -215,6 +215,7 @@ def handle(job):
     book = o["order_no"]; wd = os.path.join(WORK, book); os.makedirs(wd, exist_ok=True)
     open(os.path.join(wd, ".platform"), "w").write(o["id"])          # 标记网站订单：命令行的超时脚本跳过它
     os.environ["LANGS"] = ",".join(o.get("langs") or ["zh"])         # 订单语言：译文、配音、审核页、合成都只做这几种（一次只做一单）
+    os.environ["VIDEO_RES"] = "1080p" if (o.get("quote") or {}).get("hd") else "720p"   # 高清版：视频与成片 1080p
     log(f"任务 {job['id']} {job['kind']} 订单 {book}（{o['title']}）")
     prog = Progress(o["id"], wd, book, o["mode"], "make" if job["kind"] == "produce" else "prep"); prog.start()
     try:
