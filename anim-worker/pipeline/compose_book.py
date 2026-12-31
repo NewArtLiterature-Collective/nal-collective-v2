@@ -61,6 +61,7 @@ def timeline():
             bp = pick_path(b, "bridge")
             if bp[0] and add(b, bp[0], bp[1], sc, "match"): pending_match = True
             elif segs: segs[-1]["fade_out_long"] = True
+        elif segs and sc != scenes[-1]: segs[-1]["fade_out_long"] = True     # 两场不相连、没写过渡：较长的淡入淡出，不硬切
     return segs
 
 # ---------------------------------------------------------------- 画面读取
@@ -114,6 +115,9 @@ def load_line(path, lang):
     a = np.frombuffer(raw, np.float32).copy()
     return a * (0.10 / (np.sqrt(np.mean(a ** 2)) + 1e-9))
 
+CAPS = [bool(l.get("caption")) for l in NARR]     # 画面文字：不提前进场（旁白可以压在上一镜头的尾巴上，字幕不行）
+
+
 def place(segs, lines_audio, anchors, ks):
     """给定每个镜头的放慢倍数，排出镜头起点和每句台词的开口时间（台词可顺延到后面的镜头）。"""
     starts, seg_start, joins, t_seg, t_voice = [None] * len(lines_audio), [], [], 0.0, 0.0
@@ -122,7 +126,8 @@ def place(segs, lines_audio, anchors, ks):
         if si and segs[si - 1].get("fade_out_long"): jd = 0.9
         t0 = max(0.0, t_seg - jd); seg_start.append(t0); joins.append(jd)
         for i in [i for i, a in enumerate(anchors) if a == si]:
-            st = max(t0 + LEAD - (PRELAP if i else 0), (t_voice + GAP) if i else 0.8)
+            pre = 0 if (i < len(CAPS) and CAPS[i]) else PRELAP
+            st = max(t0 + max(LEAD, jd + 0.2) if pre == 0 else t0 + LEAD - (pre if i else 0), (t_voice + GAP) if i else 0.8)
             starts[i] = st; t_voice = st + len(lines_audio[i]) / SR
         t_seg = t0 + s["clip"].D0 * ks[si]
     return starts, seg_start, joins, t_seg
@@ -167,6 +172,11 @@ def plan(segs, lines_audio, anchors):
     v_end = max((st + dur(i) for i, st in enumerate(starts)), default=0.0)     # 没有旁白时按画面总长
     return starts, seg_start, joins, max(total, v_end + 2.0) if starts else total
 
+def read_time(text, lang):
+    """画面文字的停留时间：中文每秒约 4 字、外文每秒约 2.5 词，另加 1 秒看画面，至少 2.5 秒。"""
+    n = len([c for c in text if not c.isspace()]) / 4.0 if lang == "zh" else len(text.split()) / 2.5
+    return max(2.5, n + 1.0)
+
 # ---------------------------------------------------------------- 字幕
 _font = ImageFont.truetype(FONT, 46, index=2); _cache = {}
 def wrap(text, lang):
@@ -198,9 +208,31 @@ def sub_layer(text, lang):
     rgb = comp[a0:a1, :, :3][..., ::-1].astype(np.float32); al = comp[a0:a1, :, 3:].astype(np.float32) / 255
     _cache[key] = (rgb, al, a0); return _cache[key]
 
-END_CARD = {"zh": [PLAN.get("title", ""), "本片含 AI 生成内容"], "en": [PLAN.get("title", ""), "Contains AI-generated content"],
-            "fr": [PLAN.get("title", ""), "Contient du contenu généré par IA"], "es": [PLAN.get("title", ""), "Contiene contenido generado por IA"],
-            **PLAN.get("end_card", {})}       # 译文由 translate.py 写进 plan.end_card
+AI_LINE = {"zh": "本片含 AI 生成内容", "en": "Contains AI-generated content", "fr": "Contient du contenu généré par IA",
+           "es": "Contiene contenido generado por IA"}
+ANIM_LINE = {"zh": "动画：绘本转动画服务 · nal-ai.org", "en": "Animation: Picture Book to Animation · nal-ai.org",
+             "fr": "Animation : nal-ai.org", "es": "Animación: nal-ai.org"}
+
+
+def credit_line(lang):
+    """片尾署名只用订单里用户填的作者（plan.credit，由制作端写入）；没填就不写这一行（不再出现"作者待确认"）。"""
+    c = PLAN.get("credit") or {}
+    a, il = (c.get("author") or "").strip(), (c.get("illustrator") or "").strip()
+    if not a and not il: return None
+    if lang == "zh":
+        return f"原作：{a}" + (f"　绘：{il}" if il and il != a else "") if a else f"绘：{il}"
+    by = {"en": ("Original book by ", ", illustrated by "), "fr": ("D'après le livre de ", ", illustré par "),
+          "es": ("Basado en el libro de ", ", ilustrado por ")}[lang]
+    return (by[0] + a + (by[1] + il if il and il != a else "")) if a else by[1].strip(", ").capitalize() + " " + il
+
+
+def card_lines(lang):
+    ec = PLAN.get("end_card", {}).get(lang) or []          # 只取第一行片名（译文由 translate.py 写进 plan.end_card）
+    title = (ec[0] if ec else "") or _NJ.get("title") or PLAN.get("title", "")
+    return [title] + [x for x in (credit_line(lang), ANIM_LINE[lang], AI_LINE[lang]) if x]
+
+
+END_CARD = {l: card_lines(l) for l in ("zh", "en", "fr", "es")}
 def end_card(lang):
     im = Image.new("RGB", (W, H), (12, 10, 10)); d = ImageDraw.Draw(im)
     big = ImageFont.truetype(FONT, 72, index=2); small = ImageFont.truetype(FONT, 38, index=2)
@@ -217,9 +249,12 @@ def build(lang):
     for s in segs: s["clip"] = Clip({k: v for k, v in s.items() if k not in ("clip",)})
     ids = [s["id"] for s in segs]
     anchors = [ids.index(l["shot"]) for l in NARR]
-    # 无字绘本没有旁白：不读声音目录（不存在），只配乐
-    byno = {int(f[:2]): f for f in os.listdir(VOICE_DIR[lang]) if f.endswith(".wav") and f[:2].isdigit()} if NARR else {}
-    la = [load_line(os.path.join(VOICE_DIR[lang], byno[l["file_no"]]), lang) for l in NARR]
+    # 无字绘本没有旁白：不读声音目录（不存在），只配乐。画面文字（caption，不配音的订单）不读录音，
+    # 用一段等长的静音占位，按阅读时间排进时间线：镜头放慢、整场顺延的规则与旁白完全一样
+    voiced = [l for l in NARR if not l.get("caption")]
+    byno = {int(f[:2]): f for f in os.listdir(VOICE_DIR[lang]) if f.endswith(".wav") and f[:2].isdigit()} if voiced else {}
+    la = [np.zeros(int(read_time(l[lang], lang) * SR), np.float32) if l.get("caption")
+          else load_line(os.path.join(VOICE_DIR[lang], byno[l["file_no"]]), lang) for l in NARR]
     starts, seg_start, joins, total = plan(segs, la, anchors)
     ends = [st + len(a) / SR for st, a in zip(starts, la)]
     subs = []
@@ -228,7 +263,9 @@ def build(lang):
         if MODE1 and lang == "zh" and NARR_SOURCE == "book": continue   # 模式一原页上已有这句中文，不再叠中文字幕
         subs.append((st - 0.15, en + 0.35, NARR[i][lang]))
     END = 5.0
-    return dict(segs=segs, seg_start=seg_start, joins=joins, total=total, END=END, starts=starts, ends=ends, la=la, subs=subs)
+    caption = [bool(l.get("caption")) for l in NARR]
+    return dict(segs=segs, seg_start=seg_start, joins=joins, total=total, END=END, starts=starts, ends=ends, la=la, subs=subs,
+                caption=caption)
 
 def frame_at(B, T, lang):
     segs, ss = B["segs"], B["seg_start"]
@@ -290,7 +327,8 @@ def mix_audio(B, lang, out):
         i0 = int(max(0, a - 1.0) * SR); seg = (m * env[:, None])[:max(0, N - i0)]
         mus[i0:i0 + len(seg)] += seg
     duck = np.ones(N, np.float32)
-    for st, en in zip(B["starts"], B["ends"]):
+    for st, en, cap in zip(B["starts"], B["ends"], B.get("caption") or [False] * len(B["starts"])):
+        if cap: continue                     # 画面文字没有人声，配乐不压低
         duck[int((st - 0.3) * SR):int((en + 0.4) * SR)] = 0.38
     k = int(0.35 * SR); duck = np.convolve(duck, np.ones(k, np.float32) / k, mode="same")
     endfade = np.ones(N, np.float32); e0 = int(B["total"] * SR); duck[e0:] *= np.linspace(1, 0, N - e0)

@@ -17,7 +17,7 @@ accepted: '2026-07-29'
 published: '2026-12-11'
 abstract:
   zh: 新世纪以来，随着中国儿童文学残障书写与研究的发展，创作界对残障儿童的感官书写表现出新的趋势，整体而言表现为超越感官健全中心主义的主导路径。新世纪初，中国儿童文学视听残障儿童感官书写常陷入健全中心主义理念的表达困境，忽视真实的感官书写，盲目追求缺失的感官能力。随着理论与实践的纯熟和残疾人事业的发展，儿童文学创作更加尊重视听残障儿童真实的特殊感官体验，走向多重感官综合书写的新的审美态势，开拓了中国儿童文学残障儿童感官书写的进步方向。
-  en: Since the turn of the century, as the representation and study of disability in Chinese children’s literature have developed, the sensory representation of children with disabilities has shown new tendencies, which together amount to a dominant path of moving beyond ableist sensory-centrism. In the early years of the century, the sensory representation of visually and hearing-impaired children often fell into the expressive dilemmas of ableism, overlooking authentic sensory experience and blindly pursuing the missing sensory abilities. As theory and practice have matured and the cause of people with disabilities has advanced, children’s literature has come to respect the genuine and distinctive sensory experience of visually and hearing-impaired children, moving toward a new aesthetic of integrated, multisensory writing and opening up a progressive direction for the sensory representation of children with disabilities in Chinese children’s literature.
+  en: Since the turn of the new century, as the representation and study of disability in Chinese children’s literature have developed, the sensory representation of children with disabilities has shown new tendencies, which together amount to a dominant path of moving beyond sensory ableism. In the early years of the new century, the sensory representation of visually and hearing-impaired children often fell into the expressive dilemmas of ableism, overlooking authentic sensory experience and blindly pursuing the missing sensory abilities. As theory and practice have matured and the cause of people with disabilities has advanced, children’s literature has shown increasing respect for the genuine and distinctive sensory experience of visually and hearing-impaired children, moving toward a new aesthetic of integrated, multisensory writing and opening up a progressive direction for the sensory representation of children with disabilities in Chinese children’s literature.
 keywords:
   zh:
   - 儿童文学
@@ -71,8 +71,8 @@ works_cited_en:
 - Adams, Rachel, et al., editors. *Keywords for Disability Studies*. New York University Press, 2015.
 - 'Bailes, Cynthia Neese. “Mandy: A Critical Look at the Portrayal of a Deaf Character in Children’s Literature.” *Multicultural Perspectives*, vol. 4, no. 4, 2002, pp. 3–9.'
 - 'Bao Yu, and Huang Yingying. “Cong piancha dao ‘tixian’: dui ‘canzhang’ yiyi de shehuixue lijie [From Deviance to ‘Embodiment’: A Sociological Understanding of the Meaning of ‘Disability’].” *Beijing shehui kexue*, no. 5, 2015, pp. 57–64.'
-- Bull, Michael, et al. “Introducing Sensory Studies.” *The Senses and Society*, vol. 1, no. 1, 2006, pp. 5–7.
-- Corker, Mairian. “Sensing Disability.” *Hypatia*, vol. 16, no. 4, 2001, pp. 34–52.
+- Bull, Michael, et al. “Introducing Sensory Studies.” *The Senses and Society*, vol. 1, no. 1, 2006, pp. 5–7. Corker, Mairian. “Sensing Disability.” *Hypatia*, vol. 16, no. 4, 2001, pp. 34–52.
+- Critique of Sensation].” *Xibei minzu daxue xuebao (zhexue shehui kexue ban)*, no. 3, 2023, pp. 174–179.
 - Davidson, I. F. W. K., et al. “Images of Disability in 19th Century British Children’s Literature.” *Disability & Society*, vol. 9, no. 1, 1994, pp. 33–46.
 - Dowker, Ann. “The Treatment of Disability in 19th and Early 20th Century Children’s Literature.” *Disability Studies Quarterly*, vol. 24, no. 1, 2004.
 - 'Gao Yan. “Shijue yinyu yu shijie de tuxiang hua—lun dangdai shijue wenhua de sixiang genyuan [Visual Metaphor and the Pictorialization of the World: On the Intellectual Roots of Contemporary Visual Culture].” *Zhongshan daxue xuebao (shehui kexue ban)*, vol. 52, no. 5, 2012, pp. 66–74.'
@@ -84,14 +84,12 @@ works_cited_en:
 - 'Lerer, Seth. *Ertong wenxue shi: cong Yisuo yuyan dao Hali Bote* [*Children’s Literature: A Reader’s History, from Aesop to Harry Potter*]. Translated by Qimeng Bianyisuo, Huadong Shifan Daxue Chubanshe, 2019.'
 - Merleau-Ponty, Maurice. *Zhijue xianxiangxue* [*Phenomenology of Perception*]. Translated by Jiang Zhihui, Shangwu Yinshuguan, 2001.
 - 'Nikolajeva, Maria. “Recent Trends in Children’s Literature Research: Return to the Body.” *International Research in Children’s Literature*, vol. 9, no. 2, 2016, pp. 132–145.'
-- Niu Xinzhi. *Nihao xiao yanshu* [*Hello, Little Mole*]. Dalian Chubanshe, 2021.
-- Oliver, Michael. *Social Work with Disabled People*. Macmillan, 1983.
+- Niu Xinzhi. *Nihao xiao yanshu* [*Hello, Little Mole*]. Dalian Chubanshe, 2021. Oliver, Michael. *Social Work with Disabled People*. Macmillan, 1983.
 - Purkiss, A. “The Ethical Responsibility of Representing Disability in Children’s Literature.” *The Sociological Review Magazine*, 24 July 2019.
 - 'Schillmeier, Michael. *Rethinking Disability: Bodies, Senses, and Things*. Routledge, 2010.'
 - 'Schulze, Holger. “The Body of Sound: Sounding out of the History of Science.” *SoundEffects: An Interdisciplinary Journal of Sound and Sound Experience*, vol. 2, no. 1, 2012, pp. 197–209.'
-- Shen Shixi. *Daomangquan Dike* [*Dick the Guide Dog*]. Zhejiang Shaonian Ertong Chubanshe, 2014.
-- Shu Huibo. *Tingjian guang* [*Hearing Light*]. Chenguang Chubanshe, 2024.
-- 'Wang Daqiao, and Liu Yang. “Yong shenti lingting: ganshouli yu ganjue pipan [Listening with the Body: Sensibility and the Critique of Sensation].” *Xibei minzu daxue xuebao (zhexue shehui kexue ban)*, no. 3, 2023, pp. 174–179.'
+- Shen Shixi. *Daomangquan Dike* [*Dick the Guide Dog*]. Zhejiang Shaonian Ertong Chubanshe, 2014. Shu Huibo. *Tingjian guang* [*Hearing Light*]. Chenguang Chubanshe, 2024.
+- 'Wang Daqiao, and Liu Yang. “Yong shenti lingting: ganshouli yu ganjue pipan [Listening with the Body: Sensibility and the'
 - Wang Yanwen. *Xin shiqi ertong xiaoshuo de chuangzuo xinbian yanjiu* [*New Developments in Children’s Fiction of the New Period*]. 2021. Huazhong Shifan Daxue, Dissertation.
 - Xue Haojie. “Dangdai Yingmei wenxue de canji piping [Disability Criticism in Contemporary British and American Literature].” *Dangdai waiguo wenxue*, vol. 44, no. 3, 2023, pp. 136–143.
 - Xue Tao. *Lan piaodai* [*The Blue Ribbon*]. Zhejiang Shaonian Ertong Chubanshe, 2008.
@@ -102,8 +100,7 @@ works_cited_en:
 - 'Zhang Meng, and Pan Dawei. “‘Can’ shifou biran daozhi ‘zhang’: fansi jianquan zhe zhongxin zhuyi [Does ‘Impairment’ Necessarily Lead to ‘Disability’? Rethinking Ableism].” *Yixue yu zhexue*, vol. 45, no. 10, 2024, pp. 1–6.'
 - 'Zhang Wanhong, and Ding Peng. “Cong canfei dao canzhang: xin shidai Zhongguo canzhang shiye huayu de zhuanbian [From ‘Crippled’ to ‘Disabled’: The Changing Discourse of Disability Affairs in China in the New Era].” *Renquan*, no. 3, 2018, pp. 92–98.'
 - Zhang Xini. *Jiaru wo shi Hailun* [*If I Were Helen*]. Renmin Wenxue Chubanshe, 2015.
-- Zhou Tingting. *Qiangjiao de xiao Tingting* [*Little Tingting in the Corner*]. Nanhai Chuban Gongsi, 2006.
-- Zhou Xiaofeng. *Long tianshi* [*Deaf Angel*]. Beijing Shiyue Wenyi Chubanshe, 2019.
+- Zhou Tingting. *Qiangjiao de xiao Tingting* [*Little Tingting in the Corner*]. Nanhai Chuban Gongsi, 2006. Zhou Xiaofeng. *Long tianshi* [*Deaf Angel*]. Beijing Shiyue Wenyi Chubanshe, 2019.
 - 'Zhuang, Kuan Song. *A Voice of Our Own: Rethinking the Disabled in the Historical Imagination of Singapore*. 2010. National University of Singapore, Dissertation.'
 ---
 “残障儿童”指的是因生理或心理缺陷在成长过程中存在行为、认知、交往沟通等发展障碍的18岁以下的少年儿童。具体而言，残障类型主要包括最常见的视力障碍、听力障碍、语言障碍、智力障碍、肢体障碍和精神障碍这六类发展障碍。其中，视障与听障儿童的感官能力障碍直接导致了五感体验的特殊性，对这类儿童的感官书写在儿童文学中自觉发展出一种区别于健全儿童的感官经验表征范式。由于儿童文学中的残障儿童书写能帮助儿童正确认识残障与对待残障，引领儿童塑造积极健康的身体观与多元群体观，目前学界普遍认为“儿童文学作家在书写残障时承担着重要的道德责任”[^1]，对该特殊形象书写的探究蕴含着积极的现实意义。同时，随着当代感官研究的不断发展，一种对感官文化生活的高度关注正在兴起，并迅速成为席卷人文社会科学领域的重要研究趋势。[^2]由此，关切新世纪中国儿童文学残障儿童特殊感官经验书写能够拓宽儿童文学价值视野，既能体现儿童文学残障书写在新阶段的前进方向，又能揭示当代感官研究理论在中国儿童文学中的实践运用。

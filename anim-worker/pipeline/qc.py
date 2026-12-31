@@ -8,6 +8,8 @@ python3 qc.py bridges <书>     检查过渡镜头（对照首尾两张目标图
 - 质检员：千问 Qwen4-Max（看抽帧拼图）；被百炼内容审核拦下、接口出错或回答两次读不出时，改用 Claude Sonnet 5.5。
 - 判到 3 级即否决。一个镜头的所有候选都被否决时，把首选引擎那一版移到 rejected/，并把镜头号写进 qc_redo_<书>.txt，
   由 run_book.sh 重新生成后再查；重做两轮仍不过的，列入"需管理员处理"。
+- 主镜头先量运动量（motion）：几乎不动的直接否决（不送模型，省钱），照常逐级补拍下一家。
+  2026-12-31《十一的城市》成片约四成时间画面静止，模型质检只查"画错"，查不出"不动"。
 - 结果：qc_<书>.json（{镜头: {引擎: 最高严重度}}，steps.py 选版本时读取），qc_<书>_detail.json（问题描述、质检员、轮次），
   qc_<书>_usage.json（token 与费用）。已查过且文件未变的候选不重复查。
 """
@@ -52,6 +54,29 @@ def frames_sheet(video, fps=2, cell=(320, 180), cols=4):
     for k, f in enumerate(frames):
         r, c = divmod(k, cols); sheet[r * (cell[1] + 4):r * (cell[1] + 4) + cell[1], c * (cell[0] + 4):c * (cell[0] + 4) + cell[0]] = f
     return sheet
+
+
+# ---------------------------------------------------------------- 运动量
+STILL = float(os.environ.get("QC_STILL", "4"))    # 低于它判"几乎不动"，否决
+SLOW = float(os.environ.get("QC_SLOW", "8"))      # 低于它算"动作偏小"：选版本时，有明显更生动的合格版本就换用
+
+
+def motion(video):
+    """每秒 4 帧、缩到 160×90 灰度，相邻两帧逐像素差的第 97 百分位，取中位数。
+    用高百分位而不是平均值：画面里小小的角色在动也能量出来，整页静止时只剩压缩噪声（≤3）。
+    《十一的城市》实测：完全不动 1–3，小鱼游动 8–10，正常的动作 15–50。"""
+    cap = cv2.VideoCapture(video); vf = cap.get(cv2.CAP_PROP_FPS) or 24; step = max(1, int(round(vf / 4)))
+    prev, vals, i = None, [], 0
+    while True:
+        ok, f = cap.read()
+        if not ok: break
+        if i % step == 0:
+            g = cv2.cvtColor(cv2.resize(f, (160, 90), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY).astype(np.float32)
+            if prev is not None: vals.append(float(np.percentile(np.abs(g - prev), 97)))
+            prev = g
+        i += 1
+    cap.release()
+    return float(np.median(vals)) if vals else 0.0
 
 
 # ---------------------------------------------------------------- 提示词
@@ -210,7 +235,7 @@ def stale(plan, out, rej, kind, sid):
         say(f"  {f} 依赖 {sid}，一并作废，稍后重新生成")
 
 
-def run(kind, book):
+def run(kind, book, quiet=False):
     plan = load_plan(book)
     if not plan: sys.exit(f"找不到 {book}_plan.json")
     out = p(plan["out_dir"]); order = order_of(plan)
@@ -231,7 +256,13 @@ def run(kind, book):
             if not f or not os.path.exists(f): continue
             stamp = f"{os.path.getsize(f)}:{int(os.path.getmtime(f))}"
             key = f"{sid}/{m}"
-            if det.get(key, {}).get("stamp") == stamp: continue           # 查过且文件没变
+            if det.get(key, {}).get("stamp") == stamp:                     # 查过且文件没变
+                if kind != "clips" or "motion" in det[key]: continue
+                mv = motion(f); det[key]["motion"] = round(mv, 1)          # 运动量检查上线前查过的：只补量运动量，不再送模型
+                if mv >= STILL: continue
+                det[key].update(max_severity=3, by="运动量检查",
+                                defects=[{"severity": 3, "desc": f"画面几乎不动（运动量 {mv:.1f}，低于 {STILL:g}）"}])
+                res.setdefault(sid, {})[m] = 3; say(f"{key} 否决（画面几乎不动，运动量 {mv:.1f}）"); continue
             try:
                 if kind == "images" and plan.get("mode") == 3:       # 模式三：参考素材重新构图
                     refs = [cv2.imread(src_of(r, plan)) for r in job["inputs"]]; new = cv2.imread(f)
@@ -241,8 +272,13 @@ def run(kind, book):
                     orig = cv2.imread(src_of(job["inputs"][0], plan)); new = cv2.imread(f)
                     verdict, who = inspect([jpeg_b64(orig), jpeg_b64(new)], P_IMAGE.format(prompt=job["prompt"], style=style), usage)
                 elif kind == "clips":
-                    first = cv2.imread(src_of(job["first"], plan))
-                    verdict, who = inspect([jpeg_b64(first), jpeg_b64(frames_sheet(f))], P_CLIP.format(prompt=job["prompt"]), usage)
+                    mv = motion(f)
+                    if mv < STILL:
+                        verdict, who = {"max_severity": 3, "defects": [{"severity": 3, "desc": f"画面几乎不动（运动量 {mv:.1f}，低于 {STILL:g}）"}]}, "运动量检查"
+                    else:
+                        first = cv2.imread(src_of(job["first"], plan))
+                        verdict, who = inspect([jpeg_b64(first), jpeg_b64(frames_sheet(f))], P_CLIP.format(prompt=job["prompt"]), usage)
+                    verdict = {**verdict, "motion": round(mv, 1)}
                 else:
                     a = cv2.imread(src_of(job["first"], plan)); b = cv2.imread(src_of(job["last"], plan))
                     verdict, who = inspect([jpeg_b64(a), jpeg_b64(b), jpeg_b64(frames_sheet(f))], P_BRIDGE.format(prompt=job["prompt"]), usage)
@@ -287,7 +323,7 @@ def run(kind, book):
             redo.append(f"{sid}:{nxt[0]}")
             if kind == "clips": stale(plan, out, rej, "clips", sid)                 # 换了镜头，依赖它尾帧的过渡作废
         else:
-            best = min(have, key=lambda m: sevs.get(m, 9))
+            best = min(have, key=lambda m: (sevs.get(m, 9), -det.get(f"{sid}/{m}", {}).get("motion", 0)))   # 同样严重时取动得多的
             admin.append(f"{sid}：{'、'.join(have)} 都被否决，暂用最轻的 {best}（{sevs.get(best)} 级），请管理员处理")
 
     jsave(res_f, res); jsave(det_f, det); jsave(use_f, usage)
@@ -297,8 +333,10 @@ def run(kind, book):
                  if res.get(sid, {}).get("image", 0) >= VETO and not det.get(f"{sid}/image", {}).get("accepted") and sid not in redo]
         open(p(f"qc_block_{book}.txt"), "w").write(",".join(block))
     usd = sum(PRICE.get(k, (0, 0))[0] * v[0] / 1e6 + PRICE.get(k, (0, 0))[1] * v[1] / 1e6 for k, v in usage.items())
-    say(f"{kind} 质检完成：需重做 {len(redo)} 个{('（' + ','.join(redo) + '）') if redo else ''}；质检累计约 {usd:.2f} 美元")
-    for a in admin: say("  需管理员处理：", a)
+    if not quiet or redo:
+        say(f"{kind} 质检完成：需重做 {len(redo)} 个{('（' + ','.join(redo) + '）') if redo else ''}；质检累计约 {usd:.2f} 美元")
+    if not quiet:
+        for a in admin: say("  需管理员处理：", a)
     jsave(p(f"qc_admin_{book}_{kind}.json"), admin)     # 制作端把它带到管理台（需抽查）
     return redo
 

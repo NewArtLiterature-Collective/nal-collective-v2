@@ -23,7 +23,7 @@ const NARR = {
   book: { name: '朗读书中文字', desc: '按书上印的文字配旁白' },
   ai: { name: 'AI 看图编写', desc: '按画面写旁白，审核时可以修改' },
   user: { name: '我来提供', desc: '在下面逐页填写旁白稿' },
-  none: { name: '不要旁白', desc: '只配音乐，画面保留原书文字' },
+  none: { name: '不要旁白', desc: '只配音乐；书上的文字显示在画面下方' },
 };
 const BUSY = ['queued', 'preparing', 'revising', 'producing'];
 const pillKind = (s) => (['awaiting_confirm', 'awaiting_balance', 'pending_payment', 'failed'].includes(s) ? 'act'
@@ -66,6 +66,8 @@ export default function Animation() {
 // ------------------------------------------------------------ 下单
 function NewOrder({ cfg }) {
   const [title, setTitle] = useState('');
+  const [author, setAuthor] = useState('');
+  const [illus, setIllus] = useState('');
   const [mode, setMode] = useState(2);
   const [engine, setEngine] = useState('foreign');
   const [langs, setLangs] = useState(['zh']);
@@ -119,7 +121,7 @@ function NewOrder({ cfg }) {
   const submit = async () => {
     setBusy(true); setMsg('正在上传书页并做内容检查，约需 1 分钟，请不要关闭页面。');
     const sendLangs = narration === 'none' ? langs.slice(0, 1) : langs;
-    try { window.location.href = (await createOrder({ title: title.trim(), mode, engine, langs: sendLangs, files, agree, narration, texts: textList, hd: hdOn, autoConfirm })).url; }
+    try { window.location.href = (await createOrder({ title: title.trim(), author: author.trim(), illustrator: illus.trim(), mode, engine, langs: sendLangs, files, agree, narration, texts: textList, hd: hdOn, autoConfirm })).url; }
     catch (e) { setMsg(e.message); setBusy(false); }
   };
 
@@ -132,6 +134,11 @@ function NewOrder({ cfg }) {
           <div className="step-head"><span className="step-no">1</span><h3>书名和书页</h3></div>
           <div className="step-body">
             <input className="field" value={title} onChange={e => setTitle(e.target.value)} maxLength={60} placeholder="书名，例如：笑魇快跑" aria-label="书名" />
+            <div className="credit-row">
+              <input className="field" value={author} onChange={e => setAuthor(e.target.value)} maxLength={40} placeholder="作者" aria-label="作者" />
+              <input className="field" value={illus} onChange={e => setIllus(e.target.value)} maxLength={40} placeholder="绘者（与作者相同可不填）" aria-label="绘者" />
+            </div>
+            <div className="small mute">署名写在片尾；不填就不写署名。</div>
             <label className={`drop ${over ? 'over' : ''}`} style={{ marginTop: 10 }}
               onDragEnter={dragOver} onDragOver={dragOver} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOver(false); }} onDrop={drop}>
               <input type="file" multiple accept=".jpg,.jpeg,.png" onChange={pick} />
@@ -449,7 +456,7 @@ function Review({ o, onDone }) {
               </>}
               {s.lines.map(ln => (
                 <div key={ln.file_no} className="line-item">
-                  <div className="lno">旁白 {ln.file_no}</div>
+                  <div className="lno">{ln.caption ? `画面文字 ${ln.file_no}（显示在画面下方，不配音）` : `旁白 ${ln.file_no}`}</div>
                   {Object.keys(LANG).filter(l => l in ln).map((l, i) => (
                     <div key={l}>
                       <div className={i ? 'mute' : ''}>{i > 0 && <span className="small">{LANG[l]}：</span>}{ln[l]}</div>
@@ -457,12 +464,12 @@ function Review({ o, onDone }) {
                     </div>
                   ))}
                   {!finalRound && Object.keys(LANG).filter(l => l in ln).map(l => (
-                    <textarea key={l} className="note" placeholder={l === 'zh' ? '中文旁白怎么改：直接写新句子，或写要求，如“把外婆改成奶奶”（会全片统一改）；没改的外文按新中文重译' : `${LANG[l]}旁白怎么改：直接写新句子，或写修改要求`}
+                    <textarea key={l} className="note" placeholder={l === 'zh' ? (ln.caption ? '这段文字怎么改：直接写新句子，或写要求，如“把外婆改成奶奶”' : '中文旁白怎么改：直接写新句子，或写要求，如“把外婆改成奶奶”（会全片统一改）；没改的外文按新中文重译') : `${LANG[l]}${ln.caption ? '文字' : '旁白'}怎么改：直接写新句子，或写修改要求`}
                       value={notes.lines[ln.file_no]?.[l] || ''} onChange={e => setLine(ln.file_no, l, e.target.value)} />
                   ))}
                 </div>
               ))}
-              {!s.lines.length && <div className="small mute">这个镜头没有旁白。</div>}
+              {!s.lines.length && <div className="small mute">这个镜头没有旁白或文字。</div>}
             </div>
           </div>
           {s.bridge && <div className="bridge">接下来的过渡：{s.bridge}</div>}

@@ -726,7 +726,7 @@ def run_pilot(a):
     qc_ex = ThreadPoolExecutor(max_workers=1)
 
     def check():
-        try: redo = QC.run(stage, book) or []
+        try: redo = QC.run(stage, book, quiet=True) or []      # 边生成边质检：每完成一段查一次，汇总只在最后的 qcclips 打印
         except BaseException as e: say("边生成边质检出错（生成完后会统一再查）：", e); return
         for r in redo:
             sid, _, m = r.partition(":")

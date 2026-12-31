@@ -38,7 +38,7 @@ SOURCE_NOTE = {
     "ai": "\n注意：本书旁白是按画面新编的，不取书上印的字。第 4 项改为：只查旁白与画面、情节是否相符，"
           "有没有说出画面里没有的东西；不要求与页面文字一致，也不要把旁白改成书上的字。",
     "user": "\n注意：本书旁白由用户提供，必须一字不改。第 4 项不做，不要报 kind=line 的问题。",
-    "none": "\n注意：本书不要旁白，第 4 项不做。",
+    "none": "\n注意：本书不配音，旁白作为画面字幕显示，仍须与原书印刷文字一字不差（第 4 项照做）；没有旁白的就不做第 4 项。",
 }
 
 
@@ -108,7 +108,7 @@ def main(book):
                           "lines": [{"file_no": ln.get("file_no", k), "zh": ln.get("zh"), "en": ln.get("en")}
                                     for k, ln in enumerate(narr["lines"], 1) if ln.get("shot") == sid]})
         extra = SOURCE_NOTE.get(narr.get("source", "book"), "")
-        if text_layer and narr.get("source", "book") == "book":
+        if text_layer and narr.get("source", "book") in ("book", "none"):
             stem = os.path.splitext(os.path.basename(pg))[0]
             t = text_layer.get(stem) if isinstance(text_layer, dict) else None
             if t: extra = "\n页面印刷文字（文字层）：" + json.dumps(t, ensure_ascii=False)

@@ -5,7 +5,7 @@ order: 5
 language: zh
 title:
   zh: 重审21世纪初中国儿童文学的本质与建构之争
-  en: Re-examining the Debate between Essentialism and Constructivism in Early-Twenty-First-Century Chinese Children’s Literature
+  en: Re-examining the Debate between Essentialism and Constructivism in Early Twenty-First-Century Chinese Children’s Literature
 authors:
 - name_zh: 徐君皓
   name_en: Junhao Xu
@@ -17,7 +17,7 @@ accepted: '2026-07-29'
 published: '2026-12-11'
 abstract:
   zh: 本文以21世纪初中国儿童文学理论界围绕“本质论—建构论”的争论为研究对象，通过梳理相关论述并分析其逻辑前提，指出既有讨论在问题设置上混淆了描述性判断与规范性判断，致使争论长期滞留于“儿童文学是否具有本质”的层面而难以推进。本文认为，在承认“儿童”及“儿童文学”具有历史建构性的前提下，持续以“本质问题”作为理论起点，已难以回应当代儿童文学的理论与实践需求。基于此，本文主张将研究重心转向规范性问题，重新审视儿童文学理论的规范性来源，并将“儿童本位”阐释为一种规范性的价值承诺，以期为儿童文学理论提供新的问题起点与论述可能。
-  en: This article examines the debate between essentialism and constructivism in Chinese children’s literary theory in the early twenty-first century. By reviewing the relevant arguments and analysing their underlying logical premises, it identifies a recurring conflation of descriptive and normative judgments in the framing of the issue, which has kept the discussion confined to the question of “whether children’s literature possesses an essence” and has hindered its theoretical advancement. The article argues that, once the historically constructed nature of both “the child” and “children’s literature” is recognized, continuing to treat the “problem of essence” as the theoretical point of departure no longer meets the needs of contemporary children’s literature theory and practice. It therefore proposes shifting the focus of inquiry to normative questions, re-examining the sources of normativity in children’s literary theory, and interpreting the “child-centered” principle as a normative commitment, with the aim of opening new starting points and new possibilities of argument for children’s literary theory.
+  en: This article examines the debate between essentialism and constructivism in Chinese children’s literary theory in the early twenty-first century. By reviewing the relevant arguments and analysing their underlying logical premises, it argues that existing discussions have conflated descriptive and normative judgements in framing the issue, so that the debate has long remained confined to the question of whether children’s literature possesses an essence and has been difficult to advance. The article maintains that, once the historically constructed character of both “the child” and “children’s literature” is acknowledged, continuing to take the “problem of essence” as the theoretical point of departure can no longer adequately meet the theoretical and practical needs of contemporary children’s literature. It therefore proposes shifting the focus of inquiry to normative questions, re-examining the sources of normativity in children’s literary theory, and interpreting child-orientation as a normative value commitment, in order to provide a new point of departure and possibilities for argument in children’s literature theory.
 keywords:
   zh:
   - 儿童文学
@@ -27,10 +27,10 @@ keywords:
   - 儿童本位
   en:
   - children’s literature
-  - essentialism
+  - essence theory
   - constructivism
   - normativity
-  - child-centeredness
+  - child-orientation (ertong benwei)
 works_cited:
 - Beijing Shifan Daxue Wenxueyuan 北京师范大学文学院. “‘Zhongguo ertong wenxue lilun fanshi yu xueke tixi jiangou’ luntan zai Beijing Shifan Daxue zhaokai “中国儿童文学理论范式与学科体系建构”论坛在北京师范大学召开 [Forum on ‘Theoretical Paradigms and Disciplinary Construction of Chinese Children’s Literature’ Held at Beijing Normal University].” 27 Oct. 2025, https://mp.weixin.qq.com/s/l9_Q6m6Ag7d6iq43v5PVjQ. Accessed 20 Dec. 2025.
 - 'Boghossian, Paul 保罗·博格西昂. *Dui zhishi de kongju: fan xiangdui zhuyi he jiangou zhuyi* 对知识的恐惧：反相对主义和建构主义 [*Fear of Knowledge: Against Relativism and Constructivism*]. Translated by Liu Pengbo 刘鹏博 and Liu Dong 刘东 et al., Yilin Chubanshe, 2023.'
@@ -90,14 +90,14 @@ works_cited_en:
 - Du Chuankun. “Zhuanbian lichang haishi siwei fangshi?—zailun ertong wenxue zhong de ‘ertong benwei lun’ [A Change of Position or of Ways of Thinking? Revisiting ‘Child-Centred Theory’ in Children’s Literature].” *Shandong shifan daxue xuebao (renwen shehui kexue ban)*, vol. 63, no. 1, 2018, pp. 36–43.
 - 'Eagleton, Terry. *Ershi shiji xifang wenxue lilun* [*Literary Theory: An Introduction*]. Translated by Wu Xiaoming, Beijing Daxue Chubanshe, 2007.'
 - Eagleton, Terry. *Wenxue shijian* [*The Event of Literature*]. Translated by Yin Zhike, Henan Daxue Chubanshe, 2017.
-- 'Ertong Wenxue. “Shendu: yilu fengjing, yilu chuancheng: ertong wenxue gaige fazhan xu xinpian [In Depth: Scenery and Heritage along the Way—A New Chapter in the Reform and Development of Children’s Literature Magazine].” 27 Jan. 2025, https://mp.weixin.qq.com/s/23TgUfxhzrLPGDfuLsvDiQ. Accessed 20 Dec. 2025.'
+- 'Ertong Wenxue. “Shendu | yilu fengjing, yilu chuancheng: ertong wenxue gaige fazhan xu xinpian [In Depth: Scenery and Heritage along the Way—A New Chapter in the Reform and Development of Children’s Literature Magazine].” 27 Jan. 2025, https://mp.weixin.qq.com/s/23TgUfxhzrLPGDfuLsvDiQ. Accessed 20 Dec. 2025.'
 - Fang Lihua. “Qianxi Sate de cunzai zhuyi zhexue sixiang [A Brief Analysis of Sartre’s Existentialist Philosophy].” *Chongqing keji xueyuan xuebao (shehui kexue ban)*, no. 13, 2010, pp. 34–36.
 - 'Geuss, Raymond. *Piping lilun de linian: Habeimasi ji Falankefu xuepai* [*The Idea of a Critical Theory: Habermas and the Frankfurt School*]. Translated by Tang Yun and Yang Shunli, Shangwu Yinshuguan, 2018.'
-- 'Graff, Gerald. *Professing Literature: An Institutional History*. University of Chicago Press, 2007.'
+- 'Graff, Gerald. *Professing Literature: An Institutional History*. Twentieth anniversary ed., University of Chicago Press, 2007.'
 - Hunt, Peter. *Lijie ertong wenxue* [*Understanding Children’s Literature*]. Translated by Guo Jianling, Zhou Huiling and Dai Dongmei, Shaonian Ertong Chubanshe, 2010.
 - Jiang Feng. *Zhongguo ertong wenxueshi* [*A History of Chinese Children’s Literature*]. Fudan Daxue Chubanshe, 2019.
 - Jiang Wenzhen. *Zhongguo wenxue lilun xiandaixing wenti yanjiu* [*The Question of Modernity in Chinese Literary Theory*]. Renmin Wenxue Chubanshe, 2005.
-- Li Lifang, and Jiang Biwei. “Ertong wenxue jiazhi pingjia wenti yanjiu [The Question of Value Judgment in Children’s Literature].” *Hunan daxue xuebao (shehui kexue ban)*, vol. 35, no. 4, 2021, pp. 86–91.
+- Li Lifang, and Jiang Biwei. “Ertong wenxue jiazhi pingjia wenti yanjiu [The Question of Value Judgement in Children’s Literature].” *Hunan daxue xuebao (shehui kexue ban)*, vol. 35, no. 4, 2021, pp. 86–91.
 - Li Lifang. “Jiazhilun shiyu zhong de ertong wenxueshi yanjiu [The History of Children’s Literature from the Perspective of Axiology].” *Nanjing shida xuebao (shehui kexue ban)*, no. 2, 2025, pp. 148–159.
 - Li Lifang. “Zhongguo ertong wenxue jiazhilun gangyao [An Outline of the Theory of Value in Chinese Children’s Literature].” *Jilin daxue shehui kexue xuebao*, vol. 62, no. 5, 2022, pp. 118–131.
 - Liu Xuyuan. *Ertong wenxue sibian lu* [*Reflections on Children’s Literature*]. Haitun Chubanshe, 2012.
@@ -109,7 +109,6 @@ works_cited_en:
 - Sartre, Jean-Paul. *Cunzai zhuyi shi yizhong rendao zhuyi* [*Existentialism Is a Humanism*]. Translated by Zhou Xuliang and Tang Yongkuan, Shanghai Yiwen Chubanshe, 2005.
 - Tan Xudong. *Ertong wenxue xiaolun* [*Short Essays on Children’s Literature*]. Haitun Chubanshe, 2016.
 - Tan Xudong. “Bainian Zhongguo ertong wenxue shilun yanjiu wenti fenxi yu jiazhi sikao [Problems and Value in a Century of Scholarship on the History of Chinese Children’s Literature].” *Jianghuai luntan*, no. 6, 2022, pp. 173–180.
-- 'Tao Dongfeng. “Wenxue lilun: jiangou zhuyi haishi benzhi zhuyi?—jianda Zhi Yu, Wu Xuan, Zhang Xuchun xiansheng [Literary Theory: Constructivism or Essentialism? With a Reply to Zhi Yu, Wu Xuan and Zhang Xuchun].” *Wenyi zhengming*, no. 7, 2009, pp. 12–23.'
 - Wang Quangen. “Lun Zhongguo ertong wenxueshi yanjiu de weidu yu nandu [On the Dimensions and Difficulties of Research on the History of Chinese Children’s Literature].” *Nanfang wentan*, no. 3, 2025, pp. 5–12.
 - Wu Qinan. *20 shiji Zhongguo ertong wenxue de wenhua chanshi* [*A Cultural Interpretation of Twentieth-Century Chinese Children’s Literature*]. Zhongguo Shehui Kexue Chubanshe, 2012.
 - Wu Qinan. “Ertong wenxue shi yizhong baoshou de wenxue? [Is Children’s Literature a Conservative Literature?].” *Jishou daxue xuebao (shehui kexue ban)*, vol. 40, no. 5, 2019, pp. 110–115.
