@@ -35,7 +35,7 @@
 
 `music`：全片一首配乐的英文提示词，格式 "Instrumental only, no vocals. About N seconds."（N 为全片时长）+ 乐器、情绪，
 最后 "Soft enough to sit under narration."。儿童绘本不用恐怖片式音效。
-`end_card.zh` / `end_card.en` 各四行：片名；原作：作者 绘本《书名》；动画：绘本转动画服务 · nal-ai.org；本片含 AI 生成内容。
+`end_card.zh` / `end_card.en` 各写一行片名即可。作者署名、"动画"和"本片含 AI 生成内容"由系统按订单填写，不要猜作者，也不要写"作者待确认"之类的占位文字。
 
 ## 六、自查
 

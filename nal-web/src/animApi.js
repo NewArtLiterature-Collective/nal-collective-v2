@@ -28,9 +28,9 @@ export const payOrder = async (id) => req(`/orders/${id}/pay`, await json({}));
 export const payBalance = async (id) => req(`/orders/${id}/balance`, await json({}));
 export const confirmOrder = async (id, notes, revert = false) => req(`/orders/${id}/confirm`, await json(revert ? { revert: true } : notes ? { notes } : {}));
 
-export async function createOrder({ title, mode, engine, langs, files, agree, narration = 'book', texts = [], hd = false, autoConfirm = false }) {
+export async function createOrder({ title, author = '', illustrator = '', mode, engine, langs, files, agree, narration = 'book', texts = [], hd = false, autoConfirm = false }) {
   const fd = new FormData();
-  fd.append('title', title); fd.append('mode', String(mode)); fd.append('engine', engine);
+  fd.append('title', title); fd.append('author', author); fd.append('illustrator', illustrator); fd.append('mode', String(mode)); fd.append('engine', engine);
   fd.append('langs', langs.join(',')); fd.append('agree', agree ? 'true' : 'false');
   fd.append('hd', hd ? 'true' : 'false'); fd.append('auto_confirm', autoConfirm ? 'true' : 'false');
   fd.append('narration', narration); fd.append('texts', JSON.stringify(narration === 'user' ? texts : []));
