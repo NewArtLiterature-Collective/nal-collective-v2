@@ -424,9 +424,15 @@ def b64_of(path):
 
 IMAGE_ENGINE = {"value": None}   # 命令行 --image-engine；None 时读分镜文件的 image_engine，默认 foreign
 
+COMPOSE3 = ("Create a brand-new 16:9 picture-book illustration as described. Draw every named character exactly as in their "
+            "reference image (face, hair, clothes, colours, proportions); use the first reference image for the drawing style, "
+            "medium, line work and texture. No text, captions, watermarks or borders. ")
+
 def style_note():
     """全书画风说明只作参考：《绣远方》国内改图时，千问把说明里写到的人物、太阳、彩点都画进了每一张（质检全部否决）。"""
     st = PILOT.get("image_style", "")
+    if PILOT.get("mode") == 3:          # 模式三：按脚本用参考素材重新构图，不是在原图上延伸
+        return COMPOSE3 + (f"Overall style: {st}" if st else "")
     if not st: return ""
     return ("Only extend what is already in the input image. The following book style notes are a reference for drawing style "
             "and for how characters look IF they already appear in the input image; never add any character, object, sun, "
@@ -446,8 +452,9 @@ def run_image_cn(job, name, inputs, take, dry):
     size = "2048*1152" if "edit" in model else "2720*1530"
     # 千问改图不带全书画风说明：它会把说明里写到的人物和图案（《绣远方》的奶奶、绣花头像、太阳）硬画进每一张，
     # 加了"只作参考"的限定也压不住；千问本来就沿用输入图的画风，只要一句通用要求即可。
-    prompt = job["prompt"] + (" Keep exactly the same drawing style, medium, colours, line work and texture as the input image. "
-                              "Do not add any person, animal, object, sun or text that is not already in the input image.")
+    prompt = (job["prompt"] + " " + COMPOSE3) if PILOT.get("mode") == 3 else \
+        job["prompt"] + (" Keep exactly the same drawing style, medium, colours, line work and texture as the input image. "
+                         "Do not add any person, animal, object, sun or text that is not already in the input image.")
     body = {"model": model,
             "input": {"messages": [{"role": "user", "content":
                       [{"image": f"data:{m};base64," + b64_of(p)} for p, m in inputs] + [{"text": prompt}]}]},

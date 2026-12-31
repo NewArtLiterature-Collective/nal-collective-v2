@@ -5,6 +5,7 @@
 #   书：分镜文件的简称，工作目录里需要有 <书>_plan.json、narration_<书>.json、<书>_crops.json、pages/
 #   阶段：模式二 sbreview engine crops images qcimages audio custreview clips qcclips picks bridges qcbridges bpicks compose review preview；
 #         模式一 sbreview engine prep audio custreview clips qcclips composite picks compose review preview；
+#         模式三 engine images qcimages audio custreview clips qcclips picks bridges qcbridges bpicks compose review preview（先跑 script3.py 出脚本）；
 #         默认全部按顺序做；已完成的会跳过（各脚本自己判断）。
 #   engine    按全书画风推荐主镜头引擎顺序（Claude 看 4 页原画；国内模式只在 HappyWan、Wan 里排）
 #   sbreview  分镜复核（管理员审分镜，由 Claude 逐页对照原画核对，2026-12-28 定）
@@ -31,6 +32,7 @@ ENV_FILE="${ENV_FILE:-$ANIM_WORK/.env}"
 ENVARG=""; [ -f "$ENV_FILE" ] && ENVARG="--env $ENV_FILE"     # 容器里 Key 已由 docker compose 的 env_file 注入，没有文件也可以
 MODE="$(python3 -c "import json;print(json.load(open('$PLAN')).get('mode', 2))")"
 if [ "$MODE" = 1 ]; then DEFAULT="sbreview engine prep audio custreview clips qcclips composite picks compose review preview"
+elif [ "$MODE" = 3 ]; then DEFAULT="engine images qcimages audio custreview clips qcclips picks bridges qcbridges bpicks compose review preview"   # 模式三：没有书页，首帧按脚本用素材生成
 else DEFAULT="sbreview engine crops images qcimages audio custreview clips qcclips picks bridges qcbridges bpicks compose review preview"; fi
 STAGES="${*:-$DEFAULT}"
 log() { echo "[$(date +%H:%M:%S)] $*"; }

@@ -31,6 +31,8 @@ ASK = """你是绘本动画的制作主管。附图是同一本绘本里抽出�
 
 def sample_pages(n=4):
     pages = sorted(glob.glob(p("pages", "*.jpg")) + glob.glob(p("pages", "*.png")))
+    if not pages:                   # 模式三没有书页：看参考素材（场景在前）
+        pages = sorted(glob.glob(p("materials", "*.jpg")) + glob.glob(p("materials", "*.png")))
     if len(pages) <= n: return pages
     step = (len(pages) - 1) / (n - 1)
     return [pages[round(i * step)] for i in range(n)]

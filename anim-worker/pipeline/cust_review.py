@@ -129,7 +129,7 @@ def page(book):
                      + "".join(f"<textarea data-line='{fno}' data-lang='{l}' placeholder='{LANG_NAME[l]}旁白要改成（不改就空着）'></textarea>" for l in ls)
                      + "</div>")
         narr = narr or "<div class='miss'>这个镜头没有旁白</div>"
-        figs = (f"<figure>{img_tag(orig, 420)}<figcaption>{'原页面（本模式镜头固定，只让画中人物动）' if mode1 else '原页面（红框为这个镜头取用的范围）'}</figcaption></figure>"
+        figs = (f"<figure>{img_tag(orig, 420)}<figcaption>{'原页面（本模式镜头固定，只让画中人物动）' if mode1 else ('参考素材' if plan.get('mode') == 3 else '原页面（红框为这个镜头取用的范围）')}</figcaption></figure>"
                 + ("" if mode1 else f"<figure>{img_tag(edited, 420)}<figcaption>改图：视频的第一个画面</figcaption></figure>"))
         img_note = "" if mode1 else "<textarea data-shot='{0}' data-kind='image' placeholder='画面有问题，写在这里（例如：落下的是鸟屎，不是树叶）'></textarea>".format(sid)
         br = bridges_after.get(sid)
