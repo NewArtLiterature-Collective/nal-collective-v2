@@ -163,6 +163,10 @@ def do_prepare(o, job, wd, book):
     if status != "waiting":
         raise RuntimeError("改图质检未过或流水线没有走到用户审核，等管理员处理（review 页 + anim.ps1 fix）")
     publish_review(o, wd, book)
+    if (o.get("voice") or {}).get("auto_confirm"):      # 下单时选了"自动确认"：审核页照样存档，直接接着生成视频
+        db.update_order(o["id"], status="producing", confirmed_at=now_iso(),
+                        progress={"note": "已按下单时的选择自动确认，生成视频", "at": now_iso()})
+        db.add_job(o["id"], "produce", {"auto": True})
 
 
 def do_revise(o, job, wd, book):

@@ -74,6 +74,7 @@ function NewOrder({ cfg }) {
   const [showTerms, setShowTerms] = useState(false);
   const [narration, setNarration] = useState('book');
   const [hd, setHd] = useState(false);
+  const [autoConfirm, setAutoConfirm] = useState(false);
   const [texts, setTexts] = useState({});            // 逐页旁白稿：按文件名记，重新选页时同名的保留
   const [q, setQ] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -118,7 +119,7 @@ function NewOrder({ cfg }) {
   const submit = async () => {
     setBusy(true); setMsg('正在上传书页并做内容检查，约需 1 分钟，请不要关闭页面。');
     const sendLangs = narration === 'none' ? langs.slice(0, 1) : langs;
-    try { window.location.href = (await createOrder({ title: title.trim(), mode, engine, langs: sendLangs, files, agree, narration, texts: textList, hd: hdOn })).url; }
+    try { window.location.href = (await createOrder({ title: title.trim(), mode, engine, langs: sendLangs, files, agree, narration, texts: textList, hd: hdOn, autoConfirm })).url; }
     catch (e) { setMsg(e.message); setBusy(false); }
   };
 
@@ -219,7 +220,13 @@ function NewOrder({ cfg }) {
           </div>
         </div>
         <div className="step">
-          <div className="step-head"><span className="step-no">3</span><h3>授权</h3></div>
+          <div className="step-head"><span className="step-no">3</span><h3>审核与授权</h3></div>
+          <div className="step-body" style={{ paddingBottom: 0 }}>
+            <label className="agree">
+              <input type="checkbox" checked={autoConfirm} onChange={e => setAutoConfirm(e.target.checked)} />
+              <span>自动确认：改图和旁白做好后不等我审核，直接生成视频。审核页照样保留可查看，但不能再提修改意见。</span>
+            </label>
+          </div>
           <div className="step-body">
             <label className="agree">
               <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />
@@ -246,7 +253,7 @@ function NewOrder({ cfg }) {
         <div className="rules">
           <ul>
             <li>先按预估价充值，再开始制作。</li>
-            <li>生成视频前请您逐镜头审核，可修改一轮，24 小时内确认。</li>
+            <li>生成视频前请您逐镜头审核，可修改一轮，24 小时内确认；选了自动确认则直接生成。</li>
             <li>成片后按实际价格结算；需补差价时，补齐后取无水印正片。</li>
             <li>成片保存 6 个月，请及时下载。</li>
           </ul>
