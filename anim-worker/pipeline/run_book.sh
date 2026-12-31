@@ -62,9 +62,11 @@ gen_all() {
     i2v --stage "$stage" || true
     local miss; miss="$(python3 "$HERE/steps.py" missing "$BOOK" --what "$stage")"
     [ -z "$miss" ] && return 0
+    [ "$round" = 3 ] && break
     log "  还缺：$miss，60 秒后补跑（第 $round 轮）"; sleep 60
   done
   log "  仍有未完成：$(python3 "$HERE/steps.py" missing "$BOOK" --what "$stage")，请查看日志"
+  exit 1          # 缺镜头不能往下做（会合成出缺段的片子）：停下交管理员，修好后重新排队，已完成的会跳过
 }
 
 # 质检 + 重做：被否决且没有别的版本可用的镜头重新生成，最多两轮（qc.py 记轮次，超过的交管理员）
@@ -123,10 +125,11 @@ for S in $STAGES; do
       mkdir -p "seg_${BOOK}"
       for L in $OUT_LANGS; do
         python3 "$HERE/compose_book.py" $L --audio > "seg_${BOOK}/log_audio_$L.txt" 2>&1
-        for i in 0 2 4 6; do      # 2 核：每次并行两段
+        for i in 0 2 4 6; do      # 2 核：每次并行两段；后台那段失败也要停（否则成片会悄悄少一段）
           python3 "$HERE/compose_book.py" $L --part $i 8 > "seg_${BOOK}/log_p${i}_$L.txt" 2>&1 &
+          local_pid=$!
           python3 "$HERE/compose_book.py" $L --part $((i+1)) 8 > "seg_${BOOK}/log_p$((i+1))_$L.txt" 2>&1
-          wait
+          wait "$local_pid" || { log "  $L 第 $((i+1)) 段合成失败，见 seg_${BOOK}/log_p${i}_$L.txt"; exit 1; }
           log "  $L 第 $((i+1))–$((i+2)) 段完成"
         done
         mkdir -p final
