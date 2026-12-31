@@ -26,7 +26,8 @@
 已经生成过的会自动跳过，可以放心重跑。
 """
 import re, argparse, base64, json, os, sys, time, urllib.request, urllib.error
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait as fwait
+import threading
 
 HERE = os.environ.get("ANIM_WORK") or os.path.dirname(os.path.abspath(__file__))   # 服务器上由 ANIM_WORK 指定工作目录
 FRAMES = os.path.join(HERE, "frames")
@@ -704,16 +705,47 @@ def run_pilot(a):
     if imgs: parts.append(f"图片 {imgs} 张（约 {imgs * 0.05:.2f} 美元）")
     say("，".join(parts))
     results = {}
+    # 边生成边质检（2026-12-31）：主镜头、过渡每完成一段就送质检；被否决的马上按引擎顺序补拍下一家，
+    # 不用等整批生成完。质检逐个排队（qc.py 读写同一份记录），补拍和其他镜头共用同一个并发池。
+    stream = stage in ("clips", "bridges") and not a.dry_run and os.environ.get("QC_STREAM", "1") != "0"
+    book = os.path.basename(a.pilot)[:-len("_plan.json")] if a.pilot.endswith("_plan.json") else None
+    if stream and book:
+        sys.path.insert(0, HERE); import qc as QC
+    else: stream = False
+    by_id = {j["id"]: j for j in items}
+    submitted = {(j["id"], m) for kind, j, m, t in jobs}
+    futs, flock = [], threading.Lock()
+    ex = ThreadPoolExecutor(max_workers=1 if a.dry_run else a.workers)
+    qc_ex = ThreadPoolExecutor(max_workers=1)
+
+    def check():
+        try: redo = QC.run(stage, book) or []
+        except BaseException as e: say("边生成边质检出错（生成完后会统一再查）：", e); return
+        for r in redo:
+            sid, _, m = r.partition(":")
+            if not m or sid not in by_id or (sid, m) in submitted: continue
+            submitted.add((sid, m)); say(f"{sid} 被否决，马上补拍 {m}")
+            nj = ("vid", by_id[sid], m, 1); jobs.append(nj)
+            with flock: futs.append(ex.submit(go, nj))
+
     def go(job):
         kind, j, m, t = job
         key = (j["id"], m, t)
         try:
             r = run_image_job(j, t, a.dry_run) if kind == "img" else run_video_job(j, m, t, a.dry_run, stage == "bridges")
             results[key] = ("ok", r)
+            if stream: qc_ex.submit(check)
         except Exception as e:
             results[key] = ("err", str(e)); say(f"{j['id']} {m or ''} 失败：", e)
-    with ThreadPoolExecutor(max_workers=1 if a.dry_run else a.workers) as ex:
-        list(ex.map(go, jobs))
+    with flock: futs.extend(ex.submit(go, jb) for jb in list(jobs))
+    while True:                                   # 补拍会追加任务：等到没有未完成的为止
+        with flock: pending = [f for f in futs if not f.done()]
+        if pending: fwait(pending); continue
+        qc_ex.shutdown(wait=True)                 # 最后几次质检可能又追加了补拍
+        with flock: pending = [f for f in futs if not f.done()]
+        if not pending: break
+        qc_ex = ThreadPoolExecutor(max_workers=1)
+    ex.shutdown(wait=True)
     print("\n==== 汇总 ====")
     for kind, j, m, t in jobs:
         st, info = results.get((j["id"], m, t), ("err", "未运行"))
