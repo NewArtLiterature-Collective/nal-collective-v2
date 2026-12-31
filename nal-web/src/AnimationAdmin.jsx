@@ -34,7 +34,15 @@ export default function AnimationAdmin() {
     const f = () => adminOrders().then(setData).catch(e => setMsg(e.message));
     f(); const t = setInterval(f, 30000); return () => clearInterval(t);
   }, []);
-  const act = async (fn, ok) => { try { await fn(); setMsg(ok); load(); } catch (e) { setMsg(e.message); } };
+  const [busy, setBusy] = useState(false);
+  // 操作期间按钮不可再点（连点会排出两份任务）；操作完立刻刷新
+  const act = async (fn, ok, ask) => {
+    if (busy || (ask && !window.confirm(ask))) return;
+    setBusy(true);
+    try { await fn(); setMsg(ok); } catch (e) { setMsg(e.message); }
+    finally { setBusy(false); load(); }
+  };
+  useEffect(() => { const t = setInterval(load, 30000); return () => clearInterval(t); }, []);   // 每 30 秒自动刷新，免得对着过时的状态操作
 
   const all = data?.orders || [];
   const st = data?.settings;
@@ -111,9 +119,9 @@ export default function AnimationAdmin() {
                       </dl>
                       <div className="actions">
                         {o.status === 'failed' && <>
-                          <button className="adm-btn ok" onClick={() => act(() => adminRequeue(o.id, 'prepare'), '已重新排队：从审核前的步骤接着做')}>重新排队：审核前</button>
+                          <button className="adm-btn ok" disabled={busy} onClick={() => act(() => adminRequeue(o.id, 'prepare'), '已重新排队：从审核前的步骤接着做', '重新排队：从审核前的步骤接着做，做完会发审核页给用户。确定吗？')}>重新排队：审核前</button>
                           {(o.confirmed_at || o.auto_confirm) &&      // 用户确认过审核才能直接接着生成视频
-                            <button className="adm-btn ok" onClick={() => act(() => adminRequeue(o.id, 'produce'), '已重新排队：接着生成视频')}>重新排队：生成视频</button>}
+                            <button className="adm-btn ok" disabled={busy} onClick={() => act(() => adminRequeue(o.id, 'produce'), '已重新排队：接着生成视频', '重新排队：接着生成视频（用户已确认过审核）。确定吗？')}>重新排队：生成视频</button>}
                         </>}
                         {!['delivered', 'expired', 'cancelled', 'refunded'].includes(o.status) &&
                           <button className="adm-btn" onClick={() => { const v = window.prompt('实际价格（元）', o.actual_cny || o.estimate_cny); if (v) act(() => adminActual(o.id, parseInt(v, 10)), '已改实际价格'); }}>改实际价格</button>}

@@ -300,8 +300,11 @@ function OrderView({ id, onBack }) {
   const [err, setErr] = useState('');
   const status = o?.status;
   useEffect(() => {
-    const load = () => orderDetail(id).then(setO).catch(e => setErr(e.message));
+    // 状态没变时保留原数据：每次刷新签名地址都会换，直接替换会让正在播放的视频、试听的旁白重新加载、从头开始
+    const keep = (n) => setO(p => (p && p.status === n.status && p.review_round === n.review_round && !BUSY.includes(n.status) ? p : n));
+    const load = () => orderDetail(id).then(keep).catch(e => setErr(e.message));
     load();
+    if (['delivered', 'expired', 'cancelled', 'refunded'].includes(status)) return undefined;   // 已结束的不用再刷新
     const t = setInterval(load, BUSY.includes(status) ? 15000 : 60000);   // 制作中每 15 秒刷新
     return () => clearInterval(t);
   }, [id, status]);
@@ -367,7 +370,7 @@ function OrderView({ id, onBack }) {
         <section className="panel">
           <h3>成片</h3>
           {Object.entries(o.videos || {}).map(([L, u]) => <Player key={L} lang={L} url={u} download={o.downloads?.[L] || u} />)}
-          <p className="small mute">保存到 {fmt(o.expires_at)}，到期前 14 天会邮件提醒，请及时下载备份。</p>
+          <p className="small mute">保存到 {fmt(o.expires_at)}，到期前 14 天登录时会提醒，请及时下载备份。</p>
         </section>
       )}
     </>

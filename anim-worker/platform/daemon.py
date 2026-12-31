@@ -83,7 +83,9 @@ class Progress(threading.Thread):
                 "bridges": n_br, "qcbridges": n_br}
 
     def snapshot(self):
-        txt = open(os.path.join(self.wd, "run.log"), encoding="utf-8", errors="replace").read()[-200000:]
+        f = os.path.join(self.wd, "run.log")
+        if not os.path.exists(f): return None
+        txt = open(f, encoding="utf-8", errors="replace").read()[-200000:]
         heads = list(re.finditer(r"== (\w+)（", txt))
         if not heads: return None
         stage = heads[-1].group(1)
@@ -198,6 +200,9 @@ def do_produce(o, job, wd, book):
         args = ["confirm", book] + (["--auto"] if pl.get("auto") else []) + (["--revert"] if pl.get("revert") else [])
         code, _, err = cust(wd, book, *args)
         if code != 0: raise RuntimeError(f"确认失败：{err[-300:]}")
+        code, status, _ = cust(wd, book, "status", book)
+    if status != "confirmed":       # 审核记录与订单对不上（如手工改过状态文件）：不往下做，免得流水线停在审核页、却报"没有成片"
+        raise RuntimeError(f"审核记录是“{status}”，与订单的“已确认”不一致，请管理员核对 confirm_{book}.json 后再排队")
     db.update_order(o["id"], status="producing", confirmed_at=o.get("confirmed_at") or now_iso(),
                     progress={"note": "生成视频", "at": now_iso()})
     langs = o.get("langs") or ["zh"]
@@ -230,9 +235,16 @@ def do_produce(o, job, wd, book):
 HANDLERS = {"prepare": do_prepare, "revise": do_revise, "produce": do_produce}
 
 
+EXPECT = {"prepare": ("queued", "preparing"), "revise": ("revising",), "produce": ("producing",)}
+
+
 def handle(job):
     o = db.order(job["order_id"])
     if not o: db.finish_job(job["id"], "failed", "订单不存在"); return
+    if o["status"] not in EXPECT.get(job["kind"], ()):
+        # 网站在建任务前先把订单改成对应状态；对不上说明是重复的任务（连点、重复排队），或订单已被处理：跳过，不动订单
+        db.finish_job(job["id"], "done", f"跳过：订单状态是 {o['status']}，与 {job['kind']} 任务不符（重复任务）")
+        log(f"任务 {job['id']} {job['kind']} 跳过：订单 {o['order_no']} 状态 {o['status']}"); return
     book = o["order_no"]; wd = os.path.join(WORK, book); os.makedirs(wd, exist_ok=True)
     open(os.path.join(wd, ".platform"), "w").write(o["id"])          # 标记网站订单：命令行的超时脚本跳过它
     os.environ["LANGS"] = ",".join(o.get("langs") or ["zh"])         # 订单语言：译文、配音、审核页、合成都只做这几种（一次只做一单）
