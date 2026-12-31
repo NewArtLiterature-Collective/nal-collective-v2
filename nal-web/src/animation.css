@@ -276,3 +276,5 @@
 
 .anim .credit-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 @media (max-width: 560px) { .anim .credit-row { grid-template-columns: 1fr; } }
+
+.anim .note-box { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--warn, #c98a1b); background: rgba(201, 138, 27, 0.08); line-height: 1.6; }
