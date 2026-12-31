@@ -41,6 +41,9 @@ WORKERS="${WORKERS:-$([ "$ENGINE" = foreign ] && echo 4 || echo 2)}"     # 百�
 HAS_VKEY="${VIDEO_DASHSCOPE_API_KEY:-}"
 [ -z "$HAS_VKEY" ] && [ -f "$ENV_FILE" ] && HAS_VKEY="$({ grep -E '^VIDEO_DASHSCOPE_API_KEY=.+' "$ENV_FILE" || true; } | head -1)"
 VWORKERS="${VIDEO_WORKERS:-$([ -n "$HAS_VKEY" ] && echo 4 || echo "$WORKERS")}"
+if [ -f .platform ] && [ -z "${LANGS:-}" ]; then     # 网站订单必须由制作端传入语言；没传说明守护进程还是旧代码（拉取后没重启）
+  echo "[$(date +%H:%M:%S)] 网站订单没有拿到语言（LANGS），请重启守护进程：docker compose up -d --force-recreate daemon"; exit 1
+fi
 LANGS_CSV="${LANGS:-zh,en}"; OUT_LANGS="${LANGS_CSV//,/ }"   # 订单选的语言（平台传 LANGS；命令行默认中英）：译文、配音、合成、样片只做这几种
 export LANGS="$LANGS_CSV"                                       # cust_review 审核页也只列这几种
 I2V="python3 $HERE/run_i2v.py --pilot $PLAN --engine $ENGINE --image-engine $IMAGE_ENGINE $ENVARG"

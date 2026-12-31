@@ -255,11 +255,20 @@ def chores(last):
     return time.time()
 
 
+def code_stamp():
+    """platform/*.py 里最新的修改时间：git pull 后它会变。"""
+    d = os.path.join(APP, "platform")
+    return max(os.path.getmtime(os.path.join(d, f)) for f in os.listdir(d) if f.endswith(".py"))
+
+
 def main():
-    log(f"制作端守护进程启动：{WORKER}，工作目录 {WORK}")
+    stamp = code_stamp()
+    log(f"制作端守护进程启动：{WORKER}，工作目录 {WORK}，代码时间 {time.strftime('%m-%d %H:%M', time.localtime(stamp))}")
     last_purge = 0
     while True:
         try:
+            if code_stamp() != stamp:        # 拉取了新代码：在两单之间退出，由 docker（restart: unless-stopped）用新代码重启
+                log("守护进程代码已更新，重启以加载新代码"); sys.exit(0)
             auto_confirm()
             last_purge = chores(last_purge)
             job = db.claim(WORKER)
