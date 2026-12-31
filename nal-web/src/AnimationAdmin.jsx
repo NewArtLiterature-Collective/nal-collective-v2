@@ -6,6 +6,8 @@ import { useNavigate } from 'react-router-dom';
 import { adminOrders, adminSettings, adminRequeue, adminActual } from './animApi';
 import './animation.css';
 
+const NARR_NAME = { book: '朗读书中文字', ai: 'AI 看图编写', user: '用户逐页提供', none: '不要旁白' };
+
 const fmt = (s) => (s ? new Date(s).toLocaleString('zh-CN', { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
 const ENG = { gemini: 'Gemini', hwan: 'HappyWan', wan: 'Wan' };
 const GROUPS = [
@@ -98,6 +100,7 @@ export default function AnimationAdmin() {
                       <dl>
                         <dt>当前步骤</dt><dd>{o.progress?.note || '—'}{o.progress?.at && <span style={{ color: 'var(--mute)' }}>（{fmt(o.progress.at)} 更新）</span>}</dd>
                         {o.error && <><dt>出错原因</dt><dd className="err">{o.error}</dd></>}
+                        <dt>旁白</dt><dd>{NARR_NAME[o.narration] || o.narration}{o.narration_texts && <span style={{ color: 'var(--mute)' }}>（用户填了 {o.narration_texts.filter(Boolean).length}/{o.narration_texts.length} 页）</span>}</dd>
                         {o.engine_note?.order && <><dt>视频引擎</dt><dd>首选 {ENG[o.engine_note.order[0]] || o.engine_note.order[0]}{o.engine_note.order.length > 1 ? `，被否决依次补拍 ${o.engine_note.order.slice(1).map(e => ENG[e] || e).join('、')}` : ''}{o.engine_note.style && <div style={{ color: 'var(--mute)' }}>画风：{o.engine_note.style}</div>}{o.engine_note.reason && <div style={{ color: 'var(--mute)' }}>{o.engine_note.reason}</div>}</dd></>}
                         <dt>金额</dt><dd>预估 ¥{o.estimate_cny}，已付 ¥{o.paid_cny}{o.actual_cny ? `，实际 ¥${o.actual_cny}` : ''}{o.cost_cny ? `，模型成本 ¥${Number(o.cost_cny).toFixed(1)}` : ''}</dd>
                         <dt>审核</dt><dd>{o.review_round ? '已用掉一轮修改' : '未修改'}{o.confirm_deadline && o.status === 'awaiting_confirm' ? `，${fmt(o.confirm_deadline)} 前确认` : ''}</dd>

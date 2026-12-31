@@ -54,13 +54,19 @@ def _settings() -> dict:
     return row or {"accepting": False, "note": "绘本动画即将开放，敬请期待", "prices": {}}
 
 
-def quote(prices: dict, mode: int, engine: str, pages: int, langs: list) -> dict:
+NARRATIONS = {"book": "朗读书中文字", "ai": "AI 看图编写旁白", "user": "用户提供旁白稿", "none": "不要旁白"}
+AI_WRITE_CNY = 19                 # AI 看图编写旁白：每本另收（可在 anim_settings.prices.ai_write 改）
+MAX_TEXT_CHARS = 300              # 用户旁白稿：每页上限
+
+
+def quote(prices: dict, mode: int, engine: str, pages: int, langs: list, narration: str = "book") -> dict:
     p = prices[str(mode)]
     e = p[engine]
-    extra = max(0, len(langs) - 1)
-    total = e["base"] + e["page"] * pages + p["lang"] * extra
+    extra = 0 if narration == "none" else max(0, len(langs) - 1)          # 不要旁白：只出一个版本，不收语言费
+    ai = int(prices.get("ai_write", AI_WRITE_CNY)) if narration == "ai" else 0
+    total = e["base"] + e["page"] * pages + p["lang"] * extra + ai
     return {"base": e["base"], "per_page": e["page"], "pages": pages, "extra_langs": extra, "per_lang": p["lang"],
-            "total": int(total)}
+            "narration": narration, "ai_write": ai, "total": int(total)}
 
 
 def _check_params(mode: int, engine: str, langs: list):
@@ -70,11 +76,23 @@ def _check_params(mode: int, engine: str, langs: list):
         raise HTTPException(400, "语言只能选中文、英文")
 
 
+def _check_narration(narration: str, texts, pages: int) -> list:
+    if narration not in NARRATIONS: raise HTTPException(400, "旁白方式只能是：" + "、".join(NARRATIONS.values()))
+    if narration != "user": return []
+    if not isinstance(texts, list) or len(texts) != pages: raise HTTPException(400, "旁白稿要逐页填写，页数与书页不符")
+    texts = [str(t or "").strip() for t in texts]
+    if not any(texts): raise HTTPException(400, "请至少为一页填写旁白")
+    long = [str(i) for i, t in enumerate(texts, 1) if len(t) > MAX_TEXT_CHARS]
+    if long: raise HTTPException(400, f"第 {'、'.join(long)} 页旁白超过 {MAX_TEXT_CHARS} 字")
+    return texts
+
+
 @router.get("/settings")
 async def anim_settings():
     s = _settings()
     return {"accepting": bool(s.get("accepting")), "note": s.get("note"), "prices": s.get("prices"),
-            "max_pages": MAX_PAGES, "langs": LANGS}
+            "max_pages": MAX_PAGES, "langs": LANGS, "narrations": NARRATIONS,
+            "ai_write": int((s.get("prices") or {}).get("ai_write", AI_WRITE_CNY)), "max_text_chars": MAX_TEXT_CHARS}
 
 
 @router.post("/quote")
@@ -82,9 +100,11 @@ async def anim_quote(payload: dict):
     mode, engine = int(payload.get("mode") or 2), payload.get("engine") or "foreign"
     langs = payload.get("langs") or ["zh"]
     pages = int(payload.get("pages") or 0)
+    narration = payload.get("narration") or "book"
     _check_params(mode, engine, langs)
+    if narration not in NARRATIONS: raise HTTPException(400, "旁白方式不对")
     if not 1 <= pages <= MAX_PAGES: raise HTTPException(400, f"页数须在 1–{MAX_PAGES} 之间")
-    return quote(_settings()["prices"], mode, engine, pages, langs)
+    return quote(_settings()["prices"], mode, engine, pages, langs, narration)
 
 
 # ---------------------------------------------------------------- 内容拦截（与参赛投稿同一口径：只认平台拦截）
@@ -142,6 +162,7 @@ async def create_order(
     authorization: str = Header(None),
     title: str = Form(...), mode: int = Form(2), engine: str = Form("foreign"), langs: str = Form("zh"),
     voice: str = Form("{}"), agree: bool = Form(False), files: List[UploadFile] = File(...),
+    narration: str = Form("book"), texts: str = Form("[]"),
 ):
     user = _user(authorization)
     s = _settings()
@@ -152,7 +173,10 @@ async def create_order(
     lang_list = [l for l in (langs or "zh").split(",") if l]
     _check_params(mode, engine, lang_list)
     if not 1 <= len(files) <= MAX_PAGES: raise HTTPException(400, f"请上传 1–{MAX_PAGES} 页")
-    files = sorted(files, key=lambda f: f.filename or "")          # 按文件名（01、02…）排页序
+    try: text_list = json.loads(texts or "[]")
+    except Exception: raise HTTPException(400, "旁白稿格式不对")
+    user_texts = _check_narration(narration, text_list, len(files))      # 先查旁白，再读图、做内容检查
+    # 页序以网页发来的顺序为准（网页已按文件名 01、02… 自然排序，逐页旁白稿也按这个顺序对应）
     datas = []
     for f in files:
         d = await _read_limited(f, MAX_PAGE_BYTES)
@@ -165,7 +189,10 @@ async def create_order(
         raise HTTPException(422, f"第 {'、'.join(map(str, blocked))} 页未通过平台内容检查，本次上传不予接收。")
     try: voice_obj = json.loads(voice or "{}")
     except Exception: voice_obj = {}
-    q = quote(s["prices"], mode, engine, len(datas), lang_list)
+    voice_obj = {**(voice_obj if isinstance(voice_obj, dict) else {}), "narration": narration,
+                 **({"texts": user_texts} if narration == "user" else {})}
+    if narration == "none": lang_list = lang_list[:1]               # 不要旁白：只出一个版本
+    q = quote(s["prices"], mode, engine, len(datas), lang_list, narration)
     order_no = "an" + datetime.now(timezone.utc).strftime("%y%m%d%H%M") + secrets.token_hex(2)
     for i, (d, ext, ct) in enumerate(datas, 1):
         storage.put(storage.private_bucket(), f"anim/{order_no}/pages/p-{i:02d}.{ext}", d, ct)
@@ -327,7 +354,9 @@ async def admin_orders(authorization: str = Header(None), status: Optional[str] 
     if status: q = q.eq("status", status)
     rows = q.execute().data or []
     return {"orders": [{**_public(o), "user_email": o.get("user_email"), "error": o.get("error"),
-                        "cost_cny": o.get("cost_cny"), "engine_note": o.get("engine_note")} for o in rows],
+                        "cost_cny": o.get("cost_cny"), "engine_note": o.get("engine_note"),
+                        "narration": (o.get("voice") or {}).get("narration") or "book",
+                        "narration_texts": (o.get("voice") or {}).get("texts")} for o in rows],
             "settings": _settings()}
 
 
