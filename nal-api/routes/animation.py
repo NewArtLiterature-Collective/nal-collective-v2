@@ -59,14 +59,24 @@ AI_WRITE_CNY = 19                 # AI 看图编写旁白：每本另收（可�
 MAX_TEXT_CHARS = 300              # 用户旁白稿：每页上限
 
 
-def quote(prices: dict, mode: int, engine: str, pages: int, langs: list, narration: str = "book") -> dict:
+HD_PAGE_CNY = {"2": 30}           # 高清版（1080p）每页价：目前只有模式二提供（可在 anim_settings.prices.<模式>.hd_page 改）
+
+
+def hd_page(prices: dict, mode: int):
+    return (prices.get(str(mode)) or {}).get("hd_page", HD_PAGE_CNY.get(str(mode)))
+
+
+def quote(prices: dict, mode: int, engine: str, pages: int, langs: list, narration: str = "book", hd: bool = False) -> dict:
     p = prices[str(mode)]
-    e = p[engine]
+    e = dict(p[engine])
+    if hd:
+        if not hd_page(prices, mode): raise HTTPException(400, "这种模式暂不提供高清版")
+        e["page"] = int(hd_page(prices, mode))
     extra = 0 if narration == "none" else max(0, len(langs) - 1)          # 不要旁白：只出一个版本，不收语言费
     ai = int(prices.get("ai_write", AI_WRITE_CNY)) if narration == "ai" else 0
     total = e["base"] + e["page"] * pages + p["lang"] * extra + ai
     return {"base": e["base"], "per_page": e["page"], "pages": pages, "extra_langs": extra, "per_lang": p["lang"],
-            "narration": narration, "ai_write": ai, "total": int(total)}
+            "narration": narration, "ai_write": ai, "hd": bool(hd), "total": int(total)}
 
 
 def _check_params(mode: int, engine: str, langs: list):
@@ -92,7 +102,8 @@ async def anim_settings():
     s = _settings()
     return {"accepting": bool(s.get("accepting")), "note": s.get("note"), "prices": s.get("prices"),
             "max_pages": MAX_PAGES, "langs": LANGS, "narrations": NARRATIONS,
-            "ai_write": int((s.get("prices") or {}).get("ai_write", AI_WRITE_CNY)), "max_text_chars": MAX_TEXT_CHARS}
+            "ai_write": int((s.get("prices") or {}).get("ai_write", AI_WRITE_CNY)), "max_text_chars": MAX_TEXT_CHARS,
+            "hd_page": {m: hd_page(s.get("prices") or {}, int(m)) for m in ("1", "2")}}
 
 
 @router.post("/quote")
@@ -104,7 +115,7 @@ async def anim_quote(payload: dict):
     _check_params(mode, engine, langs)
     if narration not in NARRATIONS: raise HTTPException(400, "旁白方式不对")
     if not 1 <= pages <= MAX_PAGES: raise HTTPException(400, f"页数须在 1–{MAX_PAGES} 之间")
-    return quote(_settings()["prices"], mode, engine, pages, langs, narration)
+    return quote(_settings()["prices"], mode, engine, pages, langs, narration, bool(payload.get("hd")))
 
 
 # ---------------------------------------------------------------- 内容拦截（与参赛投稿同一口径：只认平台拦截）
@@ -162,7 +173,7 @@ async def create_order(
     authorization: str = Header(None),
     title: str = Form(...), mode: int = Form(2), engine: str = Form("foreign"), langs: str = Form("zh"),
     voice: str = Form("{}"), agree: bool = Form(False), files: List[UploadFile] = File(...),
-    narration: str = Form("book"), texts: str = Form("[]"),
+    narration: str = Form("book"), texts: str = Form("[]"), hd: bool = Form(False),
 ):
     user = _user(authorization)
     s = _settings()
@@ -192,7 +203,7 @@ async def create_order(
     voice_obj = {**(voice_obj if isinstance(voice_obj, dict) else {}), "narration": narration,
                  **({"texts": user_texts} if narration == "user" else {})}
     if narration == "none": lang_list = lang_list[:1]               # 不要旁白：只出一个版本
-    q = quote(s["prices"], mode, engine, len(datas), lang_list, narration)
+    q = quote(s["prices"], mode, engine, len(datas), lang_list, narration, hd)
     order_no = "an" + datetime.now(timezone.utc).strftime("%y%m%d%H%M") + secrets.token_hex(2)
     for i, (d, ext, ct) in enumerate(datas, 1):
         storage.put(storage.private_bucket(), f"anim/{order_no}/pages/p-{i:02d}.{ext}", d, ct)
@@ -201,7 +212,7 @@ async def create_order(
         "mode": mode, "engine": engine, "langs": lang_list, "voice": voice_obj, "quote": q, "estimate_cny": q["total"],
         "status": "pending_payment", "progress": {"note": "待充值"},
     }).execute().data[0]
-    name = f"绘本动画 · 《{title}》 · 模式{'一' if mode == 1 else '二'} · {len(datas)} 页（预估价）"
+    name = f"绘本动画 · 《{title}》 · 模式{'一' if mode == 1 else '二'}{' · 高清' if hd else ''} · {len(datas)} 页（预估价）"
     url = _reuse_or_new(row, "stripe_session", q["total"], "anim", name)
     return {"order": _public(row), "url": url}
 

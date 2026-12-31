@@ -70,6 +70,7 @@ function NewOrder({ cfg }) {
   const [agree, setAgree] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
   const [narration, setNarration] = useState('book');
+  const [hd, setHd] = useState(false);
   const [texts, setTexts] = useState({});            // 逐页旁白稿：按文件名记，重新选页时同名的保留
   const [q, setQ] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -79,11 +80,13 @@ function NewOrder({ cfg }) {
   useEffect(() => () => thumbs.forEach(u => URL.revokeObjectURL(u)), [thumbs]);
 
   const langKey = langs.join(',');
+  const hdPrice = cfg?.hd_page?.[String(mode)];
+  const hdOn = hd && !!hdPrice;                     // 高清版只在提供的模式下生效（目前模式二）
   const nPages = files.length;
   useEffect(() => {
     if (!nPages) return;
-    animQuote({ mode, engine, langs: langKey.split(','), pages: nPages, narration }).then(setQ).catch(e => setMsg(e.message));
-  }, [mode, engine, langKey, nPages, narration]);
+    animQuote({ mode, engine, langs: langKey.split(','), pages: nPages, narration, hd: hdOn }).then(setQ).catch(e => setMsg(e.message));
+  }, [mode, engine, langKey, nPages, narration, hdOn]);
   const maxText = cfg?.max_text_chars || 300;
   const textList = files.map(f => (texts[f.name] || '').trim());
   const aiFee = cfg?.ai_write ?? 19;
@@ -112,7 +115,7 @@ function NewOrder({ cfg }) {
   const submit = async () => {
     setBusy(true); setMsg('正在上传书页并做内容检查，约需 1 分钟，请不要关闭页面。');
     const sendLangs = narration === 'none' ? langs.slice(0, 1) : langs;
-    try { window.location.href = (await createOrder({ title: title.trim(), mode, engine, langs: sendLangs, files, agree, narration, texts: textList })).url; }
+    try { window.location.href = (await createOrder({ title: title.trim(), mode, engine, langs: sendLangs, files, agree, narration, texts: textList, hd: hdOn })).url; }
     catch (e) { setMsg(e.message); setBusy(false); }
   };
 
@@ -161,6 +164,18 @@ function NewOrder({ cfg }) {
                 </label>
               ))}
             </div>
+            {hdPrice && <>
+              <div className="subhead">画质</div>
+              <div className="choices">
+                {[false, true].map(v => (
+                  <label key={String(v)} className={`choice ${hdOn === v ? 'on' : ''}`}>
+                    <input type="radio" name="hd" checked={hdOn === v} onChange={() => setHd(v)} />
+                    <b>{v ? '高清 1080p' : '标准 720p'}{v && <em className="fee">每页 ¥{hdPrice}</em>}</b>
+                    <span>{v ? '画面更细，适合大屏播放' : '适合手机、电脑观看'}</span>
+                  </label>
+                ))}
+              </div>
+            </>}
             <div className="subhead">旁白</div>
             <div className="choices narr">
               {Object.keys(NARR).map(k => (
@@ -218,7 +233,7 @@ function NewOrder({ cfg }) {
         {q ? (
           <dl>
             <dt>起步价</dt><dd>¥{q.base}</dd>
-            <dt>{q.pages} 页 × ¥{q.per_page}</dt><dd>¥{q.pages * q.per_page}</dd>
+            <dt>{q.pages} 页 × ¥{q.per_page}{q.hd ? '（高清）' : ''}</dt><dd>¥{q.pages * q.per_page}</dd>
             {q.extra_langs > 0 && <><dt>加 {q.extra_langs} 种语言</dt><dd>¥{q.extra_langs * q.per_lang}</dd></>}
             {q.ai_write > 0 && <><dt>AI 编写旁白</dt><dd>¥{q.ai_write}</dd></>}
           </dl>
@@ -293,7 +308,7 @@ function OrderView({ id, onBack }) {
         <div className="detail-head">
           <div>
             <h2>《{o.title}》</h2>
-            <div className="small mute">{MODES[o.mode].name}，{ENGINES[o.engine].name}模型，{o.pages} 页，{o.langs.map(l => LANG[l]).join('、')}。订单号 {o.order_no}</div>
+            <div className="small mute">{MODES[o.mode].name}，{ENGINES[o.engine].name}模型，{o.quote?.hd ? '高清 1080p，' : ''}{o.pages} 页，{o.langs.map(l => LANG[l]).join('、')}。订单号 {o.order_no}</div>
           </div>
           <button className="btn quiet" onClick={onBack}>返回列表</button>
         </div>

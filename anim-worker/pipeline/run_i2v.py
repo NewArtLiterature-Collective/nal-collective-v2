@@ -44,6 +44,9 @@ STYLE_EN = (
     "no zoom, no pan, no cuts, no change of framing. Do not add, remove or redraw any characters, and keep all "
     "Chinese text and calligraphy exactly as it is. No dialogue, no music."
 )
+RES = os.environ.get("VIDEO_RES", "720p").lower()     # 视频分辨率：720p（标准）/ 1080p（高清版，订单选）
+assert RES in ("720p", "1080p"), f"VIDEO_RES 只能是 720p 或 1080p：{RES}"
+
 STYLE_ZH = (
     "让这幅儿童绘本插画动起来。严格保持首帧的手绘水粉画风、干笔触质感、配色、线条和角色造型，看起来仍是同一幅画，"
     "只是动了起来，像高质量的手绘二维动画。镜头完全固定：不推拉、不平移、不切镜头、构图不变。不要增加、删除或重画任何角色，"
@@ -213,7 +216,7 @@ def wan_body(shot, with_audio_flag=True):
     base_url = os.environ.get("I2V_FRAME_BASE_URL")
     base_shot, take = split_take(shot)
     url = (base_url + base_shot + ".jpg") if base_url else "data:image/jpeg;base64," + frame_b64(base_shot)
-    params = {"resolution": "720P", "ratio": "adaptive", "duration": shot_duration(base_shot),
+    params = {"resolution": RES.upper(), "ratio": "adaptive", "duration": shot_duration(base_shot),
               "prompt_extend": False, "seed": SEED + take}
     if with_audio_flag:
         params["audio"] = False
@@ -295,7 +298,7 @@ def gem_body(shot):
         ],
         "generation_config": {"video_config": {"task": "image_to_video"}, "seed": SEED + take},
         "response_format": {"type": "video", "duration": f"{shot_duration(base_shot)}s", "aspect_ratio": "16:9",
-                            "resolution": "720p", "delivery": "uri"},
+                            "resolution": RES, "delivery": "uri"},
     }
 
 def gem_find_video(obj):
@@ -544,7 +547,7 @@ def run_video_job(job, model, take, dry, bridge):
                          [{"type": "text", "text": prompt}],
                 "generation_config": {"video_config": {"task": "image_to_video"}, "seed": SEED + take},
                 "response_format": {"type": "video", "duration": f"{dur}s", "aspect_ratio": "16:9",
-                                    "resolution": job.get("resolution", "720p"), "delivery": "uri"}}
+                                    "resolution": job.get("resolution", RES), "delivery": "uri"}}
     else:
         def media_url(p, m):
             side = os.path.splitext(p)[0] + ".url"      # 千问改图留下的临时地址，未过期就直接用
@@ -563,7 +566,7 @@ def run_video_job(job, model, take, dry, bridge):
                          os.environ.get("I2V_WAN_MODEL", "wan3.0-video"),
                 "input": {"prompt": job.get("prompt_zh", "") + prompt, "media": media,
                           **({"negative_prompt": WAN_NEGATIVE} if PILOT else {})},
-                "parameters": {"resolution": job.get("resolution", "720p").upper(), "ratio": "adaptive",
+                "parameters": {"resolution": job.get("resolution", RES).upper(), "ratio": "adaptive",
                                "duration": dur, "prompt_extend": False, "seed": SEED + take,
                                **({"audio": False, "watermark": False} if hw else {})}}
     if dry:
@@ -690,7 +693,7 @@ def run_pilot(a):
     imgs = sum(1 for kind, *_ in jobs if kind == "img")
     parts = [f"阶段 {stage}：{len(jobs)} 项"]
     if gsec: parts.append(f"Gemini 视频 {gsec} 秒（按 0.07 美元/秒约 {gsec * 0.07:.1f} 美元）")
-    if wsec: parts.append(f"Wan/HappyWan 视频 {wsec} 秒（按百炼 720P 价格另计）")
+    if wsec: parts.append(f"Wan/HappyWan 视频 {wsec} 秒（按百炼 {RES.upper()} 价格另计）")
     if imgs: parts.append(f"图片 {imgs} 张（约 {imgs * 0.05:.2f} 美元）")
     say("，".join(parts))
     results = {}
@@ -826,7 +829,8 @@ def main():
     takes = [""] + [f"~{k}" for k in range(2, a.takes + 1)]
     jobs = [(m, sh + tk) for sh in shots for tk in takes for m in models]
     secs = sum(shot_duration(split_take(j[1])[0]) for j in jobs)
-    say(f"共 {len(jobs)} 段，合计 {secs} 秒，720p；按 Gemini 0.07 美元/秒估算约 {secs * 0.07:.1f} 美元")
+    gusd = 0.104 if RES == "1080p" else 0.07
+    say(f"共 {len(jobs)} 段，合计 {secs} 秒，{RES}；按 Gemini {gusd} 美元/秒估算约 {secs * gusd:.1f} 美元")
     say("Wan 模型:", os.environ.get("I2V_WAN_MODEL", "wan3.0-video"),
         "| 接口:", "%s（%s）" % dashscope_base(),
         "| Key:", "已找到" if os.environ.get("DASHSCOPE_API_KEY") else "未找到")
