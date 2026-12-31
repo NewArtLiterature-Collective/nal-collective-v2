@@ -107,6 +107,9 @@ def nobridges(book, ids):
     ba = plan.get("bridge_after", {}); keep = {k: v for k, v in ba.items() if ids and v not in ids}
     plan.setdefault("bridge_after_removed", {}).update({k: v for k, v in ba.items() if k not in keep})
     plan["bridge_after"] = keep
+    gone = set(plan["bridge_after_removed"].values())          # 也从过渡清单里拿掉：否则 bridges 阶段还会去生成、补拍它们
+    plan.setdefault("bridges_removed", []).extend(b for b in plan.get("bridges", []) if b["id"] in gone)
+    plan["bridges"] = [b for b in plan.get("bridges", []) if b["id"] not in gone]
     json.dump(plan, open(plan_f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"去掉过渡 {len(ba) - len(keep)} 个，保留 {len(keep)} 个")
 

@@ -235,7 +235,7 @@ def stale(plan, out, rej, kind, sid):
         say(f"  {f} 依赖 {sid}，一并作废，稍后重新生成")
 
 
-def run(kind, book):
+def run(kind, book, quiet=False):
     plan = load_plan(book)
     if not plan: sys.exit(f"找不到 {book}_plan.json")
     out = p(plan["out_dir"]); order = order_of(plan)
@@ -261,8 +261,8 @@ def run(kind, book):
                 mv = motion(f); det[key]["motion"] = round(mv, 1)          # 运动量检查上线前查过的：只补量运动量，不再送模型
                 if mv >= STILL: continue
                 det[key].update(max_severity=3, by="运动量检查",
-                                defects=[{"severity": 3, "desc": f"画面几乎不动（运动量 {mv:.0f}，低于 {STILL:.0f}）"}])
-                res.setdefault(sid, {})[m] = 3; say(f"{key} 否决（画面几乎不动，运动量 {mv:.0f}）"); continue
+                                defects=[{"severity": 3, "desc": f"画面几乎不动（运动量 {mv:.1f}，低于 {STILL:g}）"}])
+                res.setdefault(sid, {})[m] = 3; say(f"{key} 否决（画面几乎不动，运动量 {mv:.1f}）"); continue
             try:
                 if kind == "images" and plan.get("mode") == 3:       # 模式三：参考素材重新构图
                     refs = [cv2.imread(src_of(r, plan)) for r in job["inputs"]]; new = cv2.imread(f)
@@ -274,7 +274,7 @@ def run(kind, book):
                 elif kind == "clips":
                     mv = motion(f)
                     if mv < STILL:
-                        verdict, who = {"max_severity": 3, "defects": [{"severity": 3, "desc": f"画面几乎不动（运动量 {mv:.0f}，低于 {STILL:.0f}）"}]}, "运动量检查"
+                        verdict, who = {"max_severity": 3, "defects": [{"severity": 3, "desc": f"画面几乎不动（运动量 {mv:.1f}，低于 {STILL:g}）"}]}, "运动量检查"
                     else:
                         first = cv2.imread(src_of(job["first"], plan))
                         verdict, who = inspect([jpeg_b64(first), jpeg_b64(frames_sheet(f))], P_CLIP.format(prompt=job["prompt"]), usage)
@@ -333,8 +333,10 @@ def run(kind, book):
                  if res.get(sid, {}).get("image", 0) >= VETO and not det.get(f"{sid}/image", {}).get("accepted") and sid not in redo]
         open(p(f"qc_block_{book}.txt"), "w").write(",".join(block))
     usd = sum(PRICE.get(k, (0, 0))[0] * v[0] / 1e6 + PRICE.get(k, (0, 0))[1] * v[1] / 1e6 for k, v in usage.items())
-    say(f"{kind} 质检完成：需重做 {len(redo)} 个{('（' + ','.join(redo) + '）') if redo else ''}；质检累计约 {usd:.2f} 美元")
-    for a in admin: say("  需管理员处理：", a)
+    if not quiet or redo:
+        say(f"{kind} 质检完成：需重做 {len(redo)} 个{('（' + ','.join(redo) + '）') if redo else ''}；质检累计约 {usd:.2f} 美元")
+    if not quiet:
+        for a in admin: say("  需管理员处理：", a)
     jsave(p(f"qc_admin_{book}_{kind}.json"), admin)     # 制作端把它带到管理台（需抽查）
     return redo
 
