@@ -338,6 +338,12 @@ function OrderView({ id, onBack }) {
           {o.progress?.note && o.progress.note !== o.status_text && <> 当前：{o.progress.note}</>}
           {BUSY.includes(o.status) && <span className="small">。制作在后台进行，可以关闭本页。</span>}
         </div>
+        {o.queue && (
+          <div className="small" style={{ marginTop: 6 }}>
+            排队中：{o.queue.ahead ? `前面还有 ${o.queue.ahead} 单在等，` : '下一个就轮到您，'}
+            {o.queue.running ? `${o.queue.running} 单正在制作。` : '马上开始。'}一本书制作通常需要 1–2 小时。
+          </div>
+        )}
         {BUSY.includes(o.status) && o.progress?.steps && (
           <ol className="substeps" aria-label="当前阶段的步骤">
             {o.progress.steps.map(s => (

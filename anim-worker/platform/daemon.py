@@ -1,4 +1,5 @@
-"""制作端守护进程（2026-12-28）：从 anim_jobs 领任务，一次做一本（合成占满 CPU，全局排队）。
+"""制作端守护进程（2026-12-28）：从 anim_jobs 领任务，最多同时做 ORDER_SLOTS 本（默认 2）。
+视频在云端生成，不占本机 CPU；合成、压样片占满 CPU，由 run_book.sh 的 cpu_lock 让两本轮流合成。
 
 任务种类
   prepare  付款后：下载书页 → 自动分镜 → run_book.sh（分镜复核、推荐引擎、改图、质检、旁白），停在用户审核
@@ -22,6 +23,12 @@ WORKER = os.environ.get("WORKER_NAME") or socket.gethostname()
 POLL = int(os.environ.get("POLL_SECONDS", "30"))
 CONFIRM_HOURS = float(os.environ.get("CONFIRM_HOURS", "24"))
 KEEP_DAYS = 182
+SLOTS = max(1, int(os.environ.get("ORDER_SLOTS", "2")))      # 同时做几本
+CTX = threading.local()            # 每个任务线程自己的环境变量（语言、分辨率、并发），不能写进全局 os.environ
+ACTIVE, ACTIVE_LOCK = {}, threading.Lock()     # 正在做的订单 → 线程
+
+
+def job_env(): return getattr(CTX, "env", None) or {}
 
 
 def now_iso(dt=None): return (dt or datetime.datetime.now(datetime.timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -31,7 +38,7 @@ def log(*a): print(f"[{time.strftime('%H:%M:%S')}]", *a, flush=True)
 # ------------------------------------------------------------------ 跑流水线
 def run(cmd, wd, book, engine, extra_env=None):
     """在订单工作目录里跑一条命令，输出追加进 run.log（anim.ps1 log 看得到）。返回退出码。"""
-    env = dict(os.environ, ANIM_WORK=wd, ENGINE=engine, **(extra_env or {}))
+    env = {**os.environ, "ANIM_WORK": wd, "ENGINE": engine, **job_env(), **(extra_env or {})}
     with open(os.path.join(wd, "run.log"), "a", encoding="utf-8") as f:
         f.write(f"\n[{time.strftime('%H:%M:%S')}] $ {' '.join(cmd)}\n"); f.flush()
         return subprocess.call(cmd, cwd=wd, env=env, stdout=f, stderr=subprocess.STDOUT)
@@ -44,7 +51,7 @@ def run_book(wd, book, engine, stages=(), langs=None):
 
 
 def cust(wd, book, *args):
-    env = dict(os.environ, ANIM_WORK=wd)
+    env = {**os.environ, "ANIM_WORK": wd, **job_env()}
     r = subprocess.run([sys.executable, f"{APP}/pipeline/cust_review.py", *args], cwd=wd, env=env,
                        capture_output=True, text=True)
     return r.returncode, r.stdout.strip(), r.stderr.strip()
@@ -247,9 +254,13 @@ def handle(job):
         log(f"任务 {job['id']} {job['kind']} 跳过：订单 {o['order_no']} 状态 {o['status']}"); return
     book = o["order_no"]; wd = os.path.join(WORK, book); os.makedirs(wd, exist_ok=True)
     open(os.path.join(wd, ".platform"), "w").write(o["id"])          # 标记网站订单：命令行的超时脚本跳过它
-    os.environ["LANGS"] = ",".join(o.get("langs") or ["zh"])         # 订单语言：译文、配音、审核页、合成都只做这几种（一次只做一单）
-    os.environ["VIDEO_RES"] = "1080p" if (o.get("quote") or {}).get("hd") else "720p"   # 高清版：视频与成片 1080p
-    log(f"任务 {job['id']} {job['kind']} 订单 {book}（{o['title']}），语言 {os.environ['LANGS']}，{os.environ['VIDEO_RES']}")
+    env = {"LANGS": ",".join(o.get("langs") or ["zh"]),               # 订单语言：译文、配音、审核页、合成都只做这几种
+           "VIDEO_RES": "1080p" if (o.get("quote") or {}).get("hd") else "720p"}   # 高清版：视频与成片 1080p
+    with ACTIVE_LOCK: busy = len(ACTIVE)
+    if busy > 1 and not os.environ.get("VIDEO_WORKERS"):
+        env.update(VIDEO_WORKERS="2", WORKERS="2")      # 两本同时做：各用 2 路，合起来不超过账号并发（视频 5 路），超了也有 429 重试
+    CTX.env = env
+    log(f"任务 {job['id']} {job['kind']} 订单 {book}（{o['title']}），语言 {env['LANGS']}，{env['VIDEO_RES']}，同时在做 {busy} 本")
     prog = Progress(o["id"], wd, book, o["mode"], "make" if job["kind"] == "produce" else "prep"); prog.start()
     try:
         HANDLERS[job["kind"]](o, job, wd, book)
@@ -285,18 +296,45 @@ def code_stamp():
     return max(os.path.getmtime(os.path.join(d, f)) for f in os.listdir(d) if f.endswith(".py"))
 
 
+def worker(job, prev=None):
+    try:
+        if prev: prev.join()          # 同一张单的上一个任务还在做：等它做完（同一张单的任务永远一个接一个）
+        handle(job)
+    except Exception as e: log(f"任务 {job.get('id')} 线程出错：", e); traceback.print_exc()
+    finally:
+        with ACTIVE_LOCK:
+            if ACTIVE.get(job["order_id"]) is threading.current_thread(): ACTIVE.pop(job["order_id"])
+
+
+def fill_slots():
+    """有空位就领任务，每个任务一个线程。
+    同一张单已经在做的（如"审核前"做完时自动确认建的生成任务），接在那个线程后面，不另占位置，也不堵住后面别的单。"""
+    while True:
+        with ACTIVE_LOCK:
+            if len(ACTIVE) >= SLOTS: return
+        job = db.claim(WORKER)
+        if not job: return
+        with ACTIVE_LOCK:
+            prev = ACTIVE.get(job["order_id"])
+            t = threading.Thread(target=worker, args=(job, prev), daemon=True)
+            ACTIVE[job["order_id"]] = t
+        t.start()
+
+
 def main():
     stamp = code_stamp()
-    log(f"制作端守护进程启动：{WORKER}，工作目录 {WORK}，代码时间 {time.strftime('%m-%d %H:%M', time.localtime(stamp))}")
-    last_purge = 0
+    log(f"制作端守护进程启动：{WORKER}，工作目录 {WORK}，同时做 {SLOTS} 本，代码时间 {time.strftime('%m-%d %H:%M', time.localtime(stamp))}")
+    last_purge, updating = 0, False
     while True:
         try:
-            if code_stamp() != stamp:        # 拉取了新代码：在两单之间退出，由 docker（restart: unless-stopped）用新代码重启
-                log("守护进程代码已更新，重启以加载新代码"); sys.exit(0)
-            auto_confirm()
-            last_purge = chores(last_purge)
-            job = db.claim(WORKER)
-            if job: handle(job); continue
+            if code_stamp() != stamp:        # 拉取了新代码：不再领新任务，手上的做完就退出，由 docker（restart: unless-stopped）用新代码重启
+                if not updating: log("守护进程代码已更新，做完手上的任务后重启"); updating = True
+                with ACTIVE_LOCK: idle = not ACTIVE
+                if idle: log("重启以加载新代码"); sys.exit(0)
+            else:
+                auto_confirm()
+                last_purge = chores(last_purge)
+                fill_slots()
         except Exception as e:
             log("轮询出错：", e)
         time.sleep(POLL)
