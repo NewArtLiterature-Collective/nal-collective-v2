@@ -93,6 +93,13 @@ qc_loop() {
   done
 }
 
+
+# 合成、压样片占满 CPU：两张单同时做时轮流来（守护进程可并行做两单，视频生成在云端，不占本机 CPU）
+CPU_LOCK="${ANIM_WORK_ROOT:-$(dirname "$PWD")}/.cpu.lock"
+cpu_lock()   { command -v flock >/dev/null || return 0; exec 9>"$CPU_LOCK"
+               flock -n 9 || { log "  另一本正在合成，等它完成…"; flock 9; }; }
+cpu_unlock() { command -v flock >/dev/null || return 0; flock -u 9; exec 9>&-; }
+
 for S in $STAGES; do
   log "== $S（主镜头 $ENGINE，改图 $IMAGE_ENGINE，旁白 $TTS_ENGINE，语言 $LANGS_CSV，${VIDEO_RES:-720p}）"
   case "$S" in
@@ -127,6 +134,7 @@ for S in $STAGES; do
                --langs "$LANGS_CSV" --tts-engine "$TTS_ENGINE" $ENVARG ;;
     compose)
       export BOOK TTS="$TTS_ENGINE"
+      cpu_lock
       mkdir -p "seg_${BOOK}"
       for L in $OUT_LANGS; do
         python3 "$HERE/compose_book.py" $L --audio > "seg_${BOOK}/log_audio_$L.txt" 2>&1
@@ -139,9 +147,12 @@ for S in $STAGES; do
         done
         mkdir -p final
         CONTENT_ID="${CONTENT_ID:-${BOOK}}_$L" bash "$HERE/finalize_web.sh" "seg_${BOOK}/$L" "final/${BOOK}_$L.mp4"
-      done ;;
+      done
+      cpu_unlock ;;
     review)  python3 "$HERE/review.py" "$BOOK" ;;       # 管理员审核页 final/review_<书>.html
-    preview) for L in $OUT_LANGS; do bash "$HERE/preview.sh" "final/${BOOK}_$L.mp4" "final/preview_${BOOK}_$L.mp4"; done ;;
+    preview) cpu_lock
+             for L in $OUT_LANGS; do bash "$HERE/preview.sh" "final/${BOOK}_$L.mp4" "final/preview_${BOOK}_$L.mp4"; done
+             cpu_unlock ;;
     *) echo "未知阶段 $S"; exit 1 ;;
   esac
 done

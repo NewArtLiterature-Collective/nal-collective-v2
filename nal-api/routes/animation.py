@@ -128,14 +128,16 @@ async def _screen_pages(images: list) -> list:
         try: img.draft("RGB", (SCREEN_DIM, SCREEN_DIM))
         except Exception: pass
         img = img.convert("RGB"); img.thumbnail((SCREEN_DIM, SCREEN_DIM))
-        async with sem:
-            try:
-                r = await asyncio.wait_for(_platform_check(["绘本页面：", img]), timeout=60)
-            except asyncio.TimeoutError:
-                r = "error"
+        r = "error"
+        for k in range(2):              # 检查服务出错或超时：隔几秒再试一次
+            async with sem:
+                try: r = await asyncio.wait_for(_platform_check(["绘本页面：", img]), timeout=60)
+                except asyncio.TimeoutError: r = "error"
+            if r != "error": break
+            await asyncio.sleep(3)
         return i, r
     res = await asyncio.gather(*[one(i, d) for i, d in enumerate(images, 1)])
-    return [i for i, r in res if r == "blocked"]
+    return [i for i, r in res if r == "blocked"], [i for i, r in res if r == "error"]
 
 
 # ---------------------------------------------------------------- Stripe
@@ -195,9 +197,11 @@ async def create_order(
         if ct not in ("image/jpeg", "image/png"): raise HTTPException(400, f"{f.filename} 不是 JPG / PNG 图片")
         datas.append((d, "jpg" if ct == "image/jpeg" else "png", ct))
         if sum(len(x[0]) for x in datas) > MAX_TOTAL_BYTES: raise HTTPException(413, "书页合计超过 120MB，请压缩后再上传。")
-    blocked = await _screen_pages([d for d, _, _ in datas])
+    blocked, unchecked = await _screen_pages([d for d, _, _ in datas])
     if blocked:
         raise HTTPException(422, f"第 {'、'.join(map(str, blocked))} 页未通过平台内容检查，本次上传不予接收。")
+    if unchecked:       # 检查没做成的不放行（与参赛投稿不同：这里的书页会送去多家模型生成视频）
+        raise HTTPException(503, f"内容检查服务暂时不可用（第 {'、'.join(map(str, unchecked))} 页没检查成），书页没有收下，请过几分钟再提交。")
     try: voice_obj = json.loads(voice or "{}")
     except Exception: voice_obj = {}
     voice_obj = {**(voice_obj if isinstance(voice_obj, dict) else {}), "narration": narration, "auto_confirm": bool(auto_confirm),
@@ -205,13 +209,23 @@ async def create_order(
     if narration == "none": lang_list = lang_list[:1]               # 不要旁白：只出一个版本
     q = quote(s["prices"], mode, engine, len(datas), lang_list, narration, hd)
     order_no = "an" + datetime.now(timezone.utc).strftime("%y%m%d%H%M") + secrets.token_hex(2)
-    for i, (d, ext, ct) in enumerate(datas, 1):
-        storage.put(storage.private_bucket(), f"anim/{order_no}/pages/p-{i:02d}.{ext}", d, ct)
-    row = supabase_admin.table("anim_orders").insert({
-        "order_no": order_no, "user_id": user.id, "user_email": user.email, "title": title, "pages": len(datas),
-        "mode": mode, "engine": engine, "langs": lang_list, "voice": voice_obj, "quote": q, "estimate_cny": q["total"],
-        "status": "pending_payment", "progress": {"note": "待充值"},
-    }).execute().data[0]
+    saved = []
+    try:
+        for i, (d, ext, ct) in enumerate(datas, 1):
+            k = f"anim/{order_no}/pages/p-{i:02d}.{ext}"
+            storage.put(storage.private_bucket(), k, d, ct); saved.append(k)
+        row = supabase_admin.table("anim_orders").insert({
+            "order_no": order_no, "user_id": user.id, "user_email": user.email, "title": title, "pages": len(datas),
+            "mode": mode, "engine": engine, "langs": lang_list, "voice": voice_obj, "quote": q, "estimate_cny": q["total"],
+            "status": "pending_payment", "progress": {"note": "待充值"},
+        }).execute().data[0]
+    except Exception as e:
+        # 书页存了一半、或订单没写进去：删掉已存的书页，免得桶里留下没有订单的文件
+        try:
+            if saved: storage.delete(storage.private_bucket(), saved)
+        except Exception as e2: print(f"⚠️ 绘本动画下单失败后清理书页出错 {order_no}: {e2}")
+        print(f"⚠️ 绘本动画下单失败 {order_no}: {e}")
+        raise HTTPException(500, "下单没有成功，书页没有保存，请稍后重试。")
     name = f"绘本动画 · 《{title}》 · 模式{'一' if mode == 1 else '二'}{' · 高清' if hd else ''} · {len(datas)} 页（预估价）"
     url = _reuse_or_new(row, "stripe_session", q["total"], "anim", name)
     return {"order": _public(row), "url": url}
@@ -293,6 +307,9 @@ async def order_detail(order_id: str, request: Request, authorization: str = Hea
                        "shots": [{**s, "orig": sig(s.get("orig")), "edited": sig(s.get("edited")),
                                   "lines": [{**ln, "audio": {k: sig(v) for k, v in (ln.get("audio") or {}).items()}}
                                             for ln in s.get("lines", [])]} for s in rv.get("shots", [])]}
+    if o["status"] in ("queued", "revising", "producing"):
+        try: d["queue"] = _queue_info(o["id"])
+        except Exception: pass
     out = o.get("outputs") or {}
     region = _region(request)
     if o["status"] == "delivered":
@@ -303,6 +320,17 @@ async def order_detail(order_id: str, request: Request, authorization: str = Hea
         d["previews"] = {L: _sign(k, region) for L, k in (out.get("preview") or {}).items()}
         d["balance_due"] = int(o["actual_cny"]) - int(o["paid_cny"] or 0)
     return d
+
+
+# ---------------------------------------------------------------- 排队位置
+def _queue_info(order_id: str):
+    """这张单还在排队时：前面有几单在等、几单在做。已经开始做了返回 None。"""
+    mine = supabase_admin.table("anim_jobs").select("created_at").eq("order_id", order_id).eq("status", "queued") \
+        .order("created_at").limit(1).execute().data
+    if not mine: return None
+    ahead = supabase_admin.table("anim_jobs").select("order_id").eq("status", "queued").lt("created_at", mine[0]["created_at"]).execute().data or []
+    running = supabase_admin.table("anim_jobs").select("order_id").eq("status", "running").execute().data or []
+    return {"ahead": len({j["order_id"] for j in ahead} - {order_id}), "running": len({j["order_id"] for j in running} - {order_id})}
 
 
 # ---------------------------------------------------------------- 状态切换（只在当前状态符合时才改，防止连点、两处同时改出两份任务）
