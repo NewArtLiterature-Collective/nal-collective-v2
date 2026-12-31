@@ -112,7 +112,8 @@ export default function AnimationAdmin() {
                       <div className="actions">
                         {o.status === 'failed' && <>
                           <button className="adm-btn ok" onClick={() => act(() => adminRequeue(o.id, 'prepare'), '已重新排队：从审核前的步骤接着做')}>重新排队：审核前</button>
-                          <button className="adm-btn ok" onClick={() => act(() => adminRequeue(o.id, 'produce'), '已重新排队：接着生成视频')}>重新排队：生成视频</button>
+                          {(o.confirmed_at || o.auto_confirm) &&      // 用户确认过审核才能直接接着生成视频
+                            <button className="adm-btn ok" onClick={() => act(() => adminRequeue(o.id, 'produce'), '已重新排队：接着生成视频')}>重新排队：生成视频</button>}
                         </>}
                         {!['delivered', 'expired', 'cancelled', 'refunded'].includes(o.status) &&
                           <button className="adm-btn" onClick={() => { const v = window.prompt('实际价格（元）', o.actual_cny || o.estimate_cny); if (v) act(() => adminActual(o.id, parseInt(v, 10)), '已改实际价格'); }}>改实际价格</button>}

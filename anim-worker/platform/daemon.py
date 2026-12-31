@@ -185,8 +185,13 @@ def do_revise(o, job, wd, book):
 
 def do_produce(o, job, wd, book):
     code, status, _ = cust(wd, book, "status", book)
+    pl = job.get("payload") or {}
+    user_ok = o.get("confirmed_at") or pl.get("auto") or pl.get("revert") or (o.get("voice") or {}).get("auto_confirm")
+    if status != "confirmed" and not user_ok:
+        # 用户还没审核过（比如审核前暂停的单被点了"重新排队：生成视频"）：不能替用户确认，改走审核前的流程
+        log(f"订单 {book} 还没经过用户审核，改为先出审核页")
+        return do_prepare(o, job, wd, book)
     if status == "waiting":
-        pl = job.get("payload") or {}
         args = ["confirm", book] + (["--auto"] if pl.get("auto") else []) + (["--revert"] if pl.get("revert") else [])
         code, _, err = cust(wd, book, *args)
         if code != 0: raise RuntimeError(f"确认失败：{err[-300:]}")
