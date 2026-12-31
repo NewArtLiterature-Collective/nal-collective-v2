@@ -61,7 +61,7 @@ create table if not exists public.anim_settings (
   note        text,
   prices      jsonb not null default '{
     "1": {"foreign": {"base": 29, "page": 6},  "domestic": {"base": 29, "page": 7},  "lang": 15},
-    "2": {"foreign": {"base": 39, "page": 12}, "domestic": {"base": 39, "page": 14}, "lang": 19}
+    "2": {"foreign": {"base": 39, "page": 15}, "domestic": {"base": 39, "page": 14}, "lang": 19}
   }'::jsonb,
   updated_at  timestamptz not null default now()
 );

@@ -39,6 +39,7 @@ WORKERS="${WORKERS:-$([ "$ENGINE" = foreign ] && echo 4 || echo 2)}"     # 百�
 HAS_VKEY="${VIDEO_DASHSCOPE_API_KEY:-}"
 [ -z "$HAS_VKEY" ] && [ -f "$ENV_FILE" ] && HAS_VKEY="$({ grep -E '^VIDEO_DASHSCOPE_API_KEY=.+' "$ENV_FILE" || true; } | head -1)"
 VWORKERS="${VIDEO_WORKERS:-$([ -n "$HAS_VKEY" ] && echo 4 || echo "$WORKERS")}"
+OUT_LANGS="${LANGS:-zh,en}"; OUT_LANGS="${OUT_LANGS//,/ }"    # 合成、样片只做订单选的语言（平台传 LANGS；命令行默认中英）
 I2V="python3 $HERE/run_i2v.py --pilot $PLAN --engine $ENGINE --image-engine $IMAGE_ENGINE $ENVARG"
 i2v() {          # 按阶段选并发：clips / bridges 走视频账号
   local w="$WORKERS"
@@ -118,7 +119,7 @@ for S in $STAGES; do
     compose)
       export BOOK TTS="$TTS_ENGINE"
       mkdir -p "seg_${BOOK}"
-      for L in zh en; do
+      for L in $OUT_LANGS; do
         python3 "$HERE/compose_book.py" $L --audio > "seg_${BOOK}/log_audio_$L.txt" 2>&1
         for i in 0 2 4 6; do      # 2 核：每次并行两段
           python3 "$HERE/compose_book.py" $L --part $i 8 > "seg_${BOOK}/log_p${i}_$L.txt" 2>&1 &
@@ -130,7 +131,7 @@ for S in $STAGES; do
         CONTENT_ID="${CONTENT_ID:-${BOOK}}_$L" bash "$HERE/finalize_web.sh" "seg_${BOOK}/$L" "final/${BOOK}_$L.mp4"
       done ;;
     review)  python3 "$HERE/review.py" "$BOOK" ;;       # 管理员审核页 final/review_<书>.html
-    preview) for L in zh en; do bash "$HERE/preview.sh" "final/${BOOK}_$L.mp4" "final/preview_${BOOK}_$L.mp4"; done ;;
+    preview) for L in $OUT_LANGS; do bash "$HERE/preview.sh" "final/${BOOK}_$L.mp4" "final/preview_${BOOK}_$L.mp4"; done ;;
     *) echo "未知阶段 $S"; exit 1 ;;
   esac
 done

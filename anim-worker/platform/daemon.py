@@ -37,8 +37,10 @@ def run(cmd, wd, book, engine, extra_env=None):
         return subprocess.call(cmd, cwd=wd, env=env, stdout=f, stderr=subprocess.STDOUT)
 
 
-def run_book(wd, book, engine, stages=()):
-    return run(["bash", f"{APP}/pipeline/run_book.sh", book, *stages], wd, book, engine)
+def run_book(wd, book, engine, stages=(), langs=None):
+    """langs：订单选的语言，合成、样片只做这几种（旁白稿和审核页仍出中英两种）。"""
+    return run(["bash", f"{APP}/pipeline/run_book.sh", book, *stages], wd, book, engine,
+               {"LANGS": ",".join(langs)} if langs else None)
 
 
 def cust(wd, book, *args):
@@ -182,9 +184,9 @@ def do_produce(o, job, wd, book):
         if code != 0: raise RuntimeError(f"确认失败：{err[-300:]}")
     db.update_order(o["id"], status="producing", confirmed_at=o.get("confirmed_at") or now_iso(),
                     progress={"note": "生成视频", "at": now_iso()})
-    code = run_book(wd, book, o["engine"])
-    if code != 0: raise RuntimeError(f"制作出错（退出码 {code}），详见 run.log")
     langs = o.get("langs") or ["zh"]
+    code = run_book(wd, book, o["engine"], langs=langs)
+    if code != 0: raise RuntimeError(f"制作出错（退出码 {code}），详见 run.log")
     outputs = {"final": {}, "preview": {}}
     for L in langs:
         f, pv = os.path.join(wd, "final", f"{book}_{L}.mp4"), os.path.join(wd, "final", f"preview_{book}_{L}.mp4")
