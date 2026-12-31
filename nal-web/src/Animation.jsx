@@ -4,6 +4,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { animSettings, animQuote, myOrders, orderDetail, payOrder, payBalance, confirmOrder, createOrder } from './animApi';
+import AnimNotices from './AnimNotices';
+import { markSeen } from './animNoticeUtil';
 import { TERMS, TERMS_TITLE, TERMS_INTRO, TERMS_VERSION } from './animTerms';
 import './animation.css';
 
@@ -52,6 +54,7 @@ export default function Animation() {
         {openId
           ? <OrderView id={openId} onBack={() => { setSp({}); load(); }} />
           : <>
+              <AnimNotices orders={orders} />
               <NewOrder cfg={cfg} />
               <OrderList orders={orders} onOpen={(id) => setSp({ order: id })} />
             </>}
@@ -296,6 +299,7 @@ function OrderView({ id, onBack }) {
     return () => clearInterval(t);
   }, [id, status]);
   const reload = () => orderDetail(id).then(setO).catch(e => setErr(e.message));
+  useEffect(() => { if (status === 'delivered') markSeen(id); }, [id, status]);    // 看过成片就不再提醒"已完成"
   if (err) return <div className="panel"><div className="alert">{err}</div><button className="btn quiet" onClick={onBack}>返回列表</button></div>;
   if (!o) return <div className="panel mute">正在读取订单…</div>;
   const go = async (fn) => { try { window.location.href = (await fn(o.id)).url; } catch (e) { setErr(e.message); } };
@@ -390,18 +394,25 @@ function Review({ o, onDone }) {
     try { await confirmOrder(o.id, withNotes ? notes : null); onDone(); }
     catch (e) { setMsg(e.message); setBusy(false); }
   };
+  const revert = async () => {
+    if (!window.confirm('将放弃这次修改，按修改前的版本（画面、动作、旁白）生成视频。确定吗？')) return;
+    setBusy(true); setMsg('');
+    try { await confirmOrder(o.id, null, true); onDone(); }
+    catch (e) { setMsg(e.message); setBusy(false); }
+  };
 
   return (
     <section className="panel">
       <div className="review-bar">
         <h3 style={{ margin: 0 }}>{finalRound ? '请确认修改后的版本' : '请逐个镜头审核'}</h3>
         <p className="small" style={{ marginTop: 4 }}>{finalRound
-          ? '这是按您的意见修改后的版本。只能修改一轮，这一次请直接确认。'
+          ? '这是按您的意见修改后的版本。只能修改一轮：满意请确认；如果修改后反而不如原来，可以选择按修改前的版本制作。'
           : '看画面有没有画错、动作对不对、旁白文字和读音对不对。要改的写在对应格子里，写清“应该是什么样”，例如“头发是灰色小发髻”；没问题就空着。只能修改一轮。'}</p>
         <div className="deadline">请在 {fmt(o.confirm_deadline)} 前确认，到时未确认将按现有内容继续制作。</div>
         <div className="actions">
-          <button className="btn green" disabled={busy} onClick={() => send(false)}>全部确认，开始生成视频</button>
+          <button className="btn green" disabled={busy} onClick={() => send(false)}>{finalRound ? '确认修改后的版本，开始生成视频' : '全部确认，开始生成视频'}</button>
           {!finalRound && <button className="btn seal" disabled={busy} onClick={() => send(true)}>提交修改意见{count ? `（${count} 条）` : ''}</button>}
+          {finalRound && <button className="btn quiet" disabled={busy} onClick={revert}>按修改前的版本制作</button>}
           {msg && <span className="small" style={{ color: 'var(--seal)' }}>{msg}</span>}
         </div>
       </div>
@@ -428,7 +439,7 @@ function Review({ o, onDone }) {
                     </div>
                   ))}
                   {!finalRound && Object.keys(LANG).filter(l => l in ln).map(l => (
-                    <textarea key={l} className="note" placeholder={`${LANG[l]}旁白改成…${l === 'zh' ? '（改了中文、没改的外文会按新中文重译）' : ''}`}
+                    <textarea key={l} className="note" placeholder={l === 'zh' ? '中文旁白怎么改：直接写新句子，或写要求，如“把外婆改成奶奶”（会全片统一改）；没改的外文按新中文重译' : `${LANG[l]}旁白怎么改：直接写新句子，或写修改要求`}
                       value={notes.lines[ln.file_no]?.[l] || ''} onChange={e => setLine(ln.file_no, l, e.target.value)} />
                   ))}
                 </div>

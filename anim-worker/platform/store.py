@@ -66,3 +66,23 @@ def upload_dir(src, prefix):
         f = os.path.join(src, name)
         if os.path.isfile(f): keys[name] = upload(f, prefix + name)
     return keys
+
+
+def delete_prefix(prefix):
+    """删除 prefix 下的全部文件（R2，及 OSS 香港副本）。返回删掉的个数。"""
+    if not prefix or not prefix.startswith("anim/") or prefix.count("/") < 2: raise ValueError(f"拒绝删除：{prefix}")
+    n = 0
+    targets = [(r2(), bucket())] + ([(oss(), _opt("OSS_HK_PRIVATE_BUCKET"))] if oss() else [])
+    for cli, bk in targets:
+        try:
+            pg = cli.get_paginator("list_objects_v2")
+            for page in pg.paginate(Bucket=bk, Prefix=prefix):
+                keys = [{"Key": o["Key"]} for o in page.get("Contents", [])]
+                for i in range(0, len(keys), 1000):
+                    if cli is r2(): cli.delete_objects(Bucket=bk, Delete={"Objects": keys[i:i + 1000], "Quiet": True})
+                    else:
+                        for k in keys[i:i + 1000]: cli.delete_object(Bucket=bk, Key=k["Key"])   # OSS 批量删除要 Content-MD5，逐个删更稳
+                    n += len(keys[i:i + 1000])
+        except Exception as e:
+            print(f"⚠️ 删除 {prefix} 出错：{e}")
+    return n

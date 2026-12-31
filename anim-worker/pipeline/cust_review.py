@@ -16,7 +16,7 @@ python3 cust_review.py export_dir <书> <文件夹>       导出网站订单页�
   {"shots": {"V12a": {"image": "落下的是鸟屎，不是树叶", "action": "…"}},
    "lines": {"18": {"zh": "新的中文旁白", "en": "New English line"}}}
 """
-import argparse, base64, glob, html, json, os, subprocess, sys, tempfile, time
+import argparse, base64, glob, html, json, os, re, shutil, subprocess, sys, tempfile, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import qc
@@ -126,10 +126,10 @@ def page(book):
             ls = shown_langs()
             narr += (f"<div class='line'><div class='lno'>旁白 {fno}</div>"
                      + "".join(f"<div>{LANG_NAME[l]}：{html.escape(ln.get(l, ''))} {audio_tag(book, fno, l)}</div>" for l in ls)
-                     + "".join(f"<textarea data-line='{fno}' data-lang='{l}' placeholder='{LANG_NAME[l]}旁白要改成（不改就空着）'></textarea>" for l in ls)
+                     + "".join(f"<textarea data-line='{fno}' data-lang='{l}' placeholder='{LANG_NAME[l]}旁白怎么改：写新句子或修改要求，如“把外婆改成奶奶”（不改就空着）'></textarea>" for l in ls)
                      + "</div>")
         narr = narr or "<div class='miss'>这个镜头没有旁白</div>"
-        figs = (f"<figure>{img_tag(orig, 420)}<figcaption>{'原页面（本模式镜头固定，只让画中人物动）' if mode1 else '原页面（红框为这个镜头取用的范围）'}</figcaption></figure>"
+        figs = (f"<figure>{img_tag(orig, 420)}<figcaption>{'原页面（本模式镜头固定，只让画中人物动）' if mode1 else ('参考素材' if plan.get('mode') == 3 else '原页面（红框为这个镜头取用的范围）')}</figcaption></figure>"
                 + ("" if mode1 else f"<figure>{img_tag(edited, 420)}<figcaption>改图：视频的第一个画面</figcaption></figure>"))
         img_note = "" if mode1 else "<textarea data-shot='{0}' data-kind='image' placeholder='画面有问题，写在这里（例如：落下的是鸟屎，不是树叶）'></textarea>".format(sid)
         br = bridges_after.get(sid)
@@ -236,6 +236,28 @@ def export(book, dst_dir):
 
 
 # ---------------------------------------------------------------- 确认与修改
+# ------------------------------------------------------------------ 旁白修改意见：用户常写"把外婆改成奶奶"这样的要求，不是新句子
+SUB_RE = re.compile(r"^\s*(?:请)?(?:把|将)?(?:旁白(?:中|里)?的?)?[“\"「']?(.+?)[”\"」']?\s*(?:改成|改为|换成|替换成|替换为|改作)\s*[“\"「']?(.+?)[”\"」']?\s*[。.！!]?\s*$")
+ASK_LINE = """下面是绘本动画的一句{lang}旁白，以及作者写的修改意见。
+如果修改意见本身就是一句完整的新旁白，原样输出它；如果是修改要求（比如"把外婆改成奶奶""删掉最后半句""语气轻一点"），
+按要求改原旁白，改动尽量小，输出改好的完整旁白。只输出旁白文字本身，不要引号、不要解释。
+原旁白：{old}
+修改意见：{note}"""
+
+
+def rewrite_line(old, note, lang):
+    """按修改意见改一句旁白：千问主改，Claude 兜底；都失败时，意见像要求就不改，像句子就照用。"""
+    looks_like_ask = bool(re.search(r"改成|改为|换成|替换|删掉|删去|去掉|加上|不要|应该|太长|太短|语气", note))
+    for fn in (qc.call_qwen, qc.call_claude):
+        try:
+            out, _, _ = fn([], ASK_LINE.format(lang=LANG_NAME.get(lang, lang), old=old, note=note))
+            out = out.strip().strip("“”\"'「」").strip()
+            if out and "修改意见" not in out and len(out) < max(200, len(old) * 3): return out
+        except Exception as e:
+            print(f"改旁白调用失败：{e}", file=sys.stderr)
+    return old if looks_like_ask else note
+
+
 def apply_notes(book, plan, notes):
     plan_f = p(f"{book}_plan.json")
     out = p(plan["out_dir"]); rej = os.path.join(out, "rejected"); os.makedirs(rej, exist_ok=True)
@@ -261,10 +283,19 @@ def apply_notes(book, plan, notes):
             j["action_zh"] = (j.get("action_zh") or "") + f"（作者要求：{act_txt}）"
             changed.append(f"{sid} 动作：{act_txt}")
     narr_f = p(f"narration_{book}.json"); narr = qc.jload(narr_f, {"lines": []})
+    global_subs = []
     for fno, d in notes.get("lines", {}).items():
         hit = [ln for k, ln in enumerate(narr["lines"], 1) if str(ln.get("file_no", k)) == str(fno)]
         if not hit: sys.exit(f"没有第 {fno} 句旁白")
-        edits = {l: t.strip() for l, t in d.items() if l in LANG_NAME and (t or "").strip()}
+        edits = {}
+        for l, t in d.items():
+            t = (t or "").strip()
+            if l not in LANG_NAME or not t: continue
+            m = SUB_RE.match(t) if l == "zh" else None
+            if m and m.group(1) and m.group(1) in (hit[0].get(l) or "") + "".join(x.get(l) or "" for x in narr["lines"]):
+                global_subs.append((l, m.group(1), m.group(2)))       # "把外婆改成奶奶"：全片统一替换（下面统一处理）
+                continue
+            edits[l] = rewrite_line(hit[0].get(l) or "", t, l)
         if "zh" in edits:          # 改了中文、没改的外文：清掉，translate.py 按新中文重译
             for l in shown_langs():
                 if l != "zh" and l not in edits: hit[0][l] = ""; edits[l] = None
@@ -273,6 +304,17 @@ def apply_notes(book, plan, notes):
             else: hit[0][lang] = txt; changed.append(f"旁白 {fno}（{lang}）：{txt}")
             for s in ("_cn", ""):
                 for f in glob.glob(p(f"out_audio_{book}{s}", "voice", f"*_{lang}", f"{int(fno):02d}_*.wav")): os.remove(f)
+    for lang, a, b in dict.fromkeys(global_subs):              # 全片替换：凡含原词的句子都改，外文重译、录音重做
+        n = 0
+        for k, ln in enumerate(narr["lines"], 1):
+            if a in (ln.get(lang) or ""):
+                ln[lang] = ln[lang].replace(a, b); n += 1; fno = ln.get("file_no", k)
+                for l in shown_langs():
+                    if l != lang: ln[l] = ""
+                for l in shown_langs():
+                    for s in ("_cn", ""):
+                        for f in glob.glob(p(f"out_audio_{book}{s}", "voice", f"*_{l}", f"{int(fno):02d}_*.wav")): os.remove(f)
+        changed.append(f"旁白全片“{a}”改为“{b}”：{n} 句")
     json.dump(plan, open(plan_f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     qc.jsave(narr_f, narr)
     if redo_img:                                     # 改图重做：清掉它的质检记录
@@ -283,7 +325,37 @@ def apply_notes(book, plan, notes):
     return changed
 
 
-def confirm(book, notes_file, auto=False):
+# ------------------------------------------------------------------ 修改前的版本：提交修改意见前整份存起来，第二轮可选"按修改前的版本制作"
+def snap_dir(book): return p(f"before_r1_{book}")
+
+
+def snapshot(book, plan):
+    """存下修改前会被改动的东西：plan、旁白稿、质检记录、改图、录音。"""
+    d = snap_dir(book); shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+    for f in (f"{book}_plan.json", f"narration_{book}.json", f"qc_{book}.json", f"qc_{book}_detail.json"):
+        if os.path.exists(p(f)): shutil.copy2(p(f), os.path.join(d, f))
+    img = p(plan["out_dir"], "images")
+    if os.path.isdir(img): shutil.copytree(img, os.path.join(d, "images"))
+    for s in ("_cn", ""):
+        v = p(f"out_audio_{book}{s}", "voice")
+        if os.path.isdir(v): shutil.copytree(v, os.path.join(d, f"voice{s or '_'}"))
+
+
+def restore(book):
+    d = snap_dir(book)
+    if not os.path.isdir(d): sys.exit("没有修改前的版本可以恢复")
+    for f in os.listdir(d):
+        if f.endswith(".json"): shutil.copy2(os.path.join(d, f), p(f))
+    plan = qc.load_plan(book)
+    if os.path.isdir(os.path.join(d, "images")):
+        img = p(plan["out_dir"], "images"); shutil.rmtree(img, ignore_errors=True); shutil.copytree(os.path.join(d, "images"), img)
+    for s in ("_cn", ""):
+        src = os.path.join(d, f"voice{s or '_'}")
+        if os.path.isdir(src):
+            v = p(f"out_audio_{book}{s}", "voice"); shutil.rmtree(v, ignore_errors=True); shutil.copytree(src, v)
+
+
+def confirm(book, notes_file, auto=False, revert=False):
     import fcntl
     lock = open(p(f".lock_{book}"), "w")
     try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -297,7 +369,15 @@ def confirm(book, notes_file, auto=False):
     if has and time.strftime("%Y-%m-%d %H:%M:%S") > st.get("deadline", "9"):
         sys.exit("已超过确认时限，不能再修改")
     plan = qc.load_plan(book)
+    if revert:                                       # 第二轮：不用修改后的版本，按修改前的版本制作
+        if st["round"] < 1: sys.exit("还没有修改过，直接确认即可")
+        restore(book)
+        st.update(status="confirmed", confirmed=now(), auto=False, reverted=True)
+        st["history"].append({"at": now(), "event": "用户选择按修改前的版本制作"})
+        save_state(book, st)
+        print("已恢复修改前的版本，开始生成视频", file=sys.stderr); print(""); return
     if has:
+        snapshot(book, plan)
         changed = apply_notes(book, plan, notes)
         st.update(status="revising", round=st["round"] + 1)
         st["history"].append({"at": now(), "event": "用户提交修改意见", "changes": changed})
@@ -330,6 +410,7 @@ if __name__ == "__main__":
     ap.add_argument("cmd", choices=["page", "confirm", "status", "expire", "export_dir"]); ap.add_argument("book", nargs="?")
     ap.add_argument("dst", nargs="?", help="export_dir：导出到哪个文件夹")
     ap.add_argument("--notes", default=""); ap.add_argument("--auto", action="store_true", help="超时自动确认")
+    ap.add_argument("--revert", action="store_true", help="第二轮：按修改前的版本制作")
     a = ap.parse_args()
     if a.cmd == "expire": expire(a.book or "/work")
     elif not a.book: sys.exit("缺书名")
@@ -337,5 +418,5 @@ if __name__ == "__main__":
     elif a.cmd == "export_dir":
         if not a.dst: sys.exit("缺导出文件夹")
         export(a.book, a.dst)
-    elif a.cmd == "confirm": confirm(a.book, a.notes, auto=a.auto)
+    elif a.cmd == "confirm": confirm(a.book, a.notes, auto=a.auto, revert=a.revert)
     else: print(load_state(a.book)["status"])

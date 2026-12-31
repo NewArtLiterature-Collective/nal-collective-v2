@@ -71,6 +71,13 @@ P_IMAGE = """你是绘本动画的质检员，检查一张"改图"：系统把�
 4 要求保留（KEEP）的手写字是否还在、样子不变；5 画风、颜色、笔触是否与原图一致；6 原图的主体是否走样。
 """ + COMMON
 
+P_IMAGE3 = """你是绘本动画的质检员，检查一张"首帧"：系统按文字脚本，用参考素材重新画出这个镜头的 16:9 画面。
+前面几张是参考素材（角色、场景），最后一张是生成结果。画面要求：{prompt}
+全片画风与角色说明：{style}
+请检查：1 角色是否认得出是参考图里的那个人（长相、发型、服装、配色、比例）；2 画面里的人物数量、动作、位置是否符合要求；
+3 是否出现文字、字幕、水印、边框；4 画风、笔触、材质是否与参考素材一致；5 是否有明显的肢体错误（多手指、断臂、五官错位）。
+""" + COMMON
+
 P_CLIP = """你是绘本动画的质检员，检查一个视频镜头。第一张是镜头首帧的目标画面，第二张是生成视频每秒 2 帧的抽帧（从左到右、从上到下）。
 镜头要求：{prompt}
 请检查：1 走样：人物、动物或物体变形、比例或大小突变；2 新增：出现目标画面里没有的人物、物体或文字，人物数量变化；
@@ -207,7 +214,11 @@ def run(kind, book):
             key = f"{sid}/{m}"
             if det.get(key, {}).get("stamp") == stamp: continue           # 查过且文件没变
             try:
-                if kind == "images":
+                if kind == "images" and plan.get("mode") == 3:       # 模式三：参考素材重新构图
+                    refs = [cv2.imread(src_of(r, plan)) for r in job["inputs"]]; new = cv2.imread(f)
+                    verdict, who = inspect([jpeg_b64(x) for x in refs if x is not None] + [jpeg_b64(new)],
+                                           P_IMAGE3.format(prompt=job["prompt"], style=style), usage)
+                elif kind == "images":
                     orig = cv2.imread(src_of(job["inputs"][0], plan)); new = cv2.imread(f)
                     verdict, who = inspect([jpeg_b64(orig), jpeg_b64(new)], P_IMAGE.format(prompt=job["prompt"], style=style), usage)
                 elif kind == "clips":
