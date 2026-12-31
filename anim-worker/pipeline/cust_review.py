@@ -226,7 +226,8 @@ def export(book, dst_dir):
             "edited": None if mode1 else save_img(edited, f"e_{sid}.jpg"),
             "action_zh": j.get("action_zh") or j["prompt"],
             "lines": [{"file_no": fno, **{l: ln.get(l, "") for l in shown_langs()},
-                       "audio": {l: save_audio(fno, l) for l in shown_langs()}}
+                       **({"caption": True} if ln.get("caption") else {}),
+                       "audio": {} if ln.get("caption") else {l: save_audio(fno, l) for l in shown_langs()}}
                       for fno, ln in by_shot.get(sid, [])],
             "bridge": (br.get("action_zh") or br["prompt"]) if br else None})
     data = {"round": st.get("round", 0), "final_round": st.get("round", 0) >= 1, "deadline": st.get("deadline"),

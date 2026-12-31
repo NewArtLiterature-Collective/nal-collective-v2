@@ -368,6 +368,7 @@ def main():
                 v = VOICES[vname]
                 for k, ln in enumerate(lines, 1):
                     if k not in keep: continue
+                    if ln.get("caption"): continue    # 画面文字（不配音的订单）：不录音
                     i = ln.get("file_no", k)          # 录音文件编号（整本旁白稿里与行号不同）
                     role = ln.get("role", "narrator")
                     if cn:

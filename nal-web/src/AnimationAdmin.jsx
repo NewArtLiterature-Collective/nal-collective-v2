@@ -109,6 +109,7 @@ export default function AnimationAdmin() {
                         <dt>当前步骤</dt><dd>{o.progress?.note || '—'}{o.progress?.at && <span style={{ color: 'var(--mute)' }}>（{fmt(o.progress.at)} 更新）</span>}</dd>
                         {o.error && <><dt>出错原因</dt><dd className="err">{o.error}</dd></>}
                         {o.progress?.warnings?.length > 0 && <><dt>需抽查</dt><dd className="err">{o.progress.warnings.map((w, i) => <div key={i}>{w}</div>)}</dd></>}
+                        <dt>署名</dt><dd>{o.credit ? [o.credit.author && `作者 ${o.credit.author}`, o.credit.illustrator && `绘者 ${o.credit.illustrator}`].filter(Boolean).join('，') : '未填（片尾不写署名）'}</dd>
                         <dt>审核</dt><dd>{o.auto_confirm ? '下单时选了自动确认' : '用户审核'}</dd>
                         <dt>画质</dt><dd>{o.quote?.hd ? '高清 1080p' : '标准 720p'}</dd>
                         <dt>旁白</dt><dd>{NARR_NAME[o.narration] || o.narration}{o.narration_texts && <span style={{ color: 'var(--mute)' }}>（用户填了 {o.narration_texts.filter(Boolean).length}/{o.narration_texts.length} 页）</span>}</dd>

@@ -126,6 +126,17 @@ def set_progress(order_id, note, **extra):
     db.update_order(order_id, progress={"note": note, "at": now_iso()}, **extra)
 
 
+def set_credit(o, wd, book):
+    """片尾署名：用订单里用户填的作者、绘者（voice.credit），写进 plan.credit 给合成用；没填就清掉（片尾不写署名）。"""
+    f = os.path.join(wd, f"{book}_plan.json")
+    if not os.path.exists(f): return
+    plan = json.load(open(f, encoding="utf-8")); c = (o.get("voice") or {}).get("credit") or {}
+    if plan.get("credit") == (c or None): return
+    if c: plan["credit"] = c
+    else: plan.pop("credit", None)
+    json.dump(plan, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
 # ------------------------------------------------------------------ 三种任务
 def publish_review(o, wd, book):
     """导出审核数据并上传；订单改为待用户确认。"""
@@ -212,6 +223,7 @@ def do_produce(o, job, wd, book):
         raise RuntimeError(f"审核记录是“{status}”，与订单的“已确认”不一致，请管理员核对 confirm_{book}.json 后再排队")
     db.update_order(o["id"], status="producing", confirmed_at=o.get("confirmed_at") or now_iso(),
                     progress={"note": "生成视频", "at": now_iso()})
+    set_credit(o, wd, book)
     langs = o.get("langs") or ["zh"]
     code = run_book(wd, book, o["engine"], langs=langs)
     if code != 0: raise RuntimeError(f"制作出错（退出码 {code}），详见 run.log")

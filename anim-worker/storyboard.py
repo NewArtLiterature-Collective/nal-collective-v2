@@ -58,7 +58,9 @@ NARRATION_NOTE = {
     "user": "【旁白要求】本订单的旁白由用户逐页提供（见下）：规程“旁白”一节“一字不改取自原书”改为一字不改取自用户提供的文字，"
             "不取画面上印的字。每页的文字挂在该页对应的镜头上，可在句读处切成几条分给该页的几个镜头，但不得改写、增删或挪到别的页；"
             "标“不配旁白”的页不写旁白。第一条仍是书名（title: true）。英文是对应的自然译文。其余规则照常。",
-    "none": "【旁白要求】本订单不要旁白：narration 只写一条书名（title: true），其余一律不写；镜头时长按画面和动作需要定，不必为旁白留时间。",
+    "none": "【旁白要求】本订单不配音，但书上的文字要留在片子里：narration 照规程“旁白”一节写（一字不改取自原书印刷文字，第一条书名 title: true），"
+            "这些文字将作为画面字幕显示、不朗读。每个镜头的时长要够观众读完挂在它上面的文字（中文约每秒 4 字，英文约每秒 2.5 个词），"
+            "不够就加长该镜头。原书没有文字的页不写；作者署名、出版信息不写。",
 }
 
 
@@ -74,7 +76,7 @@ def build_request(pages, model, thinking, mode=2, narration="book", texts=None):
     for i, p in enumerate(pages, 1):
         content += [{"type": "text", "text": f"第 {i} 张页面图片："}, image_block(p)]
     tj = os.path.join(os.path.dirname(pages[0]), "text.json")
-    if narration == "book" and os.path.exists(tj):          # PDF 原稿带文字层：交给模型作为旁白用字的依据（图片里的字容易认错，如“魇”认成“魔”）
+    if narration in ("book", "none") and os.path.exists(tj):   # 不配音时书上的字做成画面字幕，同样以文字层为准          # PDF 原稿带文字层：交给模型作为旁白用字的依据（图片里的字容易认错，如“魇”认成“魔”）
         layer = json.load(open(tj, encoding="utf-8"))
         content.append({"type": "text", "text": "原书的文字层（从 PDF 提取，用字以此为准；顺序、空格和换行可能是乱的，需对照画面整理）：\n"
                         + "\n".join(f"第 {k} 张：{v}" for k, v in layer.items() if v.strip())})
@@ -176,9 +178,13 @@ def check(sb, npages, narration="book"):
     for n, ss in by_scene.items():
         for k, s in enumerate(ss):
             if k and "join" not in s: out.append(f"{s['id']} 缺少 join")
-    if len(sb["bridges"]) != max(len(scenes) - 1, 0): out.append(f"过渡镜头 {len(sb['bridges'])} 个，应为 {len(scenes) - 1} 个")
-    for b in sb["bridges"]:
+    if len(sb["bridges"]) > max(len(scenes) - 1, 0): out.append(f"过渡镜头 {len(sb['bridges'])} 个，多于场间数 {len(scenes) - 1}")
+    lasts = {ss[-1]["id"] for ss in by_scene.values() if ss}; firsts = {ss[0]["id"] for ss in by_scene.values() if ss}
+    for b in sb["bridges"]:                # 过渡只写在空间相连的两场之间（2026-12-31 起不再要求每两场都有）
         if b["after"] not in ids or b["to"] not in ids: out.append(f"{b['id']} 指向不存在的镜头")
+        elif b["after"] not in lasts or b["to"] not in firsts or \
+                scenes.index(next(x["scene"] for x in sb["shots"] if x["id"] == b["to"])) != \
+                scenes.index(next(x["scene"] for x in sb["shots"] if x["id"] == b["after"])) + 1: out.append(f"{b['id']} 不在两场之间（after 应是一场的最后一个镜头，to 是下一场的第一个）")
     na = sum(1 for s in sb["shots"] if s.get("action"))
     if na * 3 > len(ids): out.append(f"动作戏 {na}/{len(ids)}，超过三分之一")
     dur = {s["id"]: s["duration"] for s in sb["shots"]}
@@ -247,12 +253,17 @@ def convert1(sb, name, page_dir="pages"):
 def write_converted(sb, name, out_dir, narration="book"):
     plan, narr, crops = convert1(sb, name) if "pages" in sb else convert(sb, name)
     narr["source"] = narration                     # sb_review 按来源复核旁白
-    if narration == "none": narr["lines"] = []     # 不要旁白：只配乐（书名条也不读）
+    if narration == "none":
+        # 不配音：模式一原页上的字本来就在（贴回原图文字），不另加；模式二改图会去掉印刷文字，书上的字改作画面字幕（不朗读）
+        # 2026-12-31《十一的城市》：不配音又擦了字，整本书的故事线丢了
+        if "pages" in sb: narr["lines"] = []
+        else:
+            for ln in narr["lines"]: ln["caption"] = True
     for fn, obj in [(f"{name}_plan.json", plan), (f"narration_{name}.json", narr),
                     ((f"{name}_m1.json" if "pages" in sb else f"{name}_crops.json"), crops)]:
         json.dump(obj, open(os.path.join(out_dir, fn), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     say("已生成", f"{name}_plan.json", f"narration_{name}.json", f"{name}_m1.json" if "pages" in sb else f"{name}_crops.json",
-        f"（{len(plan['clips'])} 个主镜头，{len(plan['bridges'])} 个过渡，{'不要旁白' if narration == 'none' else str(len(narr['lines'])) + ' 条旁白'}，"
+        f"（{len(plan['clips'])} 个主镜头，{len(plan['bridges'])} 个过渡，{(('不配音，' + str(len(narr['lines'])) + ' 条画面文字') if narr['lines'] else '不要旁白') if narration == 'none' else str(len(narr['lines'])) + ' 条旁白'}，"
         f"主镜头共 {sum(c['duration'] for c in plan['clips'])} 秒）")
 
 

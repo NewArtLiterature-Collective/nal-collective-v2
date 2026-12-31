@@ -176,6 +176,7 @@ async def create_order(
     title: str = Form(...), mode: int = Form(2), engine: str = Form("foreign"), langs: str = Form("zh"),
     voice: str = Form("{}"), agree: bool = Form(False), files: List[UploadFile] = File(...),
     narration: str = Form("book"), texts: str = Form("[]"), hd: bool = Form(False), auto_confirm: bool = Form(False),
+    author: str = Form(""), illustrator: str = Form(""),
 ):
     user = _user(authorization)
     s = _settings()
@@ -204,7 +205,9 @@ async def create_order(
         raise HTTPException(503, f"内容检查服务暂时不可用（第 {'、'.join(map(str, unchecked))} 页没检查成），书页没有收下，请过几分钟再提交。")
     try: voice_obj = json.loads(voice or "{}")
     except Exception: voice_obj = {}
+    credit = {k: v for k, v in (("author", (author or "").strip()[:40]), ("illustrator", (illustrator or "").strip()[:40])) if v}
     voice_obj = {**(voice_obj if isinstance(voice_obj, dict) else {}), "narration": narration, "auto_confirm": bool(auto_confirm),
+                 **({"credit": credit} if credit else {}),
                  **({"texts": user_texts} if narration == "user" else {})}
     if narration == "none": lang_list = lang_list[:1]               # 不要旁白：只出一个版本
     q = quote(s["prices"], mode, engine, len(datas), lang_list, narration, hd)
@@ -412,7 +415,8 @@ async def admin_orders(authorization: str = Header(None), status: Optional[str] 
                         "cost_cny": o.get("cost_cny"), "engine_note": o.get("engine_note"), "confirmed_at": o.get("confirmed_at"),
                         "narration": (o.get("voice") or {}).get("narration") or "book",
                         "narration_texts": (o.get("voice") or {}).get("texts"),
-                        "auto_confirm": bool((o.get("voice") or {}).get("auto_confirm"))} for o in rows],
+                        "auto_confirm": bool((o.get("voice") or {}).get("auto_confirm")),
+                        "credit": (o.get("voice") or {}).get("credit")} for o in rows],
             "settings": _settings()}
 
 
