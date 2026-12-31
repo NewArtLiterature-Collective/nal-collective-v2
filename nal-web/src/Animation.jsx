@@ -432,7 +432,7 @@ function Review({ o, onDone }) {
                     </div>
                   ))}
                   {!finalRound && Object.keys(LANG).filter(l => l in ln).map(l => (
-                    <textarea key={l} className="note" placeholder={`${LANG[l]}旁白改成…${l === 'zh' ? '（改了中文、没改的外文会按新中文重译）' : ''}`}
+                    <textarea key={l} className="note" placeholder={l === 'zh' ? '中文旁白怎么改：直接写新句子，或写要求，如“把外婆改成奶奶”（会全片统一改）；没改的外文按新中文重译' : `${LANG[l]}旁白怎么改：直接写新句子，或写修改要求`}
                       value={notes.lines[ln.file_no]?.[l] || ''} onChange={e => setLine(ln.file_no, l, e.target.value)} />
                   ))}
                 </div>

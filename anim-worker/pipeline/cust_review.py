@@ -16,7 +16,7 @@ python3 cust_review.py export_dir <书> <文件夹>       导出网站订单页�
   {"shots": {"V12a": {"image": "落下的是鸟屎，不是树叶", "action": "…"}},
    "lines": {"18": {"zh": "新的中文旁白", "en": "New English line"}}}
 """
-import argparse, base64, glob, html, json, os, subprocess, sys, tempfile, time
+import argparse, base64, glob, html, json, os, re, subprocess, sys, tempfile, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import qc
@@ -126,7 +126,7 @@ def page(book):
             ls = shown_langs()
             narr += (f"<div class='line'><div class='lno'>旁白 {fno}</div>"
                      + "".join(f"<div>{LANG_NAME[l]}：{html.escape(ln.get(l, ''))} {audio_tag(book, fno, l)}</div>" for l in ls)
-                     + "".join(f"<textarea data-line='{fno}' data-lang='{l}' placeholder='{LANG_NAME[l]}旁白要改成（不改就空着）'></textarea>" for l in ls)
+                     + "".join(f"<textarea data-line='{fno}' data-lang='{l}' placeholder='{LANG_NAME[l]}旁白怎么改：写新句子或修改要求，如“把外婆改成奶奶”（不改就空着）'></textarea>" for l in ls)
                      + "</div>")
         narr = narr or "<div class='miss'>这个镜头没有旁白</div>"
         figs = (f"<figure>{img_tag(orig, 420)}<figcaption>{'原页面（本模式镜头固定，只让画中人物动）' if mode1 else ('参考素材' if plan.get('mode') == 3 else '原页面（红框为这个镜头取用的范围）')}</figcaption></figure>"
@@ -236,6 +236,28 @@ def export(book, dst_dir):
 
 
 # ---------------------------------------------------------------- 确认与修改
+# ------------------------------------------------------------------ 旁白修改意见：用户常写"把外婆改成奶奶"这样的要求，不是新句子
+SUB_RE = re.compile(r"^\s*(?:请)?(?:把|将)?(?:旁白(?:中|里)?的?)?[“\"「']?(.+?)[”\"」']?\s*(?:改成|改为|换成|替换成|替换为|改作)\s*[“\"「']?(.+?)[”\"」']?\s*[。.！!]?\s*$")
+ASK_LINE = """下面是绘本动画的一句{lang}旁白，以及作者写的修改意见。
+如果修改意见本身就是一句完整的新旁白，原样输出它；如果是修改要求（比如"把外婆改成奶奶""删掉最后半句""语气轻一点"），
+按要求改原旁白，改动尽量小，输出改好的完整旁白。只输出旁白文字本身，不要引号、不要解释。
+原旁白：{old}
+修改意见：{note}"""
+
+
+def rewrite_line(old, note, lang):
+    """按修改意见改一句旁白：千问主改，Claude 兜底；都失败时，意见像要求就不改，像句子就照用。"""
+    looks_like_ask = bool(re.search(r"改成|改为|换成|替换|删掉|删去|去掉|加上|不要|应该|太长|太短|语气", note))
+    for fn in (qc.call_qwen, qc.call_claude):
+        try:
+            out, _, _ = fn([], ASK_LINE.format(lang=LANG_NAME.get(lang, lang), old=old, note=note))
+            out = out.strip().strip("“”\"'「」").strip()
+            if out and "修改意见" not in out and len(out) < max(200, len(old) * 3): return out
+        except Exception as e:
+            print(f"改旁白调用失败：{e}", file=sys.stderr)
+    return old if looks_like_ask else note
+
+
 def apply_notes(book, plan, notes):
     plan_f = p(f"{book}_plan.json")
     out = p(plan["out_dir"]); rej = os.path.join(out, "rejected"); os.makedirs(rej, exist_ok=True)
@@ -261,10 +283,19 @@ def apply_notes(book, plan, notes):
             j["action_zh"] = (j.get("action_zh") or "") + f"（作者要求：{act_txt}）"
             changed.append(f"{sid} 动作：{act_txt}")
     narr_f = p(f"narration_{book}.json"); narr = qc.jload(narr_f, {"lines": []})
+    global_subs = []
     for fno, d in notes.get("lines", {}).items():
         hit = [ln for k, ln in enumerate(narr["lines"], 1) if str(ln.get("file_no", k)) == str(fno)]
         if not hit: sys.exit(f"没有第 {fno} 句旁白")
-        edits = {l: t.strip() for l, t in d.items() if l in LANG_NAME and (t or "").strip()}
+        edits = {}
+        for l, t in d.items():
+            t = (t or "").strip()
+            if l not in LANG_NAME or not t: continue
+            m = SUB_RE.match(t) if l == "zh" else None
+            if m and m.group(1) and m.group(1) in (hit[0].get(l) or "") + "".join(x.get(l) or "" for x in narr["lines"]):
+                global_subs.append((l, m.group(1), m.group(2)))       # "把外婆改成奶奶"：全片统一替换（下面统一处理）
+                continue
+            edits[l] = rewrite_line(hit[0].get(l) or "", t, l)
         if "zh" in edits:          # 改了中文、没改的外文：清掉，translate.py 按新中文重译
             for l in shown_langs():
                 if l != "zh" and l not in edits: hit[0][l] = ""; edits[l] = None
@@ -273,6 +304,17 @@ def apply_notes(book, plan, notes):
             else: hit[0][lang] = txt; changed.append(f"旁白 {fno}（{lang}）：{txt}")
             for s in ("_cn", ""):
                 for f in glob.glob(p(f"out_audio_{book}{s}", "voice", f"*_{lang}", f"{int(fno):02d}_*.wav")): os.remove(f)
+    for lang, a, b in dict.fromkeys(global_subs):              # 全片替换：凡含原词的句子都改，外文重译、录音重做
+        n = 0
+        for k, ln in enumerate(narr["lines"], 1):
+            if a in (ln.get(lang) or ""):
+                ln[lang] = ln[lang].replace(a, b); n += 1; fno = ln.get("file_no", k)
+                for l in shown_langs():
+                    if l != lang: ln[l] = ""
+                for l in shown_langs():
+                    for s in ("_cn", ""):
+                        for f in glob.glob(p(f"out_audio_{book}{s}", "voice", f"*_{l}", f"{int(fno):02d}_*.wav")): os.remove(f)
+        changed.append(f"旁白全片“{a}”改为“{b}”：{n} 句")
     json.dump(plan, open(plan_f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     qc.jsave(narr_f, narr)
     if redo_img:                                     # 改图重做：清掉它的质检记录
