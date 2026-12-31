@@ -221,7 +221,7 @@ async def create_order(
 async def pay_order(order_id: str, authorization: str = Header(None)):
     o = _own(order_id, _user(authorization))
     if o["status"] != "pending_payment": raise HTTPException(400, "这张订单已付款")
-    name = f"绘本动画 · 《{o['title']}》 · {o['pages']} 页（预估价）"
+    name = f"绘本动画 · 《{o['title']}》{' · 高清' if (o.get('quote') or {}).get('hd') else ''} · {o['pages']} 页（预估价）"
     return {"url": _reuse_or_new(o, "stripe_session", o["estimate_cny"], "anim", name)}
 
 
@@ -297,12 +297,23 @@ async def order_detail(order_id: str, request: Request, authorization: str = Hea
     region = _region(request)
     if o["status"] == "delivered":
         d["videos"] = {L: _sign(k, region) for L, k in (out.get("final") or {}).items()}
-        d["downloads"] = {L: _sign(k, region, filename=f"{o['title']}_{'中文' if L == 'zh' else '英文'}.mp4")
+        d["downloads"] = {L: _sign(k, region, filename=f"{o['title']}_{LANGS.get(L, L)}.mp4")
                           for L, k in (out.get("final") or {}).items()}
     elif o["status"] == "awaiting_balance":
         d["previews"] = {L: _sign(k, region) for L, k in (out.get("preview") or {}).items()}
         d["balance_due"] = int(o["actual_cny"]) - int(o["paid_cny"] or 0)
     return d
+
+
+# ---------------------------------------------------------------- 状态切换（只在当前状态符合时才改，防止连点、两处同时改出两份任务）
+def _move(order_id: str, expect, upd: dict) -> bool:
+    q = supabase_admin.table("anim_orders").update(upd).eq("id", order_id)
+    q = q.in_("status", list(expect)) if isinstance(expect, (list, tuple)) else q.eq("status", expect)
+    return bool(q.execute().data)
+
+
+def _open_jobs(order_id: str) -> list:
+    return supabase_admin.table("anim_jobs").select("id, kind, status").eq("order_id", order_id).in_("status", ["queued", "running"]).execute().data or []
 
 
 # ---------------------------------------------------------------- 用户审核
@@ -323,13 +334,15 @@ async def confirm_order(order_id: str, payload: dict, authorization: str = Heade
     now = datetime.now(timezone.utc).isoformat()
     if shots or lines:
         if (o.get("review_round") or 0) >= 1: raise HTTPException(400, "只能修改一轮，这一次请直接确认。")
-        supabase_admin.table("anim_orders").update({"status": "revising", "progress": {"note": "按修改意见重做", "at": now}}).eq("id", o["id"]).execute()
+        if not _move(o["id"], "awaiting_confirm", {"status": "revising", "progress": {"note": "按修改意见重做", "at": now}}):
+            raise HTTPException(409, "这张订单已经提交过了，请刷新页面。")
         supabase_admin.table("anim_jobs").insert({"order_id": o["id"], "kind": "revise", "payload": {"shots": shots, "lines": lines}}).execute()
         return {"ok": True, "status": "revising"}
     revert = bool(payload.get("revert"))                     # 第二轮可选：按修改前的版本制作
     if revert and (o.get("review_round") or 0) < 1: raise HTTPException(400, "还没有修改过，直接确认即可。")
-    supabase_admin.table("anim_orders").update({"status": "producing", "confirmed_at": now,
-                                                "progress": {"note": "按修改前的版本制作" if revert else "已确认，生成视频", "at": now}}).eq("id", o["id"]).execute()
+    if not _move(o["id"], "awaiting_confirm", {"status": "producing", "confirmed_at": now,
+                                               "progress": {"note": "按修改前的版本制作" if revert else "已确认，生成视频", "at": now}}):
+        raise HTTPException(409, "这张订单已经确认过了，请刷新页面。")        # 连点两次、或制作端刚好超时自动确认
     supabase_admin.table("anim_jobs").insert({"order_id": o["id"], "kind": "produce", "payload": {"revert": True} if revert else {}}).execute()
     return {"ok": True, "status": "producing"}
 
@@ -396,8 +409,10 @@ async def admin_requeue(order_id: str, payload: dict, authorization: str = Heade
         o = (supabase_admin.table("anim_orders").select("confirmed_at, voice").eq("id", order_id).limit(1).execute().data or [{}])[0]
         if not o.get("confirmed_at") and not (o.get("voice") or {}).get("auto_confirm"):
             raise HTTPException(400, "这张单用户还没审核确认过，不能直接生成视频，请用“重新排队：审核前”")
+    if _open_jobs(order_id): raise HTTPException(409, "这张单还有任务在排队或运行，请等它结束后再处理。")
     st = "queued" if kind == "prepare" else "producing"
-    supabase_admin.table("anim_orders").update({"status": st, "error": None, **({"confirmed_at": None} if kind == "prepare" else {})}).eq("id", order_id).execute()
+    if not _move(order_id, "failed", {"status": st, "error": None, **({"confirmed_at": None} if kind == "prepare" else {})}):
+        raise HTTPException(409, "只有“制作暂停”的订单才能重新排队（可能已经排过了），请刷新页面。")
     supabase_admin.table("anim_jobs").insert({"order_id": order_id, "kind": kind}).execute()
     return {"ok": True}
 

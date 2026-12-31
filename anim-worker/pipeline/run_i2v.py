@@ -140,13 +140,22 @@ def find_key(obj, pred):
     return None
 
 def download(url, path, headers=None):
+    """先写 .part，下完再改名：中途断了不会留下半截文件（重跑时会被当成"已存在"跳过，质检也会读到半截）。"""
     req = urllib.request.Request(url, headers=headers or {})
-    with urllib.request.urlopen(req, timeout=600) as r, open(path, "wb") as f:
+    tmp = path + ".part"
+    with urllib.request.urlopen(req, timeout=600) as r, open(tmp, "wb") as f:
         while True:
             chunk = r.read(1 << 20)
             if not chunk:
                 break
             f.write(chunk)
+    os.replace(tmp, path)
+
+
+def write_b64(path, val):
+    tmp = path + ".part"
+    with open(tmp, "wb") as f: f.write(base64.b64decode(val))
+    os.replace(tmp, path)
 
 class Log:
     def __init__(self, name):
@@ -358,8 +367,7 @@ def run_gemini(shot, dry):
         raise RuntimeError("没有拿到视频，请看日志 " + log.path)
     kind, val = vid
     if kind == "data":
-        with open(dst, "wb") as f:
-            f.write(base64.b64decode(val))
+        write_b64(dst, val)
     else:
         file_url = val if val.startswith("http") else f"{GEM}/{val.lstrip('/')}"
         for _ in range(120):  # 等文件变为 ACTIVE
@@ -528,8 +536,7 @@ def run_image_job(job, take, dry):
     im = found[-1]
     os.makedirs(os.path.join(OUT, "images"), exist_ok=True)
     dst = os.path.join(OUT, "images", name + img_ext(im["mime_type"]))
-    with open(dst, "wb") as f:
-        f.write(base64.b64decode(im["data"]))
+    write_b64(dst, im["data"])
     say(name, "图片完成 →", dst)
     return dst
 
@@ -605,7 +612,7 @@ def submit_video(name, model, body, dst):
         if not vid: raise RuntimeError("没有拿到视频，请看日志 " + log.path)
         kind, val = vid
         if kind == "data":
-            with open(dst, "wb") as f: f.write(base64.b64decode(val))
+            write_b64(dst, val)
         else:
             file_url = val if val.startswith("http") else f"{GEM}/{val.lstrip('/')}"
             meta = {}
