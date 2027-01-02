@@ -344,7 +344,7 @@ def _http_status(url: str, timeout: int = 10) -> int:
 
 
 def storage_health() -> list:
-    """逐项检查 R2 与阿里云 OSS（公开桶、私有桶）。每项：{group, name, ok(True/False/None), detail, ms}。
+    """逐项检查 R2 与阿里云 OSS（公开桶、私有桶），以及数据库每日备份是否按时完成。每项：{group, name, ok(True/False/None), detail, ms}。
     写入测试用 _health/ 下的临时文件，检查完立即删除。"""
     import time as _t
     out = []
@@ -433,4 +433,60 @@ def storage_health() -> list:
             run("阿里云私有桶", "限时链接可访问", p_signed)
             run("阿里云私有桶", "确为私有", p_private)
             run("阿里云私有桶", "删除", lambda: (c.delete_object(Bucket=bucket, Key=key) or True, "测试文件已删除"))
+
+    # ---- 数据库每日备份（anim-worker 上的 ops/db-backup 写入 OSS 私有桶，这里只读 latest.json）----
+    backup_health(out)
     return out
+
+
+BACKUP_STALE_HOURS = 36   # 每天一次，超过 36 小时没有新备份就报警
+
+
+def backup_health(out: list):
+    """读取各库最近一次备份的记录（<BACKUP_PREFIX><名字>/latest.json），追加到 out。
+    桶与目录：BACKUP_BUCKET（默认 OSS_HK_PRIVATE_BUCKET）、BACKUP_PREFIX（默认 db-backups/），须与服务器上的 backup.env 一致。"""
+    import json as _json
+    import datetime as _dt
+    g = "数据库备份"
+    bucket = _opt("BACKUP_BUCKET") or _opt("OSS_HK_PRIVATE_BUCKET")
+    pre = (_opt("BACKUP_PREFIX") or "db-backups/").rstrip("/") + "/"
+    if not (oss_configured() and bucket):
+        out.append({"group": g, "name": "配置", "ok": None, "detail": "未配置 OSS 私有桶，无法读取备份记录", "ms": 0})
+        return
+    c = _oss_client()
+    try:
+        page = c.list_objects_v2(Bucket=bucket, Prefix=pre, Delimiter="/")
+        names = [p["Prefix"][len(pre):].strip("/") for p in page.get("CommonPrefixes", [])]
+    except Exception as e:
+        out.append({"group": g, "name": "读取", "ok": False, "detail": f"{type(e).__name__}: {str(e)[:200]}", "ms": 0})
+        return
+    if not names:
+        out.append({"group": g, "name": "备份记录", "ok": False,
+                    "detail": f"{bucket}/{pre} 下还没有任何备份——请在 anim-worker 上部署 ops/db-backup", "ms": 0})
+        return
+    now = _dt.datetime.now(_dt.timezone.utc)
+    for n in names:
+        try:
+            info = _json.loads(c.get_object(Bucket=bucket, Key=f"{pre}{n}/latest.json")["Body"].read())
+        except Exception as e:
+            out.append({"group": g, "name": n, "ok": False, "detail": f"读不到 latest.json：{type(e).__name__}", "ms": 0})
+            continue
+        at = _dt.datetime.fromisoformat(info.get("at", "1970-01-01T00:00:00+00:00"))
+        hours = (now - at).total_seconds() / 3600
+        when = at.astimezone(_dt.timezone(_dt.timedelta(hours=8))).strftime("%m-%d %H:%M") + "（北京时间）"
+        if not info.get("ok"):
+            out.append({"group": g, "name": n, "ok": False, "detail": f"{when} 备份失败：{info.get('error', '')[:200]}", "ms": 0})
+            continue
+        b = info.get("bytes", 0)
+        size = f"{b / 1024 / 1024:.1f} MB" if b >= 1024 * 1024 else f"{b / 1024:.0f} KB"
+        detail = f"最近一次 {when}，{size}"
+        ok = hours <= BACKUP_STALE_HOURS
+        if "restore_ok" in info:
+            if info["restore_ok"]:
+                detail += f"；试恢复通过：账号 {info.get('restore_users')} 个、业务表 {info.get('restore_public_tables')} 张"
+            else:
+                ok = False
+                detail += f"；试恢复失败：{info.get('restore_error', '没有恢复出业务表')}"
+        if hours > BACKUP_STALE_HOURS:
+            detail = f"已 {hours:.0f} 小时没有新备份（应每天一次）。" + detail
+        out.append({"group": g, "name": n, "ok": ok, "detail": detail, "ms": 0})

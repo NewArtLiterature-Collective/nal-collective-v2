@@ -1,6 +1,7 @@
 // StorageStatus.jsx —— 管理后台"🩺 存储状态"
 // 检查 Cloudflare R2（海外）与阿里云 OSS 香港公开桶（展厅图片、绘本动画的国内副本）、
-// 私有桶（竞赛厅参赛配图的国内副本）：能否写入、公开地址能否访问、私有桶是否真的私有、展厅图片国内副本是否齐全。
+// 私有桶（竞赛厅参赛配图的国内副本）：能否写入、公开地址能否访问、私有桶是否真的私有、展厅图片国内副本是否齐全；
+// 以及数据库每日备份（anim-worker 上 ops/db-backup 写入私有桶的 latest.json）是否按时完成、能否恢复。
 // 后端接口：GET /api/v1/media/admin/storage-status（写入的测试文件检查完即删除）。
 import React, { useState } from 'react';
 import { adminStorageStatus } from './media';
@@ -32,7 +33,7 @@ export default function StorageStatus({ addLog = () => {} }) {
         <div>
           <h2 style={{ margin: 0, color: '#88c0d0', fontSize: '18px' }}>🩺 存储状态</h2>
           <p style={{ margin: '6px 0 0', color: '#888', fontSize: '12px' }}>
-            检查海外 R2、阿里云公开桶（展厅图片与动画的国内副本）和私有桶（参赛配图的国内副本）。会写入并立即删除一个测试文件，约需 5–15 秒。
+            检查海外 R2、阿里云公开桶（展厅图片与动画的国内副本）、私有桶（参赛配图的国内副本），以及数据库每日备份是否按时完成。会写入并立即删除一个测试文件，约需 5–15 秒。
           </p>
         </div>
         <button onClick={check} disabled={busy} style={{ padding: '8px 18px', background: 'transparent', color: '#88c0d0', border: '1px solid #88c0d0', borderRadius: '4px', cursor: busy ? 'wait' : 'pointer' }}>
