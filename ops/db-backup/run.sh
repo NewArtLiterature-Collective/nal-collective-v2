@@ -3,7 +3,7 @@
 # 先 docker build -t nal-db-backup /srv/anim/repo/ops/db-backup（只需一次，依赖变了才重建）
 set -e
 REPO=/srv/anim/repo
-mkdir -p /srv/anim/backups
+[ -d /srv/anim/backups ] || { echo "缺少 /srv/anim/backups：先运行 sudo mkdir -p /srv/anim/backups && sudo chown admin:admin /srv/anim/backups" >&2; exit 1; }
 exec docker run --rm \
   --env-file /srv/anim/.env \
   --env-file /srv/anim/backup.env \

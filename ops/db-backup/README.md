@@ -33,6 +33,9 @@ nal-ai.org 与 apply（chenbcfoundation.org/apply）的正式库都在 Supabase 
 cd /srv/anim/repo && sudo -u anim git pull
 docker build -t nal-db-backup /srv/anim/repo/ops/db-backup
 
+# 本地备份目录：/srv/anim 属于 anim 用户，admin 不能在里面新建，先用 sudo 建好交给 admin
+sudo mkdir -p /srv/anim/backups && sudo chown admin:admin /srv/anim/backups
+
 # 连接串：Supabase 控制台 → 项目 → Connect → Session pooler（端口 5432），两个正式库各复制一条
 sudo cp /srv/anim/repo/ops/db-backup/backup.env.template /srv/anim/backup.env
 sudo nano /srv/anim/backup.env          # 填 DB_BACKUP_nal_prod、DB_BACKUP_apply_prod，其余按需
