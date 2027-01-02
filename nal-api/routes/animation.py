@@ -277,15 +277,12 @@ def _sign(key: str, region: str, ttl: int = 3 * 3600, filename: str = "") -> str
     （跨域地址上 <a download> 不起作用，只能靠响应头）。"""
     from urllib.parse import quote
     extra = {"ResponseContentDisposition": f"attachment; filename*=UTF-8''{quote(filename)}"} if filename else {}
-    if region == "cn" and storage.oss_private_configured():
+    if region == "cn" and storage.oss_private_configured() and not storage.primary_is_oss():   # R2 为主时：国内用 OSS 副本
         try:
             return storage._oss_client().generate_presigned_url(
                 "get_object", Params={"Bucket": storage._opt("OSS_HK_PRIVATE_BUCKET"), "Key": key, **extra}, ExpiresIn=ttl)
         except Exception: pass
-    if extra:
-        return storage._client().generate_presigned_url(
-            "get_object", Params={"Bucket": storage.private_bucket(), "Key": key, **extra}, ExpiresIn=ttl)
-    return storage.signed_get_url(storage.private_bucket(), key, ttl)
+    return storage.signed_get_url(storage.private_bucket(), key, ttl, extra)   # 随存储开关走 R2 或 OSS（OSS 缺文件时回退 R2）
 
 
 @router.get("/orders")

@@ -1,4 +1,4 @@
-// media.js —— 文件上传与图片地址（Cloudflare R2，2026-11 起取代 Supabase Storage）
+// media.js —— 文件上传与图片地址（Cloudflare R2，2026-11 起取代 Supabase Storage；后端可切到阿里云 OSS 香港为唯一存储）
 // 浏览器不持有 R2 密钥：上传、删除、私有图片签名都经后端 /api/v1/media/*；
 // 公开的展厅图片直接从 R2 公开桶的自定义域名加载。
 import { supabase } from './supabaseClient';
@@ -21,13 +21,15 @@ async function errorText(resp) {
 }
 
 // 展厅图片公开地址：数据库 pages 里存的是 "<作品ID>/<页>.jpg"
-// 国内访客从阿里云 OSS 香港读取（R2 在中国大陆常打不开），海外访客从 R2 读取；
-// 展厅页面加载作品前先 await initMediaRegion()，图片加载失败时 imgFallback 自动换回 R2。
+// 后端 STORAGE_PRIMARY=oss 时（2027-01 起的目标）：国内外都从阿里云 OSS 香港读取，加载失败换回 R2（旧文件还没复制过来时）；
+// 否则国内访客从 OSS 读取（R2 在中国大陆常打不开），海外访客从 R2 读取。
+// 展厅页面加载作品前先 await initMediaRegion()，图片加载失败时 imgFallback 自动换用备用地址。
 let _imgBase = MEDIA_BASE_URL;
 let _imgFallback = '';
 export async function initMediaRegion() {
   const b = await videoBases();
-  if (b.region === 'cn' && b.cn && b.cn !== b.global) { _imgBase = b.cn; _imgFallback = b.global; }
+  if (b.primary === 'oss') { _imgBase = b.cn; _imgFallback = b.fallback || ''; }
+  else if (b.region === 'cn' && b.cn && b.cn !== b.global) { _imgBase = b.cn; _imgFallback = b.global; }
   return b;
 }
 export const showcaseUrl = (path) => (path && _imgBase ? `${_imgBase}/showcase/${path}` : '');
@@ -56,6 +58,14 @@ export async function adminStorageStatus() {
 export async function showcaseSyncCn() {
   keepAlive();
   const resp = await fetch(`${API_BASE}/api/v1/media/showcase/sync-cn`, { method: 'POST', headers: await authHeaders() });
+  if (!resp.ok) throw new Error(await errorText(resp));
+  return await resp.json();
+}
+
+// 管理员：把 R2 两个桶的文件复制到阿里云 OSS（后端每次约 25 秒一批）→ { copied, copied_mb, remaining, groups, failed }
+export async function adminMigrateToOss() {
+  keepAlive();
+  const resp = await fetch(`${API_BASE}/api/v1/media/admin/migrate-to-oss`, { method: 'POST', headers: await authHeaders() });
   if (!resp.ok) throw new Error(await errorText(resp));
   return await resp.json();
 }
@@ -128,13 +138,23 @@ export async function videoBases() {
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* 忽略 */ }
     region = CN_TZ.includes(tz) ? 'cn' : 'global';
   }
-  _videoBase = { region, cn: (st.base_cn || st.base_global || MEDIA_BASE_URL).replace(/\/+$/, ''), global: (st.base_global || MEDIA_BASE_URL).replace(/\/+$/, '') };
+  _videoBase = {
+    region, primary: st.primary || 'r2',
+    cn: (st.base_cn || st.base_global || MEDIA_BASE_URL).replace(/\/+$/, ''),
+    global: (st.base_global || MEDIA_BASE_URL).replace(/\/+$/, ''),
+    fallback: (st.base_fallback || '').replace(/\/+$/, ''),
+  };
   return _videoBase;
 }
 
-// 一个语言版本的播放地址：国内访客且国内副本已上传 → OSS，否则 R2；fallback 留给播放失败时切换
+// 一个语言版本的播放地址：国内访客且国内副本已上传 → OSS，否则 R2；fallback 留给播放失败时切换。
+// 后端以 OSS 为主时一律从 OSS 播放，fallback 为 R2。
 export function videoUrls(bases, v) {
   if (!v || !v.src) return null;
+  if (bases.primary === 'oss') {
+    const f = (k) => (k && bases.fallback ? `${bases.fallback}/${k}` : '');
+    return { src: `${bases.cn}/${v.src}`, poster: v.poster ? `${bases.cn}/${v.poster}` : '', fallback: f(v.src) };
+  }
   const g = (k) => `${bases.global}/${k}`;
   const c = (k) => `${bases.cn}/${k}`;
   const useCn = bases.region === 'cn' && v.cn && bases.cn !== bases.global;

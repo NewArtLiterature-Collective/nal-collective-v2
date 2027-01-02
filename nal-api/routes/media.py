@@ -7,8 +7,9 @@
 #   POST /api/v1/media/showcase/upload      管理员：上传一张展厅图片（已在浏览器压缩并加水印）
 #   POST /api/v1/media/showcase/delete      管理员：删除展厅图片
 #   GET  /api/v1/media/showcase/raw         管理员：取回展厅图片原始字节（补加水印用）
-#   GET  /api/v1/media/showcase/video-base  公开：展厅图片与绘本动画的读取地址（按访客 IP 选国内 OSS 或海外 R2）
+#   GET  /api/v1/media/showcase/video-base  公开：展厅图片与绘本动画的读取地址（按访客 IP 选国内 OSS 或海外 R2；STORAGE_PRIMARY=oss 时都用 OSS，R2 作回退）
 #   POST /api/v1/media/showcase/sync-cn     管理员：把 R2 里的展厅图片补齐到国内 OSS（每次一批，前端循环调用）
+#   POST /api/v1/media/admin/migrate-to-oss 管理员：把 R2 两个桶的全部文件复制到阿里云 OSS（每次一批，前端循环调用），为 STORAGE_PRIMARY=oss 做准备
 #   GET  /api/v1/media/admin/storage-status 管理员：检查 R2 与阿里云 OSS 公开桶、私有桶是否正常（读写、公开 / 私有、国内副本是否齐全），以及数据库每日备份是否按时完成
 #   POST /api/v1/media/showcase/video/presign 管理员：签发绘本动画 / 封面的直传地址（R2 + OSS 各一个）
 #   POST /api/v1/media/showcase/video/check 管理员：确认上传后的对象在两个桶里都已存在
@@ -179,7 +180,8 @@ def _region(request: Request) -> str:
 @router.get("/showcase/video-base")
 async def showcase_video_base(request: Request):
     b = storage.video_bases()
-    return {"region": _region(request), "base_cn": b["cn"], "base_global": b["global"]}
+    return {"region": _region(request), "base_cn": b["cn"], "base_global": b["global"],
+            "base_fallback": b["fallback"], "primary": b["primary"]}
 
 
 @router.post("/showcase/video/presign")
@@ -235,6 +237,16 @@ async def showcase_sync_cn(authorization: str = Header(None)):
         return await asyncio.to_thread(storage.sync_showcase_to_oss, 40)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"同步失败：{e}")
+
+
+@router.post("/admin/migrate-to-oss")
+async def admin_migrate_to_oss(authorization: str = Header(None)):
+    """把 R2 的文件复制到阿里云 OSS（每次约 25 秒一批，前端循环调用到 remaining 为 0）。"""
+    _admin(authorization)
+    try:
+        return await asyncio.to_thread(storage.migrate_to_oss, 25)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"复制失败：{e}")
 
 
 @router.get("/admin/storage-status")
