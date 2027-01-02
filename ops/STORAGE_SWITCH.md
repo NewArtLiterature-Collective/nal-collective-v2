@@ -9,14 +9,35 @@
 | `oss` | 只写 OSS（公开桶 `OSS_HK_BUCKET`、私有桶 `OSS_HK_PRIVATE_BUCKET`，对象名与 R2 相同）；删除时 R2 上的旧副本一起删 | 国内外都是 OSS；OSS 里还没有的旧文件自动改从 R2 读 |
 
 用到开关的有两处：Render 上的 **nal-api**，和 anim-worker 服务器的 **`/srv/anim/.env`**（动画制作端）。两处必须同时切换。
+数据库备份（`ops/db-backup`）跟着 anim-worker 的 `OSS_HK_PRIVATE_BUCKET` 走；后台"存储状态"读正式站 nal-api 的同名变量，两边一致即可。
 
-## 切换前要准备好
+## 切换前要准备好：正式站专用的一对新桶
 
-1. nal-api 所在环境已配置齐阿里云：`OSS_HK_ACCESS_KEY_ID`、`OSS_HK_ACCESS_KEY_SECRET`、`OSS_HK_ENDPOINT`、
-   `OSS_HK_BUCKET`（公共读）、`OSS_HK_PUBLIC_BASE_URL`、`OSS_HK_PRIVATE_BUCKET`（私有）。缺一个，开关就不生效，仍用 R2
-   （后台"🩺 存储状态 → 存储方式"会提示）。
-2. 公开桶的跨域设置允许本站 `PUT`（绘本动画由管理员浏览器直传）。现在的 lab-assets 已按此设置过。
-3. anim-worker 的 `/srv/anim/.env` 里有 `OSS_HK_PRIVATE_BUCKET`，并且与 nal-api 正式站是同一个私有桶。
+v2 和正式站原来共用 lab-assets（公开）和 nal-contest-cn（私有）。2027-01-02 定：正式站改用**自己的一对新桶**，
+旧的两个桶留给 v2 测试站和 AI 实验室课程。正式站的全部文件本来就都在 R2，复制时从 R2 整体复制进新桶，旧桶里的国内副本不用管。
+
+在阿里云 OSS 控制台（你的国际站账号，地域 **中国香港**）新建两个桶：
+
+| 用途 | 建议名称 | 读写权限 | 其他 |
+|---|---|---|---|
+| 公开文件（展厅图片、绘本动画） | `nal-www-public` | 公共读 | 关闭该桶的"阻止公共访问"；跨域设置见下 |
+| 私有文件（参赛配图、评审图片、动画订单、数据库备份） | `nal-www-private` | 私有 | — |
+
+- 存储类型选"标准"，冗余选"同城冗余（ZRS）"，与现有的桶一致。名字全网唯一，被占用就加后缀。
+- 两个桶都建议开启**版本控制**，再加一条生命周期规则：历史版本 30 天后删除。误删的文件 30 天内能找回。
+- 公开桶的**跨域设置（CORS）**：来源 `https://www.nal-ai.org`、`https://nal-ai.org`；方法 GET、PUT、HEAD；
+  允许的请求头 `*`；暴露的响应头 `ETag`；缓存时间 3600。绘本动画由管理员浏览器直传，少了 PUT 会上传失败。
+- 现有的 AccessKey（`OSS_HK_ACCESS_KEY_ID`）如果是只授权了指定桶的 RAM 用户，要把两个新桶加进它的权限；
+  如果是 OSS 全部权限则不用改。
+
+## 切换（只切正式站 www.nal-ai.org）
+
+切换时要同时改的环境变量：
+
+| 位置 | 变量 |
+|---|---|
+| Render → nal-api 正式站 | `OSS_HK_BUCKET=nal-www-public`、`OSS_HK_PUBLIC_BASE_URL=https://nal-www-public.oss-cn-hongkong.aliyuncs.com`、`OSS_HK_PRIVATE_BUCKET=nal-www-private`、`STORAGE_PRIMARY=oss` |
+| anim-worker `/srv/anim/.env` | `OSS_HK_PRIVATE_BUCKET=nal-www-private`、`STORAGE_PRIMARY=oss`（数据库备份也随之存进新私有桶） |
 
 ## 切换（只切正式站 www.nal-ai.org）
 
@@ -26,9 +47,9 @@ v2 也配了阿里云桶，所以"📦 复制到阿里云"只在已切到 `STORA
 顺序是**先切开关，再复制**：切换后 OSS 里还没有的旧文件会自动改从 R2 读，访客感觉不到；复制完成后就全部从 OSS 读。
 
 1. **部署代码**：main 合并到 production 后，什么都不会变（开关默认 `r2`）。
-2. **同时切换两处开关**：挑没有动画订单在制作的时候，
-   - Render → nal-api 正式站 → Environment 加 `STORAGE_PRIMARY=oss`，保存后等它重新部署；
-   - anim-worker 上 `/srv/anim/.env` 加一行 `STORAGE_PRIMARY=oss`，然后
+2. **同时改两处环境变量**（见上表）：挑没有动画订单在制作的时候，
+   - Render → nal-api 正式站 → Environment 改好四个变量，保存后等它重新部署；
+   - anim-worker 上改 `/srv/anim/.env` 的两个变量，然后
      `cd /srv/anim/repo/anim-worker && docker compose up -d daemon`（让制作端重新读取）。
 3. **复制旧文件**：正式站后台"🩺 存储状态"会出现 **📦 复制到阿里云**。点它，页面开着直到显示"复制完成"。
    它分批把 R2 公开桶、私有桶的全部文件复制到 OSS，已有的跳过，不删 R2 上的任何东西。
@@ -39,7 +60,7 @@ v2 也配了阿里云桶，所以"📦 复制到阿里云"只在已切到 `STORA
    - 上传一个测试作品的图片和动画，再删掉。
    发现问题就立刻把两处开关改回 `r2`（见下面"回退"）。切换后到回退之间新传的文件只在 OSS，数量很少，可以手动补回。
 6. **chenbcfoundation.org**：官网引用了 nal-ai.org 展厅的图片。它的 `site.js` 里海外用的图片地址还是 `media.nal-ai.org`（R2），
-   要改成与国内相同的 OSS 地址，否则切换后新上展的图片海外看不到。
+   国内外都要改成 `https://nal-www-public.oss-cn-hongkong.aliyuncs.com`，否则切换后新上展的图片看不到。
 
 ## 之后
 
