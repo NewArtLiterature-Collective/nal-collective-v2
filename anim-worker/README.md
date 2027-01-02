@@ -61,6 +61,8 @@
 - 改了脚本：`cd /srv/anim/repo && sudo -u anim git pull`（代码只读挂载，不用重建镜像）
 - 改了依赖（requirements.txt / Dockerfile）：再 `cd anim-worker && docker compose build`
 - 密钥只放在 `/srv/anim/.env`（anim:anim，640），不进仓库。
+- 存储开关 `STORAGE_PRIMARY`（2027-01-02 起）：`oss` 时订单文件只存阿里云 OSS 私有桶，R2 只作旧订单的读取回退；必须与 Render 上 nal-api 同时切换，步骤见 `ops/STORAGE_SWITCH.md`。
+- 数据库每日备份（2027-01-02 起）：这台服务器还负责每天导出 nal-ai.org 与 apply 两个正式库到 OSS 私有桶，部署与恢复见 `ops/db-backup/README.md`；密钥在 `/srv/anim/backup.env`，与本目录的 `.env` 分开。
 - 用户审核超时自动续跑：`(crontab -l 2>/dev/null; echo "*/10 * * * * /srv/anim/repo/anim-worker/deploy/expire.sh >> /srv/anim/work/expire.log 2>&1") | crontab -`（admin 用户，需在 docker 组）
 
 ## 主镜头模式（2026-12-28 起）

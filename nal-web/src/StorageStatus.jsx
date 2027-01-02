@@ -1,9 +1,11 @@
 // StorageStatus.jsx —— 管理后台"🩺 存储状态"
 // 检查 Cloudflare R2（海外）与阿里云 OSS 香港公开桶（展厅图片、绘本动画的国内副本）、
-// 私有桶（竞赛厅参赛配图的国内副本）：能否写入、公开地址能否访问、私有桶是否真的私有、展厅图片国内副本是否齐全。
+// 私有桶（竞赛厅参赛配图的国内副本）：能否写入、公开地址能否访问、私有桶是否真的私有、展厅图片国内副本是否齐全；
+// “📦 复制到阿里云”：把 R2 的全部文件复制到 OSS（后端 POST /api/v1/media/admin/migrate-to-oss，每次一批），只在 STORAGE_PRIMARY=oss 的环境显示；
+// 以及数据库每日备份（anim-worker 上 ops/db-backup 写入私有桶的 latest.json）是否按时完成、能否恢复。
 // 后端接口：GET /api/v1/media/admin/storage-status（写入的测试文件检查完即删除）。
-import React, { useState } from 'react';
-import { adminStorageStatus } from './media';
+import React, { useEffect, useState } from 'react';
+import { adminStorageStatus, adminMigrateToOss, videoBases } from './media';
 
 const icon = (ok) => (ok === true ? '✅' : ok === false ? '❌' : '⚪');
 const color = (ok) => (ok === true ? '#a3be8c' : ok === false ? '#bf616a' : '#888');
@@ -25,6 +27,29 @@ export default function StorageStatus({ addLog = () => {} }) {
     } finally { setBusy(false); }
   };
 
+  // 把 R2 的旧文件全部复制到阿里云 OSS：只在已切到 STORAGE_PRIMARY=oss 的环境显示（v2 测试站不迁）
+  const [mig, setMig] = useState('');
+  const [ossMain, setOssMain] = useState(false);
+  useEffect(() => { videoBases().then(b => setOssMain(b.primary === 'oss')).catch(() => {}); }, []);
+  const migrate = async () => {
+    if (!window.confirm('把 Cloudflare R2 里的全部文件（展厅图片、绘本动画、参赛配图、评审图片、动画订单文件）复制到阿里云 OSS 香港？\n已复制过的会跳过，不会删除 R2 上的任何文件。过程中请不要关闭页面。')) return;
+    setBusy(true); setErr('');
+    let copied = 0, mb = 0, fails = [], left = 1;
+    try {
+      while (left > 0) {
+        const r = await adminMigrateToOss();
+        copied += r.copied; mb += r.copied_mb; left = r.remaining; fails = fails.concat(r.failed || []);
+        setMig(`📦 已复制 ${copied} 个文件（${mb.toFixed(1)} MB），还剩 ${left} 个：` + r.groups.map(g => `${g.name} ${g.total - g.remaining}/${g.total}`).join('，'));
+        if (r.copied === 0 && left > 0) break;     // 这一批全部失败，停下来避免空转
+      }
+      const msg = left > 0 ? `复制停在还剩 ${left} 个文件（${fails.length} 个出错，详见下方）` : `复制完成：本次 ${copied} 个文件（${mb.toFixed(1)} MB），R2 的文件已全部在阿里云`;
+      setMig((left > 0 ? '⚠️ ' : '✅ ') + msg + (fails.length ? `。出错示例：${fails.join('；')}` : ''));
+      addLog(`📦 ${msg}`);
+    } catch (e) {
+      setErr('复制失败：' + e.message);
+    } finally { setBusy(false); }
+  };
+
   const groups = res ? [...new Set(res.checks.map(c => c.group))] : [];
   return (
     <div style={{ background: '#111', border: '1px solid #333', borderRadius: '8px', padding: '20px', margin: '30px 0' }}>
@@ -32,13 +57,19 @@ export default function StorageStatus({ addLog = () => {} }) {
         <div>
           <h2 style={{ margin: 0, color: '#88c0d0', fontSize: '18px' }}>🩺 存储状态</h2>
           <p style={{ margin: '6px 0 0', color: '#888', fontSize: '12px' }}>
-            检查海外 R2、阿里云公开桶（展厅图片与动画的国内副本）和私有桶（参赛配图的国内副本）。会写入并立即删除一个测试文件，约需 5–15 秒。
+            检查海外 R2、阿里云公开桶（展厅图片与动画的国内副本）、私有桶（参赛配图的国内副本），以及数据库每日备份是否按时完成。会写入并立即删除一个测试文件，约需 5–15 秒。
           </p>
         </div>
-        <button onClick={check} disabled={busy} style={{ padding: '8px 18px', background: 'transparent', color: '#88c0d0', border: '1px solid #88c0d0', borderRadius: '4px', cursor: busy ? 'wait' : 'pointer' }}>
-          {busy ? '⏳ 检查中…' : '开始检查'}
-        </button>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          {ossMain && <button onClick={migrate} disabled={busy} title="把 R2 的全部文件复制到阿里云 OSS 香港（不删除 R2）" style={{ padding: '8px 18px', background: 'transparent', color: '#ebcb8b', border: '1px solid #ebcb8b', borderRadius: '4px', cursor: busy ? 'wait' : 'pointer' }}>
+            📦 复制到阿里云
+          </button>}
+          <button onClick={check} disabled={busy} style={{ padding: '8px 18px', background: 'transparent', color: '#88c0d0', border: '1px solid #88c0d0', borderRadius: '4px', cursor: busy ? 'wait' : 'pointer' }}>
+            {busy ? '⏳ 处理中…' : '开始检查'}
+          </button>
+        </div>
       </div>
+      {mig && <div style={{ color: '#ebcb8b', marginTop: '12px', fontSize: '13px' }}>{mig}</div>}
       {err && <div style={{ color: '#bf616a', marginTop: '12px', fontSize: '13px' }}>检查失败：{err}</div>}
       {res && (
         <div style={{ marginTop: '14px' }}>
