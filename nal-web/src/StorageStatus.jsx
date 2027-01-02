@@ -1,7 +1,7 @@
 // StorageStatus.jsx —— 管理后台"🩺 存储状态"
 // 检查 Cloudflare R2（海外）与阿里云 OSS 香港公开桶（展厅图片、绘本动画的国内副本）、
 // 私有桶（竞赛厅参赛配图的国内副本）：能否写入、公开地址能否访问、私有桶是否真的私有、展厅图片国内副本是否齐全；
-// “📦 复制到阿里云”：把 R2 的全部文件复制到 OSS（后端 POST /api/v1/media/admin/migrate-to-oss，每次一批），只在 STORAGE_PRIMARY=oss 的环境显示；
+// “📦 复制到阿里云”：把 R2 的全部文件复制到 OSS（后端 POST /api/v1/media/admin/migrate-to-oss 开始、GET 查进度，在服务器后台执行），只在 STORAGE_PRIMARY=oss 的环境显示；
 // 以及数据库每日备份（anim-worker 上 ops/db-backup 写入私有桶的 latest.json）是否按时完成、能否恢复。
 // 后端接口：GET /api/v1/media/admin/storage-status（写入的测试文件检查完即删除）。
 import React, { useEffect, useState } from 'react';
@@ -31,19 +31,25 @@ export default function StorageStatus({ addLog = () => {} }) {
   const [mig, setMig] = useState('');
   const [ossMain, setOssMain] = useState(false);
   useEffect(() => { videoBases().then(b => setOssMain(b.primary === 'oss')).catch(() => {}); }, []);
+  const showMig = (r) => setMig(
+    `📦 已复制 ${r.copied} 个文件（${r.copied_mb} MB）` +
+    (r.remaining != null ? `，还剩 ${r.remaining} 个：` + (r.groups || []).map(g => `${g.name} ${g.total - g.remaining}/${g.total}`).join('，') : '，正在清点文件…') +
+    (r.current ? `。正在复制 ${r.current}` : ''));
   const migrate = async () => {
-    if (!window.confirm('把 Cloudflare R2 里的全部文件（展厅图片、绘本动画、参赛配图、评审图片、动画订单文件）复制到阿里云 OSS 香港？\n已复制过的会跳过，不会删除 R2 上的任何文件。过程中请不要关闭页面。')) return;
+    if (!window.confirm('把 Cloudflare R2 里的全部文件（展厅图片、绘本动画、参赛配图、评审图片、动画订单文件）复制到阿里云 OSS 香港？\n已复制过的会跳过，不会删除 R2 上的任何文件。复制在服务器后台进行，关掉页面也不会中断；回来再点一次可查看进度。')) return;
     setBusy(true); setErr('');
-    let copied = 0, mb = 0, fails = [], left = 1;
     try {
-      while (left > 0) {
-        const r = await adminMigrateToOss();
-        copied += r.copied; mb += r.copied_mb; left = r.remaining; fails = fails.concat(r.failed || []);
-        setMig(`📦 已复制 ${copied} 个文件（${mb.toFixed(1)} MB），还剩 ${left} 个：` + r.groups.map(g => `${g.name} ${g.total - g.remaining}/${g.total}`).join('，'));
-        if (r.copied === 0 && left > 0) break;     // 这一批全部失败，停下来避免空转
+      let r = await adminMigrateToOss(true);
+      showMig(r);
+      while (r.running) {
+        await new Promise(ok => setTimeout(ok, 3000));
+        try { r = await adminMigrateToOss(false); showMig(r); } catch { /* 偶尔查询失败不要紧，下一轮再查 */ }
       }
-      const msg = left > 0 ? `复制停在还剩 ${left} 个文件（${fails.length} 个出错，详见下方）` : `复制完成：本次 ${copied} 个文件（${mb.toFixed(1)} MB），R2 的文件已全部在阿里云`;
-      setMig((left > 0 ? '⚠️ ' : '✅ ') + msg + (fails.length ? `。出错示例：${fails.join('；')}` : ''));
+      const fails = r.failed || [];
+      const msg = r.error ? `复制中断：${r.error}` :
+        r.remaining > 0 ? `复制结束，仍有 ${r.remaining} 个文件没复制好（${fails.length} 个出错），可再点一次重试` :
+        `复制完成：本次 ${r.copied} 个文件（${r.copied_mb} MB），R2 的文件已全部在阿里云`;
+      setMig((r.error || r.remaining > 0 ? '⚠️ ' : '✅ ') + msg + (fails.length ? `。出错示例：${fails.join('；')}` : ''));
       addLog(`📦 ${msg}`);
     } catch (e) {
       setErr('复制失败：' + e.message);
