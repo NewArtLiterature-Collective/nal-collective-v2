@@ -115,8 +115,15 @@ def check(path):
 
 
 def _as_pg(cmd):
-    """postgres 不肯以 root 运行：容器里是 root 时用 su-exec 切到 postgres 用户。"""
-    return (["su-exec", "postgres"] + cmd) if os.geteuid() == 0 else cmd
+    """postgres 不肯以 root 运行：容器里是 root 时切到 postgres 用户（有 su-exec / gosu 用它们，否则用系统自带的 su）。"""
+    import shlex
+    import shutil
+    if os.geteuid() != 0:
+        return cmd
+    for tool in ("su-exec", "gosu"):
+        if shutil.which(tool):
+            return [tool, "postgres"] + cmd
+    return ["su", "postgres", "-s", "/bin/sh", "-c", shlex.join(cmd)]
 
 
 def restore_test(path):
@@ -160,7 +167,11 @@ def restore_test(path):
     except Exception as e:
         return {"restore_ok": False, "restore_error": str(e)[:300]}
     finally:
-        subprocess.run(_as_pg([pgb("pg_ctl"), "-D", data, "-m", "immediate", "stop"]), capture_output=True)
+        try:        # 清理出错不能连累备份本身
+            if os.path.exists(os.path.join(data, "postmaster.pid")):
+                subprocess.run(_as_pg([pgb("pg_ctl"), "-D", data, "-m", "immediate", "stop"]), capture_output=True, timeout=60)
+        except Exception as e:
+            print(f"⚠️ 试恢复用的临时库关闭失败：{e}")
         shutil.rmtree(base, ignore_errors=True)
 
 
