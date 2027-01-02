@@ -23,7 +23,7 @@
 #   STORAGE_PRIMARY=r2（默认）：如上所述，R2 为主，OSS 存国内副本。
 #   STORAGE_PRIMARY=oss：阿里云 OSS 香港为唯一存储——公开文件在 OSS_HK_BUCKET，私有文件在 OSS_HK_PRIVATE_BUCKET，
 #     对象名与 R2 完全相同；国内外访客都从 OSS 读取。R2 只作读取回退（还没复制过来的旧文件），删除时两边都删，
-#     不再写入 R2。切换前先在后台"🩺 存储状态"点"📦 复制到阿里云"把 R2 的文件全部复制过去。
+#     不再写入 R2。切换后在后台"🩺 存储状态"点"📦 复制到阿里云"把 R2 的旧文件全部复制过去（复制完成前靠回退读取）。
 #
 # 阿里云 OSS（选填，绘本动画国内分发）：OSS_HK_ACCESS_KEY_ID、OSS_HK_ACCESS_KEY_SECRET、
 #           OSS_HK_BUCKET、OSS_HK_ENDPOINT（例如 https://oss-cn-hongkong.aliyuncs.com）、
@@ -390,7 +390,7 @@ def sync_showcase_to_oss(limit: int = 40) -> dict:
     return {"total": len(r2), "copied": copied, "remaining": len(missing) - copied, "failed": failed[:5]}
 
 
-# ---------------- R2 → 阿里云 OSS 全量复制（切换到 STORAGE_PRIMARY=oss 之前 / 之后都可以做） ----------------
+# ---------------- R2 → 阿里云 OSS 全量复制（只在已切到 STORAGE_PRIMARY=oss 的环境执行） ----------------
 def _migrate_pairs() -> list:
     """(名称, R2 桶, OSS 桶)：公开桶 → OSS_HK_BUCKET，私有桶 → OSS_HK_PRIVATE_BUCKET；整桶复制，对象名不变。"""
     return [("公开文件", _opt("R2_PUBLIC_BUCKET"), _opt("OSS_HK_BUCKET")),
@@ -419,12 +419,14 @@ def _pending_summary():
 
 
 def migrate_to_oss(seconds: int = 25) -> dict:
-    """把 R2 两个桶里、OSS 还没有（或大小不同）的文件复制过去；每次最多干 seconds 秒，前端循环调用直到 remaining 为 0。
+    """只在 STORAGE_PRIMARY=oss 的环境可用（先切开关，再复制；复制完成前读不到的文件会自动回退到 R2）。
+    把 R2 两个桶里、OSS 还没有（或大小不同）的文件复制过去；每次最多干 seconds 秒，前端循环调用直到 remaining 为 0。
     大文件（绘本动画、订单成片）流式分片上传，不整块读进内存。"""
     import time as _t
     from boto3.s3.transfer import TransferConfig
-    if not (oss_configured() and oss_private_configured()):
-        raise RuntimeError("阿里云公开桶或私有桶未配置（OSS_HK_BUCKET、OSS_HK_PRIVATE_BUCKET）")
+    if not primary_is_oss():
+        # 只在已切到 OSS 的环境复制：v2 测试站也配了阿里云桶，不能让它把测试文件复制进去（2027-01-02 定：只迁正式站）
+        raise RuntimeError("本环境没有设置 STORAGE_PRIMARY=oss（或阿里云公开桶、私有桶未配置齐），不执行复制")
     if not r2_configured():
         raise RuntimeError("未配置 R2，没有可复制的文件")
     part = TransferConfig(multipart_threshold=16 * 1024 * 1024, multipart_chunksize=16 * 1024 * 1024, max_concurrency=4)

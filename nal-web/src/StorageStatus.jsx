@@ -1,11 +1,11 @@
 // StorageStatus.jsx —— 管理后台"🩺 存储状态"
 // 检查 Cloudflare R2（海外）与阿里云 OSS 香港公开桶（展厅图片、绘本动画的国内副本）、
 // 私有桶（竞赛厅参赛配图的国内副本）：能否写入、公开地址能否访问、私有桶是否真的私有、展厅图片国内副本是否齐全；
-// “📦 复制到阿里云”：把 R2 的全部文件复制到 OSS（后端 POST /api/v1/media/admin/migrate-to-oss，每次一批），为 STORAGE_PRIMARY=oss 做准备；
+// “📦 复制到阿里云”：把 R2 的全部文件复制到 OSS（后端 POST /api/v1/media/admin/migrate-to-oss，每次一批），只在 STORAGE_PRIMARY=oss 的环境显示；
 // 以及数据库每日备份（anim-worker 上 ops/db-backup 写入私有桶的 latest.json）是否按时完成、能否恢复。
 // 后端接口：GET /api/v1/media/admin/storage-status（写入的测试文件检查完即删除）。
-import React, { useState } from 'react';
-import { adminStorageStatus, adminMigrateToOss } from './media';
+import React, { useEffect, useState } from 'react';
+import { adminStorageStatus, adminMigrateToOss, videoBases } from './media';
 
 const icon = (ok) => (ok === true ? '✅' : ok === false ? '❌' : '⚪');
 const color = (ok) => (ok === true ? '#a3be8c' : ok === false ? '#bf616a' : '#888');
@@ -27,8 +27,10 @@ export default function StorageStatus({ addLog = () => {} }) {
     } finally { setBusy(false); }
   };
 
-  // 把 R2 的文件全部复制到阿里云 OSS（为切换 STORAGE_PRIMARY=oss 做准备；切换后也可再点一次补齐）
+  // 把 R2 的旧文件全部复制到阿里云 OSS：只在已切到 STORAGE_PRIMARY=oss 的环境显示（v2 测试站不迁）
   const [mig, setMig] = useState('');
+  const [ossMain, setOssMain] = useState(false);
+  useEffect(() => { videoBases().then(b => setOssMain(b.primary === 'oss')).catch(() => {}); }, []);
   const migrate = async () => {
     if (!window.confirm('把 Cloudflare R2 里的全部文件（展厅图片、绘本动画、参赛配图、评审图片、动画订单文件）复制到阿里云 OSS 香港？\n已复制过的会跳过，不会删除 R2 上的任何文件。过程中请不要关闭页面。')) return;
     setBusy(true); setErr('');
@@ -59,9 +61,9 @@ export default function StorageStatus({ addLog = () => {} }) {
           </p>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <button onClick={migrate} disabled={busy} title="把 R2 的全部文件复制到阿里云 OSS 香港（不删除 R2）" style={{ padding: '8px 18px', background: 'transparent', color: '#ebcb8b', border: '1px solid #ebcb8b', borderRadius: '4px', cursor: busy ? 'wait' : 'pointer' }}>
+          {ossMain && <button onClick={migrate} disabled={busy} title="把 R2 的全部文件复制到阿里云 OSS 香港（不删除 R2）" style={{ padding: '8px 18px', background: 'transparent', color: '#ebcb8b', border: '1px solid #ebcb8b', borderRadius: '4px', cursor: busy ? 'wait' : 'pointer' }}>
             📦 复制到阿里云
-          </button>
+          </button>}
           <button onClick={check} disabled={busy} style={{ padding: '8px 18px', background: 'transparent', color: '#88c0d0', border: '1px solid #88c0d0', borderRadius: '4px', cursor: busy ? 'wait' : 'pointer' }}>
             {busy ? '⏳ 处理中…' : '开始检查'}
           </button>
