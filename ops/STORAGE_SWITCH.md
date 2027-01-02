@@ -32,6 +32,12 @@ v2 和正式站原来共用 lab-assets（公开）和 nal-contest-cn（私有）
 
 ## 切换（只切正式站 www.nal-ai.org）
 
+`OSS_HK_BUCKET` 在代码里只用于展厅图片、绘本动画（切换前是国内副本，切换后是主存储），改指向新桶不影响别的功能：
+
+- **AI 实验室**的识别资源不读 `OSS_HK_BUCKET`，读的是 `LAB_ASSET_BASE_CN`、`LAB_ASSET_BASE_GLOBAL`，照旧指向 lab-assets，不用改。
+  注意：`LAB_ASSET_BASE_GLOBAL` 没设时默认用 R2 公开桶下的 `lab-assets/`。将来删除 R2 之前，要把它设成与 `LAB_ASSET_BASE_CN` 相同。
+- lab-assets 里原来的 `showcase/` 国内副本切换后 nal-ai.org 不再使用；chenbcfoundation.org 改好图片地址（第 6 步）之前，它的国内访客还在用，先不要删。
+
 切换时要同时改的环境变量：
 
 | 位置 | 变量 |
@@ -65,7 +71,7 @@ v2 也配了阿里云桶，所以"📦 复制到阿里云"只在已切到 `STORA
 ## 之后
 
 - R2 保留两个月作回退，期间不写入新文件。两个月后确认"R2 里尚未复制"一直是 0、没有回退读取，再在 Cloudflare 删除 R2 的两个桶，
-  并从 Render 和 `/srv/anim/.env` 去掉 `R2_*`。
+  并从 Render 和 `/srv/anim/.env` 去掉 `R2_*`。删除前先确认 Render 上设了 `LAB_ASSET_BASE_GLOBAL`（见上），否则海外的 AI 实验室资源会失效。
 - **回退**：把两处的 `STORAGE_PRIMARY` 改回 `r2` 即可恢复旧方式。但切换期间新上传的文件只在 OSS，回退前要先把它们复制回 R2，
   所以回退只适合切换后很快发现问题的情况。
 - 费用：R2 出网免费，OSS 出网按 GB 计费。现在每月只有几百 MB 到几 GB，一个月不到 1 美元；绘本动画访问量上来后，
