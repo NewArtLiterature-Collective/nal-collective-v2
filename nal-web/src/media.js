@@ -62,10 +62,11 @@ export async function showcaseSyncCn() {
   return await resp.json();
 }
 
-// 管理员：把 R2 两个桶的文件复制到阿里云 OSS（后端每次约 25 秒一批）→ { copied, copied_mb, remaining, groups, failed }
-export async function adminMigrateToOss() {
+// 管理员：把 R2 两个桶的文件复制到阿里云 OSS（后端在后台执行）。start=true 开始（已在进行则不重复），否则只查进度
+// → { running, copied, copied_mb, remaining, groups: [{name, total, remaining}], current, failed, error }
+export async function adminMigrateToOss(start = false) {
   keepAlive();
-  const resp = await fetch(`${API_BASE}/api/v1/media/admin/migrate-to-oss`, { method: 'POST', headers: await authHeaders() });
+  const resp = await fetch(`${API_BASE}/api/v1/media/admin/migrate-to-oss`, { method: start ? 'POST' : 'GET', headers: await authHeaders() });
   if (!resp.ok) throw new Error(await errorText(resp));
   return await resp.json();
 }

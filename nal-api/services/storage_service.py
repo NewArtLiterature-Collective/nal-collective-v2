@@ -418,41 +418,77 @@ def _pending_summary():
     return all_done, "；".join(parts) + ("" if all_done else "——请点“📦 复制到阿里云”")
 
 
-def migrate_to_oss(seconds: int = 25) -> dict:
-    """只在 STORAGE_PRIMARY=oss 的环境可用（先切开关，再复制；复制完成前读不到的文件会自动回退到 R2）。
-    把 R2 两个桶里、OSS 还没有（或大小不同）的文件复制过去；每次最多干 seconds 秒，前端循环调用直到 remaining 为 0。
-    大文件（绘本动画、订单成片）流式分片上传，不整块读进内存。"""
-    import time as _t
-    from boto3.s3.transfer import TransferConfig
+_mig = {"running": False, "started_at": 0, "finished_at": 0, "copied": 0, "copied_bytes": 0,
+        "current": "", "groups": [], "remaining": None, "failed": [], "error": ""}
+_mig_lock = __import__("threading").Lock()
+
+
+def migration_status() -> dict:
+    st = dict(_mig)
+    st["copied_mb"] = round(st.pop("copied_bytes") / 1048576, 1)
+    st["failed"] = st["failed"][-5:]
+    return st
+
+
+def start_migration() -> dict:
+    """在后台线程里把 R2 两个桶里、OSS 还没有（或大小不同）的文件复制过去，立即返回进度；前端轮询 migration_status()。
+    只在 STORAGE_PRIMARY=oss 的环境可用（先切开关，再复制；复制完成前读不到的文件会自动回退到 R2）。
+    不用单个请求同步复制：绘本动画一个几十上百 MB，单次请求会超过 Cloudflare 约 100 秒的等待上限。
+    服务重启会中断复制，再点一次即可接着做（已复制的跳过）。"""
+    import threading
     if not primary_is_oss():
         # 只在已切到 OSS 的环境复制：v2 测试站也配了阿里云桶，不能让它把测试文件复制进去（2027-01-02 定：只迁正式站）
         raise RuntimeError("本环境没有设置 STORAGE_PRIMARY=oss（或阿里云公开桶、私有桶未配置齐），不执行复制")
     if not r2_configured():
         raise RuntimeError("未配置 R2，没有可复制的文件")
-    part = TransferConfig(multipart_threshold=16 * 1024 * 1024, multipart_chunksize=16 * 1024 * 1024, max_concurrency=4)
-    t0, copied, copied_bytes, failed, report = _t.time(), 0, 0, [], []
-    oss = _oss_client()
-    for pair in _migrate_pairs():
-        name, r2b, ossb = pair
-        if not (r2b and ossb):
-            continue
-        src, todo = _pending(pair)
-        left = len(todo)
-        for key, size in todo:
-            if _t.time() - t0 > seconds:
-                break
-            try:
-                obj = _r2_client().get_object(Bucket=r2b, Key=key)
-                oss.upload_fileobj(obj["Body"], ossb, key, Config=part,
-                                   ExtraArgs={"ContentType": obj.get("ContentType") or "application/octet-stream"})
-                copied += 1
-                copied_bytes += size
-                left -= 1
-            except Exception as e:
-                failed.append(f"{key}: {str(e)[:160]}")
-        report.append({"name": name, "total": len(src), "remaining": left})
-    return {"copied": copied, "copied_mb": round(copied_bytes / 1048576, 1), "groups": report,
-            "remaining": sum(g["remaining"] for g in report), "failed": failed[:5]}
+    with _mig_lock:
+        if _mig["running"]:
+            return migration_status()
+        _mig.update(running=True, started_at=int(__import__("time").time()), finished_at=0, copied=0, copied_bytes=0,
+                    current="", groups=[], remaining=None, failed=[], error="")
+    threading.Thread(target=_migrate_worker, daemon=True, name="migrate-to-oss").start()
+    return migration_status()
+
+
+def _migrate_worker():
+    import time as _t
+    from boto3.s3.transfer import TransferConfig
+    # 小分片、低并发：Render 实例内存小（512 MB），大视频流式分片上传，不整块读进内存
+    part = TransferConfig(multipart_threshold=8 * 1024 * 1024, multipart_chunksize=8 * 1024 * 1024, max_concurrency=2)
+    try:
+        oss = _oss_client()
+        plan = []
+        for pair in _migrate_pairs():
+            if pair[1] and pair[2]:
+                src, todo = _pending(pair)
+                plan.append((pair, src, todo))
+        _mig["groups"] = [{"name": p[0], "total": len(src), "remaining": len(todo)} for p, src, todo in plan]
+        _mig["remaining"] = sum(g["remaining"] for g in _mig["groups"])
+        for gi, (pair, src, todo) in enumerate(plan):
+            _, r2b, ossb = pair
+            for key, size in todo:
+                _mig["current"] = key
+                try:
+                    obj = _r2_client().get_object(Bucket=r2b, Key=key)
+                    oss.upload_fileobj(obj["Body"], ossb, key, Config=part,
+                                       ExtraArgs={"ContentType": obj.get("ContentType") or "application/octet-stream"})
+                    _mig["copied"] += 1
+                    _mig["copied_bytes"] += size
+                except Exception as e:
+                    _mig["failed"].append(f"{key}: {str(e)[:160]}")
+                _mig["groups"][gi]["remaining"] -= 1
+                _mig["remaining"] -= 1
+        # 复制完再数一次：失败的文件还会算在"还差"里
+        left = 0
+        for gi, (pair, _, _) in enumerate(plan):
+            _, todo = _pending(pair)
+            _mig["groups"][gi]["remaining"] = len(todo)
+            left += len(todo)
+        _mig["remaining"] = left
+    except Exception as e:
+        _mig["error"] = f"{type(e).__name__}: {str(e)[:300]}"
+    finally:
+        _mig.update(running=False, current="", finished_at=int(_t.time()))
 
 
 # ---------------- 竞赛厅参赛配图：国内副本（阿里云 OSS 私有桶） ----------------
